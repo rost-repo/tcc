@@ -29,5 +29,6 @@ Os passos do pipeline ficam em `scripts/` e são rodados em ordem com `uv run py
 | Passo | Script | O que faz | Saída |
 |---|---|---|---|
 | 1 | `scripts/01_baixar_votacoes.py` | Baixa votações, orientações e proposições vinculadas da Câmara, 2003–2025 | `dados/brutos/votacoes/`, `dados/registro_downloads.csv` |
+| 1.2 | `scripts/02_inventario.py` | Conta votações, orientações e proposições por ano, sem filtrar | `dados/processados/inventario_*.csv` |
 
 `dados/registro_downloads.csv` fica no Git: guarda URL, data e SHA-256 de cada arquivo baixado, para saber qual versão dos dados abertos foi usada (a Câmara atualiza os arquivos com o tempo).
