@@ -25,3 +25,9 @@ notebooks/          exploração; nenhum passo do pipeline depende deles
 ## Reprodução
 
 Os passos do pipeline ficam em `scripts/` e são rodados em ordem com `uv run python scripts/<passo>.py`. Cada passo será documentado aqui quando for criado.
+
+| Passo | Script | O que faz | Saída |
+|---|---|---|---|
+| 1 | `scripts/01_baixar_votacoes.py` | Baixa votações, orientações e proposições vinculadas da Câmara, 2003–2025 | `dados/brutos/votacoes/`, `dados/registro_downloads.csv` |
+
+`dados/registro_downloads.csv` fica no Git: guarda URL, data e SHA-256 de cada arquivo baixado, para saber qual versão dos dados abertos foi usada (a Câmara atualiza os arquivos com o tempo).
