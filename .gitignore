@@ -1,0 +1,16 @@
+# Dados: fora do Git, recriáveis pelos scripts
+dados/brutos/*
+dados/processados/*
+!dados/brutos/.gitkeep
+!dados/processados/.gitkeep
+
+# Ambiente
+.venv/
+__pycache__/
+*.pyc
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Sistema
+.DS_Store
