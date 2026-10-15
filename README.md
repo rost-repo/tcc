@@ -1,6 +1,11 @@
 # TCC — Texto das proposições e orientação das bancadas
 
-Pergunta central: quanto o texto votado de uma proposição explica a orientação das bancadas na Câmara dos Deputados além do alinhamento governo × oposição?
+Duas perguntas sobre as votações de texto principal no Plenário da Câmara dos Deputados:
+
+1. **P1, disputa:** o texto votado prevê se a votação vai a voto nominal (disputa registrada) ou fica simbólica?
+2. **P2, posição:** quando há disputa, quanto o texto explica a orientação de cada bancada além do alinhamento governo × oposição (campo do autor)?
+
+A P1 usa todas as votações de texto principal; a P2, só as nominais, que são as únicas com orientação registrada.
 
 ## Ambiente
 
