@@ -15,6 +15,9 @@ Definições:
 - urgência prévia: existe votação de urgência aprovada no Plenário para a
   mesma proposição antes da votação analisada (requerimento aprovado ou
   alteração de regime por apensação). Só usa informação anterior ao voto.
+  A categoria de urgência separa a urgência sem placar (simbólica ou
+  unânime) da urgência que já foi a voto nominal; analisada só nos PL,
+  porque MPs tramitam em urgência pela Constituição.
 - núcleo da P1: PL, MPV e MSC (decisões D18 e D19); a quebra por ano mostra
   quando a taxa muda (hipótese: votação remota a partir de 2020).
 - tema: temas da Câmara para a proposição; uma proposição com vários temas
@@ -73,6 +76,26 @@ def marcar_urgencia(vot: pd.DataFrame) -> pd.Series:
     return anterior.notna() & (anterior < momento)
 
 
+def categoria_urgencia(vot: pd.DataFrame) -> pd.Series:
+    """Tipo de urgência anterior à votação, para a mesma proposição.
+
+    - sem urgência prévia
+    - urgência sem placar: aprovada por votação simbólica ou "por unanimidade"
+    - urgência nominal: ao menos uma votação de urgência anterior teve placar
+      (critério D16), ou seja, a disputa já apareceu antes do texto ir a voto
+    """
+    urg = vot[(vot["tipo_votacao"] == "urgencia") & vot["proposicao_id"].notna()]
+    momento = vot["dataHoraRegistro"].where(vot["dataHoraRegistro"] != "", vot["data"].dt.strftime("%Y-%m-%dT23:59:59"))
+    primeira = urg.groupby("proposicao_id")["dataHoraRegistro"].min()
+    primeira_nominal = urg[urg["nominal"]].groupby("proposicao_id")["dataHoraRegistro"].min()
+    qualquer = vot["proposicao_id"].map(primeira)
+    nominal = vot["proposicao_id"].map(primeira_nominal)
+    cat = pd.Series("sem urgência prévia", index=vot.index)
+    cat[qualquer.notna() & (qualquer < momento)] = "urgência sem placar"
+    cat[nominal.notna() & (nominal < momento)] = "urgência nominal"
+    return cat
+
+
 def temas() -> pd.DataFrame:
     arquivos = sorted(PASTA_PROP.glob("proposicoesTemas-*.csv"))
     t = pd.concat(
@@ -92,6 +115,7 @@ def taxa(df: pd.DataFrame, por) -> pd.DataFrame:
 def main() -> None:
     vot = carregar()
     vot["urgencia_previa"] = marcar_urgencia(vot)
+    vot["urgencia_categoria"] = categoria_urgencia(vot)
     tp = vot[vot["tipo_votacao"] == "texto_principal"].copy()
     tp["ano"] = tp["data"].dt.year
     nucleo = tp[tp["tipo_prop"].isin(NUCLEO_P1)]
@@ -110,6 +134,9 @@ def main() -> None:
         "por_tema": taxa(tp_tema, "tema").sort_values("votacoes", ascending=False),
         "por_tema_sem_pec_plp": taxa(tp_tema[~tp_tema["tipo_prop"].isin(["PEC", "PLP"])], "tema").sort_values("votacoes", ascending=False),
         "por_tema_nucleo_p1": taxa(tp_tema[tp_tema["tipo_prop"].isin(NUCLEO_P1)], "tema").sort_values("votacoes", ascending=False),
+        "urgencia_categoria_pl": taxa(tp[tp["tipo_prop"] == "PL"], "urgencia_categoria"),
+        "urgencia_categoria_pl_x_governo": taxa(tp[tp["tipo_prop"] == "PL"], ["urgencia_categoria", "governo"]),
+        "urgencia_categoria_pl_2019_2025": taxa(tp[(tp["tipo_prop"] == "PL") & (tp["ano"] >= 2019)], "urgencia_categoria"),
         "por_ano": taxa(tp, "ano"),
         "nucleo_p1_por_ano": taxa(nucleo, "ano"),
         "origem_nominal": tp["origem_nominal"].value_counts().to_frame("votacoes"),
@@ -126,6 +153,11 @@ def main() -> None:
             pv = tabela["pct_nominal"].unstack("governo").reindex(columns=ORDEM)
             n = tabela["votacoes"].unstack("governo").reindex(columns=ORDEM)
             print("\n== % nominal por tipo e governo (n entre parênteses)")
+            print((pv.round(0).astype("Int64").astype(str) + "% (" + n.fillna(0).astype(int).astype(str) + ")").to_string())
+        elif nome == "urgencia_categoria_pl_x_governo":
+            print("\n== PL: % nominal por categoria de urgência e governo (n entre parênteses)")
+            pv = tabela["pct_nominal"].unstack("governo").reindex(columns=ORDEM)
+            n = tabela["votacoes"].unstack("governo").reindex(columns=ORDEM)
             print((pv.round(0).astype("Int64").astype(str) + "% (" + n.fillna(0).astype(int).astype(str) + ")").to_string())
         elif nome == "urgencia_x_governo":
             print("\n== % nominal por urgência prévia e governo")
