@@ -15,6 +15,8 @@ Definições:
 - urgência prévia: existe votação de urgência aprovada no Plenário para a
   mesma proposição antes da votação analisada (requerimento aprovado ou
   alteração de regime por apensação). Só usa informação anterior ao voto.
+- núcleo da P1: PL, MPV e MSC (decisões D18 e D19); a quebra por ano mostra
+  quando a taxa muda (hipótese: votação remota a partir de 2020).
 - tema: temas da Câmara para a proposição; uma proposição com vários temas
   conta em cada um deles.
 
@@ -37,6 +39,8 @@ ANOS = range(2003, 2026)
 PASTA_PROP = RAIZ / "dados" / "brutos" / "proposicoes"
 SAIDA = RAIZ / "dados" / "processados" / "analises" / "a1"
 TIPOS_PRINCIPAIS = ["PL", "PLP", "PEC", "MPV", "PLV", "PDC", "PDL", "PRC"]
+# Núcleo da P1 (decisões D18 e D19): sem PEC/PLP (quórum) e sem decretos e resoluções.
+NUCLEO_P1 = ["PL", "MPV", "MSC"]
 MIN_TEMA = 20  # temas com menos votações aparecem só no CSV, não no resumo
 
 
@@ -89,6 +93,8 @@ def main() -> None:
     vot = carregar()
     vot["urgencia_previa"] = marcar_urgencia(vot)
     tp = vot[vot["tipo_votacao"] == "texto_principal"].copy()
+    tp["ano"] = tp["data"].dt.year
+    nucleo = tp[tp["tipo_prop"].isin(NUCLEO_P1)]
 
     t = temas()
     tp_tema = tp.merge(t, on="proposicao_id", how="left")
@@ -102,6 +108,8 @@ def main() -> None:
         "por_urgencia": taxa(tp, "urgencia_previa"),
         "urgencia_x_governo": taxa(tp, ["urgencia_previa", "governo"]),
         "por_tema": taxa(tp_tema, "tema").sort_values("votacoes", ascending=False),
+        "por_ano": taxa(tp, "ano"),
+        "nucleo_p1_por_ano": taxa(nucleo, "ano"),
         "origem_nominal": tp["origem_nominal"].value_counts().to_frame("votacoes"),
     }
 
