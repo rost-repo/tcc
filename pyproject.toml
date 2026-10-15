@@ -1,7 +1,7 @@
 [project]
 name = "tcc"
 version = "0.1.0"
-description = "Quanto o texto votado explica a orientação das bancadas na Câmara além do alinhamento governo × oposição"
+description = "Texto das proposições da Câmara: o que leva uma votação à disputa (P1) e à posição de cada bancada além de governo × oposição (P2)"
 authors = [
     { name = "Rafael" }
 ]
