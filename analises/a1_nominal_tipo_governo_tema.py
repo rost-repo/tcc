@@ -18,7 +18,7 @@ Definições:
   A categoria de urgência separa a urgência sem placar (simbólica ou
   unânime) da urgência que já foi a voto nominal; analisada só nos PL,
   porque MPs tramitam em urgência pela Constituição.
-- núcleo da P1: PL, MPV e MSC (decisões D18 e D19); a quebra por ano mostra
+- núcleo da P1: PL e MPV (decisões D18 e D19); a quebra por ano mostra
   quando a taxa muda (hipótese: votação remota a partir de 2020).
 - tema: temas da Câmara para a proposição; uma proposição com vários temas
   conta em cada um deles.
@@ -43,7 +43,9 @@ PASTA_PROP = RAIZ / "dados" / "brutos" / "proposicoes"
 SAIDA = RAIZ / "dados" / "processados" / "analises" / "a1"
 TIPOS_PRINCIPAIS = ["PL", "PLP", "PEC", "MPV", "PLV", "PDC", "PDL", "PRC"]
 # Núcleo da P1 (decisões D18 e D19): sem PEC/PLP (quórum) e sem decretos e resoluções.
-NUCLEO_P1 = ["PL", "MPV", "MSC"]
+# MSC fica fora: as 29 votações ligadas a MSC são, pela descrição, de projetos de
+# decreto legislativo (a vinculação aponta a mensagem, não o PDC).
+NUCLEO_P1 = ["PL", "MPV"]
 MIN_TEMA = 20  # temas com menos votações aparecem só no CSV, não no resumo
 
 
