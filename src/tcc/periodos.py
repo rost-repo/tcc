@@ -34,3 +34,21 @@ def governo(datas: pd.Series) -> pd.Series:
         right=False,
     )
     return pd.Series(pd.Categorical(rotulos, categories=ORDEM, ordered=True), index=datas.index)
+
+
+def partido_do_presidente(datas: pd.Series) -> pd.Series:
+    """Partido do presidente da República em cada data ("" quando sem partido).
+
+    Bolsonaro: PSL até a desfiliação (19/11/2019), sem partido até a filiação
+    ao PL (30/11/2021), PL depois. Temer: PMDB, que voltou a se chamar MDB
+    em 2017; as duas siglas são devolvidas para casar com os dados.
+    """
+    datas = pd.to_datetime(datas)
+    gov = governo(datas).astype(str)
+    partido = pd.Series("", index=datas.index)
+    partido[gov.isin(["Lula I", "Lula II", "Dilma I", "Dilma II", "Lula III"])] = "PT"
+    partido[gov == "Temer"] = "PMDB|MDB"
+    bolso = gov == "Bolsonaro"
+    partido[bolso & (datas < pd.Timestamp("2019-11-20"))] = "PSL"
+    partido[bolso & (datas >= pd.Timestamp("2021-11-30"))] = "PL"
+    return partido

@@ -46,3 +46,4 @@ Ficam em `analises/` e não fazem parte do pipeline: servem para tomar as decis�
 | Análise | Script | Depende de |
 |---|---|---|
 | A1 | `analises/a1_nominal_tipo_governo_tema.py` | passos 1 e 1.1b |
+| A2 | `analises/a2_quem_e_contestado.py` | passos 1 e 1.1b |
