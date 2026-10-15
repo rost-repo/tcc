@@ -108,6 +108,8 @@ def main() -> None:
         "por_urgencia": taxa(tp, "urgencia_previa"),
         "urgencia_x_governo": taxa(tp, ["urgencia_previa", "governo"]),
         "por_tema": taxa(tp_tema, "tema").sort_values("votacoes", ascending=False),
+        "por_tema_sem_pec_plp": taxa(tp_tema[~tp_tema["tipo_prop"].isin(["PEC", "PLP"])], "tema").sort_values("votacoes", ascending=False),
+        "por_tema_nucleo_p1": taxa(tp_tema[tp_tema["tipo_prop"].isin(NUCLEO_P1)], "tema").sort_values("votacoes", ascending=False),
         "por_ano": taxa(tp, "ano"),
         "nucleo_p1_por_ano": taxa(nucleo, "ano"),
         "origem_nominal": tp["origem_nominal"].value_counts().to_frame("votacoes"),
@@ -128,8 +130,8 @@ def main() -> None:
         elif nome == "urgencia_x_governo":
             print("\n== % nominal por urgência prévia e governo")
             print(tabela["pct_nominal"].unstack("governo").reindex(columns=ORDEM).to_string())
-        elif nome == "por_tema":
-            print(f"\n== por tema (só temas com {MIN_TEMA}+ votações)")
+        elif nome.startswith("por_tema"):
+            print(f"\n== {nome} (só temas com {MIN_TEMA}+ votações)")
             print(tabela[tabela["votacoes"] >= MIN_TEMA].to_string())
         else:
             print(f"\n== {nome}")
