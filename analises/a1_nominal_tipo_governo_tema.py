@@ -30,43 +30,14 @@ Uso:
     uv run python analises/a1_nominal_tipo_governo_tema.py
 """
 
-from pathlib import Path
-
 import pandas as pd
 
-from tcc.camara import RAIZ, ler_anual
-from tcc.periodos import ORDEM, governo
-from tcc.votacoes import classificar_v0, marcar_nominal
+from tcc.camara import RAIZ
+from tcc.periodos import ORDEM
+from tcc.universo import NUCLEO_P1, carregar_plenario, ler_proposicoes, taxa
 
-ANOS = range(2003, 2026)
-PASTA_PROP = RAIZ / "dados" / "brutos" / "proposicoes"
 SAIDA = RAIZ / "dados" / "processados" / "analises" / "a1"
-TIPOS_PRINCIPAIS = ["PL", "PLP", "PEC", "MPV", "PLV", "PDC", "PDL", "PRC"]
-# Núcleo da P1 (decisões D18 e D19): sem PEC/PLP (quórum) e sem decretos e resoluções.
-# MSC fica fora: as 29 votações ligadas a MSC são, pela descrição, de projetos de
-# decreto legislativo (a vinculação aponta a mensagem, não o PDC).
-NUCLEO_P1 = ["PL", "MPV"]
 MIN_TEMA = 20  # temas com menos votações aparecem só no CSV, não no resumo
-
-
-def carregar() -> pd.DataFrame:
-    vot = pd.concat([ler_anual("votacoes", a) for a in ANOS], ignore_index=True)
-    vot = vot[vot["siglaOrgao"] == "PLEN"].copy()
-    vot["tipo_votacao"] = classificar_v0(vot["descricao"])
-    vot = marcar_nominal(vot)
-    vot["data"] = pd.to_datetime(vot["data"])
-    vot["governo"] = governo(vot["data"])
-
-    prop = pd.concat([ler_anual("votacoesProposicoes", a) for a in ANOS], ignore_index=True)
-    prop = prop[~prop["proposicao_id"].isin(["", "0"])].copy()
-    prop["prioridade"] = (~prop["proposicao_siglaTipo"].isin(TIPOS_PRINCIPAIS)).astype(int)
-    prop = prop.sort_values(["idVotacao", "prioridade"]).drop_duplicates("idVotacao")
-    vot = vot.merge(
-        prop[["idVotacao", "proposicao_id", "proposicao_siglaTipo"]],
-        left_on="id", right_on="idVotacao", how="left",
-    )
-    vot["tipo_prop"] = vot["proposicao_siglaTipo"].replace({"PDC": "PDC/PDL", "PDL": "PDC/PDL"})
-    return vot
 
 
 def marcar_urgencia(vot: pd.DataFrame) -> pd.Series:
@@ -99,23 +70,13 @@ def categoria_urgencia(vot: pd.DataFrame) -> pd.Series:
 
 
 def temas() -> pd.DataFrame:
-    arquivos = sorted(PASTA_PROP.glob("proposicoesTemas-*.csv"))
-    t = pd.concat(
-        [pd.read_csv(f, sep=";", encoding="utf-8-sig", dtype=str, keep_default_na=False) for f in arquivos],
-        ignore_index=True,
-    )
+    t = ler_proposicoes("proposicoesTemas")
     t["proposicao_id"] = t["uriProposicao"].str.rsplit("/", n=1).str[-1]
     return t[["proposicao_id", "tema"]].drop_duplicates()
 
 
-def taxa(df: pd.DataFrame, por) -> pd.DataFrame:
-    g = df.groupby(por, observed=True)["nominal"].agg(votacoes="size", nominais="sum")
-    g["pct_nominal"] = (100 * g["nominais"] / g["votacoes"]).round(1)
-    return g
-
-
 def main() -> None:
-    vot = carregar()
+    vot = carregar_plenario()
     vot["urgencia_previa"] = marcar_urgencia(vot)
     vot["urgencia_categoria"] = categoria_urgencia(vot)
     tp = vot[vot["tipo_votacao"] == "texto_principal"].copy()
