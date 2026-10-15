@@ -99,7 +99,7 @@ def main() -> None:
         "por_tema_nucleo_p1": taxa(tp_tema[tp_tema["tipo_prop"].isin(NUCLEO_P1)], "tema").sort_values("votacoes", ascending=False),
         "urgencia_categoria_pl": taxa(tp[tp["tipo_prop"] == "PL"], "urgencia_categoria"),
         "urgencia_categoria_pl_x_governo": taxa(tp[tp["tipo_prop"] == "PL"], ["urgencia_categoria", "governo"]),
-        "urgencia_categoria_pl_2019_2025": taxa(tp[(tp["tipo_prop"] == "PL") & (tp["ano"] >= 2019)], "urgencia_categoria"),
+        "urgencia_categoria_pl_2015_2025": taxa(tp[(tp["tipo_prop"] == "PL") & (tp["ano"] >= 2015)], "urgencia_categoria"),
         "por_ano": taxa(tp, "ano"),
         "nucleo_p1_por_ano": taxa(nucleo, "ano"),
         "origem_nominal": tp["origem_nominal"].value_counts().to_frame("votacoes"),

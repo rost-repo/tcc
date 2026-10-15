@@ -60,14 +60,14 @@ def main() -> None:
     tp = vot[(vot["tipo_votacao"] == "texto_principal") & vot["tipo_prop"].isin(NUCLEO_P1)].copy()
     tp = tp.merge(autores_principais(), on="proposicao_id", how="left")
     tp["grupo_autor"] = grupo_autor(tp)
-    tp["periodo"] = tp["data"].dt.year.map(lambda a: "2019–2025" if a >= 2019 else "2003–2018")
+    tp["periodo"] = tp["data"].dt.year.map(lambda a: "2015–2025" if a >= 2015 else "2003–2014")
     dep = tp[tp["tipoAutor"] == "Deputado(a)"]
 
     resultados = {
         "por_grupo": taxa(tp, "grupo_autor").sort_values("votacoes", ascending=False),
         "grupo_x_periodo": taxa(tp, ["grupo_autor", "periodo"]),
         "grupo_x_governo": taxa(tp, ["grupo_autor", "governo"]),
-        "partido_autor_2019_2025": taxa(dep[dep["periodo"] == "2019–2025"], "siglaPartidoAutor")
+        "partido_autor_2015_2025": taxa(dep[dep["periodo"] == "2015–2025"], "siglaPartidoAutor")
         .sort_values("votacoes", ascending=False),
         "partido_autor_x_governo": taxa(dep, ["siglaPartidoAutor", "governo"]),
     }
@@ -86,8 +86,8 @@ def main() -> None:
         elif nome == "grupo_x_periodo":
             print("\n== % nominal por grupo de autor e período")
             print(tabela.to_string())
-        elif nome == "partido_autor_2019_2025":
-            print(f"\n== deputados autores por partido, 2019–2025 (partidos com {MIN_PARTIDO}+ votações)")
+        elif nome == "partido_autor_2015_2025":
+            print(f"\n== deputados autores por partido, 2015–2025 (partidos com {MIN_PARTIDO}+ votações)")
             print(tabela[tabela["votacoes"] >= MIN_PARTIDO].to_string())
         elif nome == "partido_autor_x_governo":
             continue
