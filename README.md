@@ -47,3 +47,4 @@ Ficam em `analises/` e n√£o fazem parte do pipeline: servem para tomar as decis√
 |---|---|---|
 | A1 | `analises/a1_nominal_tipo_governo_tema.py` | passos 1 e 1.1b |
 | A2 | `analises/a2_quem_e_contestado.py` | passos 1 e 1.1b |
+| A3 | `analises/a3_margem_placar.py` | passos 1 e 1.1b |
