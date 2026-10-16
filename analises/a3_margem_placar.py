@@ -15,10 +15,19 @@ não aparece, conta como zero.
 
 Minoria = votos do lado perdedor / (Sim + Não), em %. Abstenções e
 obstrução (votosOutros) ficam fora da conta e são reportadas à parte.
+
+Obstrução (versão 2, com os votos por deputado do passo 1.1c): o campo
+votosOutros junta abstenção, obstrução e Art. 17 (presidente da sessão).
+Obstruir é uma forma de se opor sem votar Não, então a minoria sem obstrução
+pode subestimar a disputa. A segunda medida soma a obstrução ao lado
+perdedor: (perdedor + obstrução) / (Sim + Não + obstrução). Supõe que quem
+obstrui está contra o resultado, o que vale para a oposição a um texto
+aprovado (quase todos os casos) mas não é garantido.
 Faixas: abaixo de 1% e de 2,5% são os cortes de quase unanimidade da D13
 (Kornilova et al. 2018; Zucco & Lauderdale 2011).
 
-Entradas: dados/brutos/votacoes (passo 1) e dados/brutos/proposicoes (1.1b).
+Entradas: dados/brutos/votacoes (passo 1), dados/brutos/proposicoes (1.1b)
+e dados/brutos/votos (1.1c).
 Saídas: dados/processados/analises/a3/*.csv
 
 Uso:
@@ -27,7 +36,7 @@ Uso:
 
 import pandas as pd
 
-from tcc.camara import RAIZ
+from tcc.camara import RAIZ, ler_votos
 from tcc.periodos import ORDEM
 from tcc.universo import NUCLEO_P1, carregar_plenario
 
@@ -48,6 +57,26 @@ def placar(tp: pd.DataFrame) -> pd.DataFrame:
     nao = nao.where(~desc, pd.to_numeric(d_nao).fillna(0))
     outros = outros.where(~desc, (pd.to_numeric(d_tot) - sim - nao).fillna(0))
     return tp.assign(sim=sim.astype(int), nao=nao.astype(int), outros=outros.astype(int))
+
+
+ROTULOS_VOTO = {"Sim": "v_sim", "Não": "v_nao", "Obstrução": "v_obstrucao",
+                "Abstenção": "v_abstencao", "Artigo 17": "v_art17"}
+
+
+def votos_por_votacao(ids: pd.Series, anos) -> pd.DataFrame:
+    """Contagem dos votos por deputado de cada votação, por tipo de voto.
+
+    Votos fora de ROTULOS_VOTO (vazio, "Branco", "Favorável com restrições")
+    vão para v_outro.
+    """
+    partes = []
+    for ano in anos:
+        v = ler_votos(ano, ["idVotacao", "voto"])
+        partes.append(v[v["idVotacao"].isin(ids)])
+    v = pd.concat(partes, ignore_index=True)
+    v["tipo_voto"] = v["voto"].map(ROTULOS_VOTO).fillna("v_outro")
+    cols = list(ROTULOS_VOTO.values()) + ["v_outro"]
+    return pd.crosstab(v["idVotacao"], v["tipo_voto"]).reindex(columns=cols, fill_value=0)
 
 
 def grupo_tipo(tipo_prop: pd.Series) -> pd.Series:
@@ -78,10 +107,16 @@ def resumo(df: pd.DataFrame, por) -> pd.DataFrame:
         quase_unanime_1=("minoria_pct", lambda s: (s < 1).sum()),
         quase_unanime_2_5=("minoria_pct", lambda s: (s < 2.5).sum()),
         rejeitadas=("aprovacao", lambda s: (s == "0").sum()),
+        com_votos=("tem_votos", "sum"),
+        minoria_obstr_mediana=("minoria_obstr_pct", "median"),
+        quase_unanime_obstr_2_5=("minoria_obstr_pct", lambda s: (s < 2.5).sum()),
+        obstrucao_mediana=("v_obstrucao", "median"),
         outros_mediana=("outros", "median"),
     )
     r["pct_abaixo_2_5"] = (100 * r["quase_unanime_2_5"] / r["nominais"]).round(1)
+    r["pct_abaixo_2_5_obstr"] = (100 * r["quase_unanime_obstr_2_5"] / r["com_votos"]).round(1)
     r["minoria_mediana"] = r["minoria_mediana"].round(1)
+    r["minoria_obstr_mediana"] = r["minoria_obstr_mediana"].round(1)
     return r
 
 
@@ -94,12 +129,25 @@ def main() -> None:
     tp["periodo"] = tp["ano"].map(lambda a: "2015–2025" if a >= 2015 else "2003–2014")
     tp["minoria_pct"] = 100 * tp[["sim", "nao"]].min(axis=1) / (tp["sim"] + tp["nao"])
     tp["faixa"] = pd.cut(tp["minoria_pct"], FAIXAS, right=False, labels=ROTULOS)
+
+    votos = votos_por_votacao(tp["id"], sorted(tp["ano"].unique()))
+    tp = tp.merge(votos, left_on="id", right_index=True, how="left")
+    tp["tem_votos"] = tp["v_sim"].notna()
+    perdedor = tp[["sim", "nao"]].min(axis=1)
+    tp["minoria_obstr_pct"] = (100 * (perdedor + tp["v_obstrucao"])
+                               / (tp["sim"] + tp["nao"] + tp["v_obstrucao"]))
+    tp["faixa_obstr"] = pd.cut(tp["minoria_obstr_pct"], FAIXAS, right=False, labels=ROTULOS)
+    # Conferência: Sim e Não dos votos individuais batem com os campos?
+    tp["bate_sim_nao"] = (tp["v_sim"] == tp["sim"]) & (tp["v_nao"] == tp["nao"])
+    tp["bate_outros"] = (tp["v_obstrucao"] + tp["v_abstencao"] + tp["v_art17"] + tp["v_outro"]) == tp["outros"]
     nucleo = tp[tp["grupo_tipo"] == "núcleo P1 (PL, MPV)"]
     principal = nucleo[nucleo["periodo"] == "2015–2025"]
 
     resultados = {
         "por_votacao": tp[["id", "data", "governo", "tipo_prop", "grupo_tipo", "origem_nominal", "aprovacao",
-                           "sim", "nao", "outros", "minoria_pct", "faixa", "descricao"]].set_index("id"),
+                           "sim", "nao", "outros", "v_sim", "v_nao", "v_obstrucao", "v_abstencao", "v_art17",
+                           "v_outro", "minoria_pct", "faixa", "minoria_obstr_pct", "faixa_obstr",
+                           "descricao"]].set_index("id"),
         "resumo_por_grupo_tipo": resumo(tp, "grupo_tipo"),
         "resumo_nucleo_por_periodo": resumo(nucleo, "periodo"),
         "resumo_nucleo_por_governo": resumo(nucleo, "governo"),
@@ -107,6 +155,15 @@ def main() -> None:
         "faixas_por_grupo_tipo": faixas(tp, "grupo_tipo"),
         "faixas_nucleo_2015_2025": faixas(principal),
         "faixas_nucleo_por_governo": faixas(nucleo, "governo"),
+        "faixas_obstr_nucleo_2015_2025": faixas(principal.assign(faixa=principal["faixa_obstr"])
+                                                .dropna(subset=["faixa"])),
+        "conferencia_votos": tp.groupby("tem_votos").agg(
+            votacoes=("id", "size"),
+            sim_nao_batem=("bate_sim_nao", "sum"),
+            outros_batem=("bate_outros", "sum"),
+        ),
+        "composicao_outros_por_grupo_tipo": tp.groupby("grupo_tipo")[
+            ["v_obstrucao", "v_abstencao", "v_art17", "v_outro"]].sum(),
     }
 
     SAIDA.mkdir(parents=True, exist_ok=True)
@@ -122,12 +179,20 @@ def main() -> None:
             t = t.reindex(ORDEM)
         print(f"\n== {nome}")
         print(t.to_string())
+    print("\n== conferência com os votos por deputado (passo 1.1c)")
+    print(resultados["conferencia_votos"].to_string())
+    print("\n== composição de votosOutros por grupo de tipo (soma dos votos)")
+    print(resultados["composicao_outros_por_grupo_tipo"].to_string())
+    print("\n== faixas da minoria contando obstrução, núcleo P1, 2015–2025")
+    print(resultados["faixas_obstr_nucleo_2015_2025"].to_string())
     print("\n== faixas da minoria, núcleo P1, 2015–2025")
     print(resultados["faixas_nucleo_2015_2025"].to_string())
     print("\n== faixas da minoria por grupo de tipo (% dentro do grupo)")
     print(resultados["faixas_por_grupo_tipo"]["pct"].unstack("faixa").to_string())
     print("\n== % abaixo de 2,5% por ano, núcleo P1")
-    print(resultados["resumo_nucleo_por_ano"][["nominais", "quase_unanime_2_5", "pct_abaixo_2_5", "minoria_mediana"]].to_string())
+    print(resultados["resumo_nucleo_por_ano"][["nominais", "quase_unanime_2_5", "pct_abaixo_2_5", "minoria_mediana",
+                                               "com_votos", "pct_abaixo_2_5_obstr", "minoria_obstr_mediana",
+                                               "obstrucao_mediana"]].to_string())
 
 
 if __name__ == "__main__":
