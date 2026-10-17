@@ -58,3 +58,22 @@ def marcar_nominal(votacoes: pd.DataFrame) -> pd.DataFrame:
     origem[pelos_campos] = "campos"
     origem[pela_descricao] = "descricao"
     return votacoes.assign(nominal=pelos_campos | pela_descricao, origem_nominal=origem)
+
+
+def placar(votacoes: pd.DataFrame) -> pd.DataFrame:
+    """Sim, Não e Outros de cada votação (precisa de origem_nominal, D16).
+
+    Vêm dos campos votosSim, votosNao e votosOutros. Nas nominais só pela
+    descrição, são lidos do texto ("Sim: 254; Não: 31; ...; Total: 288");
+    quando "Não" não aparece, conta como zero, e Outros = Total - Sim - Não.
+    """
+    num = lambda c: pd.to_numeric(votacoes[c].replace("", "0"))
+    sim, nao, outros = num("votosSim"), num("votosNao"), num("votosOutros")
+    desc = votacoes["origem_nominal"] == "descricao"
+    d_sim = votacoes["descricao"].str.extract(r"(?i)sim:\s*(\d+)")[0]
+    d_nao = votacoes["descricao"].str.extract(r"(?i)n[ãa]o:\s*(\d+)")[0]
+    d_tot = votacoes["descricao"].str.extract(r"(?i)total:\s*(\d+)")[0]
+    sim = sim.where(~desc, pd.to_numeric(d_sim).fillna(0))
+    nao = nao.where(~desc, pd.to_numeric(d_nao).fillna(0))
+    outros = outros.where(~desc, (pd.to_numeric(d_tot) - sim - nao).fillna(0))
+    return votacoes.assign(sim=sim.astype(int), nao=nao.astype(int), outros=outros.astype(int))
