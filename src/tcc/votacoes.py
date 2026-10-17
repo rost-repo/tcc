@@ -94,7 +94,7 @@ _TEXTO_PRINCIPAL_V1 = re.compile(
     r"^(aprovad[oa]s?|rejeitad[oa]s?)(,? em (primeiro|1º|1°) turno,?)? (a|o|este|esta) " + _ALVO_V1
 )
 _SENADO_V1 = re.compile(r"(?:substitutivo|emendas?)(?: de redação)?(?: oferecid[oa]s? pelo)? (?:do|ao) senado")
-_REQUERIMENTO_V1 = re.compile(r"requerimento|^aprova[cç][aã]o do req")
+_REQUERIMENTO_V1 = re.compile(r"requerimento|\breq\b")
 _PRELIMINAR_V1 = re.compile(r"aprecia[cç][aã]o preliminar|pressupostos constitucionais|preliminarmente")
 _DESTAQUE_V1 = re.compile(
     r"emenda|destaque|destacad|dtq|destque|detaque|mantid[oa]s?|suprimid[oa]s?|subemenda|submenda"
@@ -106,8 +106,10 @@ def classificar_v1(descricao: pd.Series) -> pd.Series:
     """Tipo da votação pela descrição (versão 1, a validar no passo 1.4).
 
     A ordem das regras importa: cada regra só vale para o que as anteriores
-    não pegaram. Redação final, urgência, requerimento e preliminares vêm
-    antes porque a descrição delas pode citar o projeto ("requerimento de
+    não pegaram. Preliminar de MP vem antes de urgência porque cita
+    "relevância e urgência". "Alteração do regime de tramitação" não diz qual
+    requerimento foi aprovado, então fica em requerimento, não em urgência.
+    Redação final, preliminares, urgência e requerimento vêm antes porque a descrição delas pode citar o projeto ("requerimento de
     urgência para o Projeto de Lei..."); emendas e destaques vêm depois do
     texto principal porque "emenda aglutinativa substitutiva" é texto
     principal.
@@ -116,10 +118,9 @@ def classificar_v1(descricao: pd.Series) -> pd.Series:
     tipo = pd.Series("outro", index=descricao.index)
     regras = [
         ("redacao_final", d.str.contains(r"reda[cç][aã]o final")),
-        ("urgencia", d.str.match(_URGENCIA) | d.str.match(_REGIME_APENSADO)
-         | d.str.contains(r"requerimento de urg[eê]ncia")),
-        ("requerimento", d.str.contains(_REQUERIMENTO_V1)),
         ("preliminar_mp", d.str.contains(_PRELIMINAR_V1)),
+        ("urgencia", d.str.match(_URGENCIA) | d.str.contains(r"requerimento de urg[eê]ncia")),
+        ("requerimento", d.str.contains(_REQUERIMENTO_V1)),
         ("recurso", d.str.contains(r"\brecurso")),
         ("pec_2turno", d.str.contains(_SEGUNDO_TURNO)),
         ("senado", d.str.contains(_SENADO_V1)),
@@ -131,3 +132,19 @@ def classificar_v1(descricao: pd.Series) -> pd.Series:
         tipo[livre & regra] = nome
         livre &= ~regra
     return tipo
+
+
+# Grupos usados na análise (passo 1.4): só importa texto principal (rótulo
+# da P1), outro mérito (rótulo de robustez, D26) e não mérito.
+GRUPOS = ["texto_principal", "merito_outro", "nao_merito"]
+GRUPO_DA_CLASSE = {
+    "texto_principal": "texto_principal",
+    "pec_2turno": "merito_outro", "senado": "merito_outro", "destaque_emenda": "merito_outro",
+    "urgencia": "nao_merito", "requerimento": "nao_merito", "preliminar_mp": "nao_merito",
+    "redacao_final": "nao_merito", "recurso": "nao_merito", "outro": "nao_merito",
+}
+
+
+def agrupar(classe: pd.Series) -> pd.Series:
+    """Grupo de análise de cada classe da versão 1."""
+    return classe.astype(str).map(GRUPO_DA_CLASSE)

@@ -11,6 +11,10 @@ tipo VERSÃO 1 (D21).
   sensibilidade usa os pesos do sorteio, porque a amostra tem mais texto
   principal do que a base.
 
+A classe da regra é recalculada com a versão atual (a regra pode ter sido
+corrigida depois do sorteio); o estrato do sorteio só entra nos pesos.
+Também compara por grupo (texto_principal, merito_outro, nao_merito).
+
 Classes válidas em classe_manual: as mesmas da regra (CLASSES_V1 em
 src/tcc/votacoes.py). Linhas sem classe_manual são ignoradas.
 
@@ -21,7 +25,7 @@ Uso:
 import pandas as pd
 
 from tcc.camara import RAIZ
-from tcc.votacoes import CLASSES_V1
+from tcc.votacoes import CLASSES_V1, agrupar, classificar_v1
 
 AMOSTRA = RAIZ / "dados" / "manuais" / "amostra_tipo.csv"
 ESTRATOS = RAIZ / "dados" / "manuais" / "amostra_tipo_estratos.csv"
@@ -38,15 +42,19 @@ def main() -> None:
     if invalidas:
         raise SystemExit(f"Classes manuais inválidas: {invalidas}. Válidas: {CLASSES_V1}")
 
-    a["acerto"] = a["classe_manual"] == a["estrato"]
+    a["regra"] = classificar_v1(a["descricao"])
+    a["acerto"] = a["classe_manual"] == a["regra"]
     pd.set_option("display.width", 200)
     print(f"Conferidas: {len(a)}")
     print("\n== precisão por classe da regra")
-    print(a.groupby("estrato").agg(conferidas=("acerto", "size"), acertos=("acerto", "sum")).to_string())
+    print(a.groupby("regra").agg(conferidas=("acerto", "size"), acertos=("acerto", "sum")).to_string())
     print("\n== regra (linhas) × manual (colunas)")
-    print(pd.crosstab(a["estrato"], a["classe_manual"]).to_string())
+    print(pd.crosstab(a["regra"], a["classe_manual"]).to_string())
 
-    regra_tp = a["estrato"] == ALVO
+    print("\n== por grupo: regra (linhas) × manual (colunas)")
+    print(pd.crosstab(agrupar(a["regra"]), agrupar(a["classe_manual"])).to_string())
+
+    regra_tp = a["regra"] == ALVO
     manual_tp = a["classe_manual"] == ALVO
     precisao = (regra_tp & manual_tp).sum() / regra_tp.sum()
     vp = (a["peso"] * (regra_tp & manual_tp)).sum()
@@ -55,7 +63,7 @@ def main() -> None:
     print(f"Precisão: {precisao:.1%} ({(regra_tp & manual_tp).sum()} de {regra_tp.sum()})")
     print(f"Sensibilidade estimada: {vp / (vp + fn):.1%} "
           f"(textos principais fora da classe da regra na amostra: {(~regra_tp & manual_tp).sum()})")
-    erros = a[~a["acerto"]][["id", "estrato", "classe_manual", "descricao", "observacao"]]
+    erros = a[~a["acerto"]][["id", "regra", "classe_manual", "descricao", "observacao"]]
     if len(erros):
         print("\n== discordâncias")
         print(erros.to_string(index=False, max_colwidth=90))

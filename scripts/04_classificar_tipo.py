@@ -10,7 +10,12 @@ aglutinativa ou substitutiva global, PEC em 1º turno), pec_2turno, senado
 (emendas e substitutivo do Senado), urgencia, requerimento, preliminar_mp
 (apreciação preliminar e pressupostos de MP), destaque_emenda (emendas,
 destaques, "mantido o texto"), redacao_final, recurso e outro. Só
-texto_principal entra na P1 e na P2 (D6, D7, D8).
+texto_principal entra na P1 e na P2 (D6, D7, D8). Para a análise as
+classes são juntadas em três grupos (coluna grupo): texto_principal,
+merito_outro (pec_2turno, senado, destaque_emenda) e nao_merito (o resto).
+
+Se a saída já existir, mostra quantas votações mudaram de classe em relação
+à rodada anterior (para ver o efeito de cada correção da regra).
 
 Amostra: 50 votações sorteadas com semente fixa, estratificadas pela classe
 da regra, com mais peso no texto principal e nas classes vizinhas, onde um
@@ -33,7 +38,7 @@ import sys
 import pandas as pd
 
 from tcc.camara import RAIZ
-from tcc.votacoes import CLASSES_V1, classificar_v1
+from tcc.votacoes import CLASSES_V1, GRUPOS, agrupar, classificar_v1
 
 ENTRADA = RAIZ / "dados" / "processados" / "votacoes_plenario.parquet"
 SAIDA = RAIZ / "dados" / "processados" / "votacoes_tipo.parquet"
@@ -56,11 +61,23 @@ def sortear(vot: pd.DataFrame) -> pd.DataFrame:
 def main() -> None:
     vot = pd.read_parquet(ENTRADA)
     vot["tipo_votacao"] = pd.Categorical(classificar_v1(vot["descricao"]), categories=CLASSES_V1)
-    vot.to_parquet(SAIDA, index=False)
+    vot["grupo"] = pd.Categorical(agrupar(vot["tipo_votacao"]), categories=GRUPOS)
 
     pd.set_option("display.width", 200)
+    if SAIDA.exists():
+        antes = pd.read_parquet(SAIDA, columns=["id", "tipo_votacao"]).rename(columns={"tipo_votacao": "antes"})
+        m = vot[["id", "tipo_votacao"]].merge(antes, on="id")
+        mudou = m[m["antes"].astype(str) != m["tipo_votacao"].astype(str)]
+        print(f"== mudaram de classe desde a rodada anterior: {len(mudou)}")
+        if len(mudou):
+            print(mudou.groupby(["antes", "tipo_votacao"], observed=True).size().to_string())
+        print()
+    vot.to_parquet(SAIDA, index=False)
+
     print("== votações do Plenário por tipo (regra versão 1)")
     print(vot["tipo_votacao"].value_counts().reindex(CLASSES_V1).to_string())
+    print("\n== por grupo")
+    print(vot["grupo"].value_counts().reindex(GRUPOS).to_string())
     tp = vot[vot["tipo_votacao"] == "texto_principal"]
     print(f"\nTexto principal: {len(tp)} votações, {tp['nominal'].sum()} nominais")
 
