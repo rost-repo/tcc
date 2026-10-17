@@ -50,3 +50,4 @@ Ficam em `analises/` e n√£o fazem parte do pipeline: servem para tomar as decis√
 | A2 | `analises/a2_quem_e_contestado.py` | passos 1 e 1.1b |
 | A3 | `analises/a3_margem_placar.py` | passos 1, 1.1b e 1.1c |
 | A5 | `analises/a5_orientacao_voto.py` | passos 1, 1.1b e 1.1c |
+| A7 | `analises/a7_disputa_em_volta.py` | passos 1 e 1.1b |
