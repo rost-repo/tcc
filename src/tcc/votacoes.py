@@ -85,20 +85,27 @@ CLASSES_V1 = [
     "texto_principal", "pec_2turno", "senado", "urgencia", "requerimento", "preliminar_mp",
     "destaque_emenda", "redacao_final", "recurso", "outro",
 ]
+# Inclui as grafias erradas que aparecem nas descrições ("Submenda",
+# "Subemeda", "Substittutivo", "Projeto de Le") e "projeto"/"PL" sozinhos.
 _ALVO_V1 = (
-    r"(projeto de lei|projeto (?:de )?decreto legislativo|projeto de resolução|medida provisória"
-    r"|proposta de emenda|substitutivo|subemenda substitutiva|emenda aglutinativa substitutiva"
-    r"|emenda substitutiva global)"
+    r"(projeto\b|pl[pv]?\b|medida provisória|proposta de emenda|substit+utivo"
+    r"|sub(?:emenda|emeda|menda) substitutiva|emenda aglutinativa substitutiva|emenda substitutiva)"
 )
 _TEXTO_PRINCIPAL_V1 = re.compile(
-    r"^(aprovad[oa]s?|rejeitad[oa]s?)(,? em (primeiro|1º|1°) turno,?)? (a|o|este|esta) " + _ALVO_V1
+    r"^(?:aprovad[oa]s?|rejeitad[oa]s?)(?:,? por unanimidade,?)?(?:,? em (?:primeiro|1º|1°) turno,?)?"
+    r" (?:(?:a|o|este|esta) )?" + _ALVO_V1
 )
+# Subemenda substitutiva a uma emenda muda só aquela emenda, não o texto todo.
+_SUBEMENDA_PARCIAL_V1 = re.compile(r"sub(?:emenda|emeda|menda) substitutiva.{0,80}? [àa] emenda")
 _SENADO_V1 = re.compile(r"(?:substitutivo|emendas?)(?: de redação)?(?: oferecid[oa]s? pelo)? (?:do|ao) senado")
-_REQUERIMENTO_V1 = re.compile(r"requerimento|\breq\b")
+_REQUERIMENTO_V1 = re.compile(
+    r"requerimento|\breq\b|destaques? de prefer[eê]ncia|admissibilidade dos destaques"
+)
 _PRELIMINAR_V1 = re.compile(r"aprecia[cç][aã]o preliminar|pressupostos constitucionais|preliminarmente")
 _DESTAQUE_V1 = re.compile(
     r"emenda|destaque|destacad|dtq|destque|detaque|mantid[oa]s?|suprimid[oa]s?|subemenda|submenda"
     r"|dispositivo|express[aã]o|artigo|par[aá]grafo|inciso"
+    r"|^(?:aprovad|rejeitad)[oa]s? (?:o art\.? ?\d|a (?:supress[aã]o|substitui[cç][aã]o|inclus[aã]o))"
 )
 
 
@@ -112,19 +119,21 @@ def classificar_v1(descricao: pd.Series) -> pd.Series:
     Redação final, preliminares, urgência e requerimento vêm antes porque a descrição delas pode citar o projeto ("requerimento de
     urgência para o Projeto de Lei..."); emendas e destaques vêm depois do
     texto principal porque "emenda aglutinativa substitutiva" é texto
-    principal.
+    principal. Emenda de redação conta como redação final (só forma).
+    Destaque de preferência e admissibilidade de destaques são pedidos sobre
+    a ordem da votação, então ficam em requerimento.
     """
     d = descricao.str.lower().str.strip().str.replace(r"\s+", " ", regex=True)
     tipo = pd.Series("outro", index=descricao.index)
     regras = [
-        ("redacao_final", d.str.contains(r"reda[cç][aã]o final")),
+        ("redacao_final", d.str.contains(r"reda[cç][aã]o final|emendas? de reda[cç][aã]o")),
         ("preliminar_mp", d.str.contains(_PRELIMINAR_V1)),
-        ("urgencia", d.str.match(_URGENCIA) | d.str.contains(r"requerimento de urg[eê]ncia")),
+        ("urgencia", d.str.match(_URGENCIA) | d.str.match(r"^rejeitad[oa].*urg[eê]ncia") | d.str.contains(r"requerimento de urg[eê]ncia")),
         ("requerimento", d.str.contains(_REQUERIMENTO_V1)),
         ("recurso", d.str.contains(r"\brecurso")),
         ("pec_2turno", d.str.contains(_SEGUNDO_TURNO)),
         ("senado", d.str.contains(_SENADO_V1)),
-        ("texto_principal", d.str.match(_TEXTO_PRINCIPAL_V1)),
+        ("texto_principal", d.str.match(_TEXTO_PRINCIPAL_V1) & ~d.str.contains(_SUBEMENDA_PARCIAL_V1)),
         ("destaque_emenda", d.str.contains(_DESTAQUE_V1)),
     ]
     livre = pd.Series(True, index=descricao.index)
