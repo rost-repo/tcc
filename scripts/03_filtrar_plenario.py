@@ -10,6 +10,10 @@ universo da P1. Nominal = votos nos campos ou placar na descrição (D16),
 com a origem em `origem_nominal`. O placar (Sim, Não, Outros) vem dos campos
 ou, nas nominais só pela descrição, do texto.
 
+Também guarda `abertura` (ultimaAberturaVotacao_descricao): o que foi
+posto em votação ("Votação do art. 6º do PL ..., objeto do destaque ..."),
+que completa a descrição do resultado ("Mantido o texto.") no passo 1.4.
+
 O tipo de votação (passo 1.4) e a proposição vinculada (passo 1.5) não
 entram aqui.
 
@@ -28,7 +32,7 @@ from tcc.votacoes import marcar_nominal, placar
 
 ANOS = range(2003, 2026)
 SAIDA = RAIZ / "dados" / "processados" / "votacoes_plenario.parquet"
-COLUNAS = ["id", "data", "dataHoraRegistro", "ano", "governo", "idEvento", "descricao", "aprovacao",
+COLUNAS = ["id", "data", "dataHoraRegistro", "ano", "governo", "idEvento", "descricao", "abertura", "aprovacao",
            "nominal", "origem_nominal", "sim", "nao", "outros"]
 
 
@@ -42,6 +46,7 @@ def main() -> None:
     vot["data"] = pd.to_datetime(vot["data"])
     vot["dataHoraRegistro"] = pd.to_datetime(vot["dataHoraRegistro"].replace("", None))
     vot["ano"] = vot["data"].dt.year
+    vot["abertura"] = vot["ultimaAberturaVotacao_descricao"].str.strip()
     vot["governo"] = governo(vot["data"])
     vot = vot[COLUNAS].sort_values(["data", "dataHoraRegistro", "id"]).reset_index(drop=True)
 
