@@ -39,6 +39,7 @@ Os passos do pipeline ficam em `scripts/` e são rodados em ordem com `uv run py
 | 1.1c | `scripts/01c_baixar_votos.py` | Baixa os votos por deputado, 2003–2025 | `dados/brutos/votos/` |
 | 1.3 | `scripts/03_filtrar_plenario.py` | Votações do Plenário (2003–2025) com governo, marcação de nominal (D16) e placar | `dados/processados/votacoes_plenario.parquet` |
 | 1.4 | `scripts/04_classificar_tipo.py` | Tipo de cada votação (regra versão 1) e amostra de 50 para conferência manual | `dados/processados/votacoes_tipo.parquet`, `dados/manuais/amostra_tipo*.csv` |
+| 1.4a | `scripts/04a_conferir_amostra.py` | Ferramenta de terminal para classificar a amostra à mão, uma votação por vez | `dados/manuais/amostra_tipo.csv` |
 | 1.4b | `scripts/04b_comparar_amostra.py` | Compara a classificação manual da amostra com a das regras e mede o erro | terminal |
 
 `dados/registro_downloads.csv` fica no Git: guarda URL, data e SHA-256 de cada arquivo baixado, para saber qual versão dos dados abertos foi usada (a Câmara atualiza os arquivos com o tempo).
