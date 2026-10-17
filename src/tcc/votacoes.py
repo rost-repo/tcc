@@ -77,3 +77,57 @@ def placar(votacoes: pd.DataFrame) -> pd.DataFrame:
     nao = nao.where(~desc, pd.to_numeric(d_nao).fillna(0))
     outros = outros.where(~desc, (pd.to_numeric(d_tot) - sim - nao).fillna(0))
     return votacoes.assign(sim=sim.astype(int), nao=nao.astype(int), outros=outros.astype(int))
+
+
+# --- VERSÃO 1 (passo 1.4): regras ampliadas, a validar numa amostra ---
+
+CLASSES_V1 = [
+    "texto_principal", "pec_2turno", "senado", "urgencia", "requerimento", "preliminar_mp",
+    "destaque_emenda", "redacao_final", "recurso", "outro",
+]
+_ALVO_V1 = (
+    r"(projeto de lei|projeto (?:de )?decreto legislativo|projeto de resolução|medida provisória"
+    r"|proposta de emenda|substitutivo|subemenda substitutiva|emenda aglutinativa substitutiva"
+    r"|emenda substitutiva global)"
+)
+_TEXTO_PRINCIPAL_V1 = re.compile(
+    r"^(aprovad[oa]s?|rejeitad[oa]s?)(,? em (primeiro|1º|1°) turno,?)? (a|o|este|esta) " + _ALVO_V1
+)
+_SENADO_V1 = re.compile(r"(?:substitutivo|emendas?)(?: de redação)?(?: oferecid[oa]s? pelo)? (?:do|ao) senado")
+_REQUERIMENTO_V1 = re.compile(r"requerimento|^aprova[cç][aã]o do req")
+_PRELIMINAR_V1 = re.compile(r"aprecia[cç][aã]o preliminar|pressupostos constitucionais|preliminarmente")
+_DESTAQUE_V1 = re.compile(
+    r"emenda|destaque|destacad|dtq|destque|detaque|mantid[oa]s?|suprimid[oa]s?|subemenda|submenda"
+    r"|dispositivo|express[aã]o|artigo|par[aá]grafo|inciso"
+)
+
+
+def classificar_v1(descricao: pd.Series) -> pd.Series:
+    """Tipo da votação pela descrição (versão 1, a validar no passo 1.4).
+
+    A ordem das regras importa: cada regra só vale para o que as anteriores
+    não pegaram. Redação final, urgência, requerimento e preliminares vêm
+    antes porque a descrição delas pode citar o projeto ("requerimento de
+    urgência para o Projeto de Lei..."); emendas e destaques vêm depois do
+    texto principal porque "emenda aglutinativa substitutiva" é texto
+    principal.
+    """
+    d = descricao.str.lower().str.strip().str.replace(r"\s+", " ", regex=True)
+    tipo = pd.Series("outro", index=descricao.index)
+    regras = [
+        ("redacao_final", d.str.contains(r"reda[cç][aã]o final")),
+        ("urgencia", d.str.match(_URGENCIA) | d.str.match(_REGIME_APENSADO)
+         | d.str.contains(r"requerimento de urg[eê]ncia")),
+        ("requerimento", d.str.contains(_REQUERIMENTO_V1)),
+        ("preliminar_mp", d.str.contains(_PRELIMINAR_V1)),
+        ("recurso", d.str.contains(r"\brecurso")),
+        ("pec_2turno", d.str.contains(_SEGUNDO_TURNO)),
+        ("senado", d.str.contains(_SENADO_V1)),
+        ("texto_principal", d.str.match(_TEXTO_PRINCIPAL_V1)),
+        ("destaque_emenda", d.str.contains(_DESTAQUE_V1)),
+    ]
+    livre = pd.Series(True, index=descricao.index)
+    for nome, regra in regras:
+        tipo[livre & regra] = nome
+        livre &= ~regra
+    return tipo
