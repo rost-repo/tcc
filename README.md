@@ -43,6 +43,7 @@ Os passos do pipeline ficam em `scripts/` e são rodados em ordem com `uv run py
 | 1.4b | `scripts/04b_comparar_amostra.py` | Compara a classificação manual da amostra com a das regras e mede o erro | terminal |
 | 1.4c | `scripts/04c_classificar_llm.py` | Grupo de cada votação (texto principal, outro mérito, não mérito) pelo Claude Haiku via `claude -p`, para cruzar com a regra | `dados/llm/tipo_votacao.jsonl`, `dados/processados/votacoes_tipo_llm.parquet` |
 | 1.4d | `scripts/04d_cruzar_regra_llm.py` | Cruza regra × LLM e mostra quem acerta na amostra manual | `dados/processados/discordancias_regra_llm.csv` |
+| 1.5 | `scripts/05_vincular_proposicao.py` | Proposição de cada votação (a do id da votação; MSC e REC trocadas pela outra ligada) com sigla, número, ano e ementa | `dados/processados/votacoes_proposicao.parquet` |
 
 `dados/registro_downloads.csv` fica no Git: guarda URL, data e SHA-256 de cada arquivo baixado, para saber qual versão dos dados abertos foi usada (a Câmara atualiza os arquivos com o tempo).
 
