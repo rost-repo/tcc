@@ -55,3 +55,19 @@ SIGLAS_DO_OBJETO = {
     "emenda_substitutiva": ["ESP", "EMP"],
     "emenda_aglutinativa": ["EMA"],
 }
+
+
+_NUMERO_DOC = (r"(?:convers[aã]o|aglutinativa(?: substitutiva)?(?: global)?"
+               r"|substitutiva(?: global)?(?: de plen[aá]rio)?)\s*,?\s*n[º°o.]*\s*(\d+)")
+
+
+def numero_do_documento(descricao: pd.Series) -> pd.Series:
+    """Número do documento votado quando a descrição o traz (passo 2.2c).
+
+    Só vale o número colado ao nome do documento: "Projeto de Lei de
+    Conversão nº 3", "Emenda Aglutinativa Substitutiva Global nº 1",
+    "Emenda Substitutiva de Plenário nº 5". O "nº" de "Substitutivo ao Projeto
+    de Lei nº 17" é o número do projeto, não do substitutivo, e não é pego.
+    """
+    d = descricao.str.lower().str.replace(r"\s+", " ", regex=True)
+    return d.str.extract(_NUMERO_DOC)[0].astype("Int64")
