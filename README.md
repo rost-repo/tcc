@@ -47,6 +47,7 @@ Os passos do pipeline ficam em `scripts/` e são rodados em ordem com `uv run py
 | 1.5 | `scripts/05_vincular_proposicao.py` | Proposição de cada votação (a do id da votação; MSC e REC trocadas pela outra ligada) com sigla, número, ano e ementa | `dados/processados/votacoes_proposicao.parquet` |
 | 1.6 | `scripts/06_posicao_partidos.py` | Posição de cada partido em cada nominal: maioria dos votos dos deputados, obstrução como Não (D27) | `dados/processados/posicao_partidos.parquet` |
 | 1.7 | `scripts/07_marcar_unanimes.py` | Marca as nominais quase unânimes: lado perdedor abaixo de 2,5% (e 1% como variação) (D13) | `dados/processados/votacoes_marcadas.parquet` |
+| 1.8 | `scripts/08_composicao_ministerial.py` | Partidos da base em cada data (ministro filiado + partido do vice; IPEA até 2014, cabinet_compositions depois) e base_governo nos pares da P2 (D14, D23, D29) | `dados/processados/base_governo.parquet`, `dados/processados/posicao_partidos_base.parquet` |
 
 `dados/registro_downloads.csv` fica no Git: guarda URL, data e SHA-256 de cada arquivo baixado, para saber qual versão dos dados abertos foi usada (a Câmara atualiza os arquivos com o tempo).
 
