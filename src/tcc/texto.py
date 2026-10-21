@@ -43,3 +43,15 @@ def objeto_votado(descricao: pd.Series) -> pd.Series:
         obj[livre & regra] = nome
         livre &= ~regra
     return obj
+
+
+# Sigla, na API da Câmara, do documento votado de cada objeto (passo 2.2).
+# "projeto" e "mpv" ficam de fora: o texto é o da própria proposição.
+# A emenda substitutiva aparece como ESP ou como EMP (emenda de Plenário).
+SIGLAS_DO_OBJETO = {
+    "plv": ["PLV"],
+    "substitutivo": ["SBT"],
+    "subemenda_substitutiva": ["SSP"],
+    "emenda_substitutiva": ["ESP", "EMP"],
+    "emenda_aglutinativa": ["EMA"],
+}
