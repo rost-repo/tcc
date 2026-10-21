@@ -37,6 +37,7 @@ Os passos do pipeline ficam em `scripts/` e são rodados em ordem com `uv run py
 | 1.2 | `scripts/02_inventario.py` | Conta votações, orientações e proposições por ano, sem filtrar | `dados/processados/inventario_*.csv` |
 | 1.1b | `scripts/01b_baixar_proposicoes.py` | Baixa temas e autores das proposições, 1989–2025 | `dados/brutos/proposicoes/` |
 | 1.1c | `scripts/01c_baixar_votos.py` | Baixa os votos por deputado, 2003–2025 | `dados/brutos/votos/` |
+| 1.1d | `scripts/01d_baixar_ministerios.py` | Fontes da composição ministerial: tabela do IPEA (Atlas do Estado, 1985–2023) e release do cabinet_compositions (2015–2026, commit fixado) | `dados/brutos/ministerios/` |
 | 1.3 | `scripts/03_filtrar_plenario.py` | Votações do Plenário (2003–2025) com governo, marcação de nominal (D16) e placar | `dados/processados/votacoes_plenario.parquet` |
 | 1.4 | `scripts/04_classificar_tipo.py` | Tipo de cada votação (regra versão 1) e amostra de 50 para conferência manual | `dados/processados/votacoes_tipo.parquet`, `dados/manuais/amostra_tipo*.csv` |
 | 1.4a | `scripts/04a_conferir_amostra.py` | Ferramenta de terminal para classificar a amostra à mão, uma votação por vez | `dados/manuais/amostra_tipo.csv` |
