@@ -6,7 +6,10 @@ Regra, por votação:
   link vem da ficha dela (2.2a).
 - Outros objetos: candidatos = relacionadas da proposição com a sigla do
   objeto (SIGLAS_DO_OBJETO), com a ficha baixada no 2.2b. Depois, nesta ordem:
-    1. ficam só os apresentados até o dia da votação;
+    1. ficam só os apresentados até o dia da votação; se nenhum foi, os
+       apresentados até DIAS_DEPOIS (2) dias depois, e a votação é marcada
+       como "posterior" (o parecer de Plenário às vezes é registrado no dia
+       seguinte);
     2. se a descrição traz o número do documento (PLV nº 3, Emenda
        Aglutinativa nº 1...), ficam só os de mesmo número, quando houver;
     3. na emenda substitutiva, ESP tem preferência sobre EMP;
@@ -24,7 +27,8 @@ de 30, a descrição citava uma comissão e a regra pegava o substitutivo mais
 recente, de outra comissão.
 
 A coluna `como` diz como cada documento foi escolhido: proposicao, unico,
-numero, data (mais de um candidato, escolhido o mais recente) ou
+numero, data (mais de um candidato, desempate pelas regras 4 a 6),
+posterior (documento registrado depois da votação, regra 1) ou
 sem_candidato. "data" = havia mais de um candidato depois das regras 1 a 3,
 e a escolha saiu das regras 4 a 6; `regra_data` diz qual: plenario (4),
 comissao (5) ou recente (6). `n_candidatos` = candidatos depois do filtro de
@@ -52,6 +56,7 @@ PROC = RAIZ / "dados" / "processados"
 API_DIR = RAIZ / "dados" / "brutos" / "api"
 SAIDA = PROC / "p1_documento.parquet"
 PREFERENCIA = {"ESP": 0, "EMP": 1}
+DIAS_DEPOIS = 2
 ORGAOS = RAIZ / "dados" / "brutos" / "orgaos" / "orgaos.csv"
 _orgaos = pd.read_csv(ORGAOS, sep=";", encoding="utf-8-sig", dtype=str, keep_default_na=False).set_index("uri")
 
@@ -79,21 +84,29 @@ def escolher(v) -> dict:
     rel = [r for r in ficha("relacionadas", pid) if r["siglaTipo"] in siglas]
     cand = [ficha("candidatos", str(r["id"])) for r in rel]
     dia = v.data.strftime("%Y-%m-%d")
-    cand = [c for c in cand if (c["dataApresentacao"] or "")[:10] <= dia]
-    n = len(cand)
+    antes = [c for c in cand if (c["dataApresentacao"] or "")[:10] <= dia]
     como = "unico"
+    if not antes:
+        # Documento registrado depois da votação: o parecer de Plenário às
+        # vezes só entra no sistema no dia seguinte (PLV, até 2 dias depois).
+        limite = (v.data + timedelta(days=DIAS_DEPOIS)).strftime("%Y-%m-%d")
+        antes = [c for c in cand if (c["dataApresentacao"] or "")[:10] <= limite]
+        como = "posterior"
+    cand = antes
+    n = len(cand)
     if n == 0:
         return dict(como="sem_candidato", n_candidatos=0)
     if n > 1 and pd.notna(v.numero_doc):
         mesmo = [c for c in cand if str(c["numero"]) == str(v.numero_doc)]
         if mesmo:
-            cand, como = mesmo, "numero"
+            cand = mesmo
+            como = "numero" if como == "unico" else como
     if len(cand) > 1:
         melhor = min(PREFERENCIA.get(c["siglaTipo"], 0) for c in cand)
         cand = [c for c in cand if PREFERENCIA.get(c["siglaTipo"], 0) == melhor]
     regra_data = None
     if len(cand) > 1:
-        como = "data"
+        como = "data" if como == "unico" else como
         vespera = (v.data - timedelta(days=1)).strftime("%Y-%m-%d")
         plenario = [c for c in cand if c["dataApresentacao"][:10] >= vespera]
         citados = [c for c in cand if citado(v.descricao, c)]
