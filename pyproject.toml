@@ -9,6 +9,7 @@ requires-python = ">=3.12"
 dependencies = [
     "pandas>=2.2",
     "pyarrow>=26.0.0",
+    "pymupdf>=1.26,<2",
 ]
 
 [build-system]

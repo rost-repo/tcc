@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pandas as pd
 
 # Objetos possíveis de uma votação de texto principal de PL ou MPV (passo 2.1).
@@ -95,3 +97,27 @@ def orgao_citado(descricao: str, sigla: str, nome: str) -> bool:
     if sigla and f" {sigla.lower()} " in f" {d.replace(',', ' ').replace('.', ' ')} ":
         return True
     return n.startswith("comissao especial") and "comissao especial" in d
+
+
+# Qualidade do texto extraído de uma página de PDF (passo 2.4).
+_PALAVRA = re.compile(r"^[a-záéíóúâêôãõàçü]{2,}$", re.IGNORECASE)
+_VOGAL = re.compile(r"[aeiouáéíóúâêôãõà]", re.IGNORECASE)
+_BORDAS = ".,;:()[]\"'”“‘’-–—§º°ª/"
+MIN_CARACTERES = 50   # abaixo disso a página é "vazia" (imagem sem camada de texto)
+MIN_PALAVRAS = 0.4    # abaixo disso a página é "ilegivel" (OCR ruim ou fonte com codificação quebrada)
+
+
+def qualidade_pagina(texto: str) -> dict:
+    """Mede o texto de uma página: caracteres, palavras e parte de palavras válidas.
+
+    Palavra válida = só letras (com acento), 2 ou mais, com pelo menos uma
+    vogal, depois de tirar pontuação das bordas. Texto limpo fica em 0,65 a
+    0,9 (números, datas e siglas não contam como válidas); OCR ruim e fontes
+    com codificação quebrada ("ƉƌĞƐĞŶƚĂĕĆŽ") ficam perto de 0.
+    """
+    toks = texto.split()
+    validas = sum(1 for w in toks if _PALAVRA.match(w.strip(_BORDAS)) and _VOGAL.search(w))
+    chars = len(texto.strip())
+    parte = validas / len(toks) if toks else 0.0
+    classe = "vazia" if chars < MIN_CARACTERES else ("ilegivel" if parte < MIN_PALAVRAS else "boa")
+    return dict(caracteres=chars, palavras=len(toks), parte_validas=round(parte, 3), classe=classe)
