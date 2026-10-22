@@ -71,3 +71,27 @@ def numero_do_documento(descricao: pd.Series) -> pd.Series:
     """
     d = descricao.str.lower().str.replace(r"\s+", " ", regex=True)
     return d.str.extract(_NUMERO_DOC)[0].astype("Int64")
+
+
+def normalizar(texto: str) -> str:
+    """Minúsculas, sem acento e com espaços simples, para comparar nomes."""
+    import unicodedata
+    t = unicodedata.normalize("NFKD", texto or "").encode("ascii", "ignore").decode()
+    return " ".join(t.lower().split())
+
+
+def orgao_citado(descricao: str, sigla: str, nome: str) -> bool:
+    """A descrição da votação cita este órgão? (passo 2.2c)
+
+    Cita quando traz o nome inteiro do órgão ("Comissão de Segurança Pública e
+    Combate ao Crime Organizado") ou a sigla como palavra ("CCJR", "CFT").
+    Comissão especial: o nome oficial é longo ("Comissão Especial destinada a
+    proferir parecer ao Projeto de Lei nº ..."), e a descrição diz só
+    "Comissão Especial"; basta isso.
+    """
+    d, n = normalizar(descricao), normalizar(nome)
+    if n and n in d:
+        return True
+    if sigla and f" {sigla.lower()} " in f" {d.replace(',', ' ').replace('.', ' ')} ":
+        return True
+    return n.startswith("comissao especial") and "comissao especial" in d

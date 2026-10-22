@@ -10,38 +10,62 @@ Regra, por votação:
     2. se a descrição traz o número do documento (PLV nº 3, Emenda
        Aglutinativa nº 1...), ficam só os de mesmo número, quando houver;
     3. na emenda substitutiva, ESP tem preferência sobre EMP;
-    4. se ainda sobra mais de um, fica o apresentado por último antes da
-       votação, e a votação é marcada como escolhida por data.
+    4. se ainda sobra mais de um e algum foi apresentado no dia da votação ou
+       na véspera (parecer do relator em Plenário), ficam só esses;
+    5. senão, se algum é de um órgão citado na descrição ("adotado pela
+       Comissão de ..."), ficam só esses (orgao_citado em src/tcc/texto.py;
+       o órgão vem de statusProposicao.uriOrgao da ficha e o nome, de
+       dados/brutos/orgaos/orgaos.csv, passo 12b);
+    6. se ainda sobra mais de um, fica o apresentado por último antes da
+       votação.
+
+A regra 5 entrou depois da conferência da amostra (13a/13b): nos 3 erros
+de 30, a descrição citava uma comissão e a regra pegava o substitutivo mais
+recente, de outra comissão.
 
 A coluna `como` diz como cada documento foi escolhido: proposicao, unico,
 numero, data (mais de um candidato, escolhido o mais recente) ou
-sem_candidato. `n_candidatos` = candidatos depois do filtro de data.
+sem_candidato. "data" = havia mais de um candidato depois das regras 1 a 3,
+e a escolha saiu das regras 4 a 6; `regra_data` diz qual: plenario (4),
+comissao (5) ou recente (6). `n_candidatos` = candidatos depois do filtro de
+data.
 
 Entradas: p1_votacoes.parquet (1.9), p1_objeto.parquet (2.1),
           dados/brutos/api/{proposicoes,relacionadas,candidatos}/ (2.2a e 2.2b).
 Saída: dados/processados/p1_documento.parquet (id, objeto_votado,
        documento_id, documento_sigla, documento_numero, documento_data,
-       url_inteiro_teor, como, n_candidatos).
+       url_inteiro_teor, como, regra_data, n_candidatos).
 
 Uso:
     uv run python scripts/13_escolher_documento.py
 """
 
 import json
+from datetime import timedelta
 
 import pandas as pd
 
 from tcc.camara import RAIZ
-from tcc.texto import SIGLAS_DO_OBJETO, numero_do_documento
+from tcc.texto import SIGLAS_DO_OBJETO, numero_do_documento, orgao_citado
 
 PROC = RAIZ / "dados" / "processados"
 API_DIR = RAIZ / "dados" / "brutos" / "api"
 SAIDA = PROC / "p1_documento.parquet"
 PREFERENCIA = {"ESP": 0, "EMP": 1}
+ORGAOS = RAIZ / "dados" / "brutos" / "orgaos" / "orgaos.csv"
+_orgaos = pd.read_csv(ORGAOS, sep=";", encoding="utf-8-sig", dtype=str, keep_default_na=False).set_index("uri")
 
 
 def ficha(pasta: str, pid: str) -> dict:
     return json.loads((API_DIR / pasta / f"{pid}.json").read_text(encoding="utf-8"))["dados"]
+
+
+def citado(descricao: str, c: dict) -> bool:
+    uri = c["statusProposicao"].get("uriOrgao") or ""
+    if uri not in _orgaos.index:
+        return False
+    o = _orgaos.loc[uri]
+    return orgao_citado(descricao, o["sigla"], o["nome"])
 
 
 def escolher(v) -> dict:
@@ -67,11 +91,21 @@ def escolher(v) -> dict:
     if len(cand) > 1:
         melhor = min(PREFERENCIA.get(c["siglaTipo"], 0) for c in cand)
         cand = [c for c in cand if PREFERENCIA.get(c["siglaTipo"], 0) == melhor]
+    regra_data = None
     if len(cand) > 1:
-        cand.sort(key=lambda c: c["dataApresentacao"])
-        cand, como = cand[-1:], "data"
+        como = "data"
+        vespera = (v.data - timedelta(days=1)).strftime("%Y-%m-%d")
+        plenario = [c for c in cand if c["dataApresentacao"][:10] >= vespera]
+        citados = [c for c in cand if citado(v.descricao, c)]
+        if plenario:
+            cand, regra_data = plenario, "plenario"
+        elif citados:
+            cand, regra_data = citados, "comissao"
+        else:
+            regra_data = "recente"
+        cand = sorted(cand, key=lambda c: c["dataApresentacao"])[-1:]
     c = cand[0]
-    return dict(documento_id=str(c["id"]), documento_sigla=c["siglaTipo"], documento_numero=str(c["numero"]),
+    return dict(regra_data=regra_data, documento_id=str(c["id"]), documento_sigla=c["siglaTipo"], documento_numero=str(c["numero"]),
                 documento_data=c["dataApresentacao"], url_inteiro_teor=c["urlInteiroTeor"], como=como, n_candidatos=n)
 
 
@@ -92,6 +126,8 @@ def main() -> None:
     ok = out["como"].ne("sem_candidato") & ~out["sem_url"]
     print("Com documento e link, por período × nominal (%):")
     print((pd.crosstab(out["periodo"], out["nominal"], values=ok, aggfunc="mean") * 100).round(1), "\n")
+    print("Escolhidas por data, por regra:")
+    print(pd.crosstab(out["regra_data"], out["periodo"], margins=True), "\n")
     print("Candidatos depois do filtro de data, nas escolhidas por data:")
     print(out.loc[out["como"] == "data", "n_candidatos"].value_counts().sort_index().to_string())
 
