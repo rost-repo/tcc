@@ -1,0 +1,31 @@
+documento_id,objeto_votado,inicio_certo,fim_certo,observacao,conferido_por
+2118406,plv,sim,sim,,Claude
+618396,substitutivo,sim,sim,,Claude
+2478071,subemenda_substitutiva,sim,sim,,Claude
+2582065,substitutivo,sim,sim,1a versão: 'Sala de Sessões' não era fim e o nome da relatora entrava no texto; corrigido,Claude
+482623,plv,sim,sim,Lixo de OCR curto antes do Art. 1º ('Se Mm') e no fim ('À'),Claude
+860839,projeto,sim,sim,1a versão: começava em 'e eu sanciono a seguinte Lei:'; corrigido. Termina com a tabela do anexo,Claude
+2244188,subemenda_substitutiva,sim,sim,,Claude
+1279650,mpv,sim,sim,,Claude
+2195635,projeto,sim,sim,,Claude
+2475993,substitutivo,sim,sim,1a versão: a palavra 'justificativa' dentro do texto cortava a lei no meio; corrigido,Claude
+339629,mpv,sim,sim,,Claude
+2381043,projeto,sim,sim,,Claude
+502909,plv,sim,sim,1a versão: 'Sala Sessões' (sem 'das') não era fim; corrigido,Claude
+2542169,projeto,sim,sim,,Claude
+423703,projeto,sim,sim,"Sobra lixo de OCR depois do último artigo, sem nome",Claude
+311011,mpv,sim,sim,,Claude
+323546,mpv,sim,sim,Fragmento 'IÇÃO' antes do Art. 1º,Claude
+338905,mpv,sim,sim,,Claude
+2265215,mpv,sim,sim,,Claude
+2169778,subemenda_substitutiva,sim,sim,,Claude
+535948,projeto,sim,sim,"Termina em 'Brasília,' (início da exposição de motivos)",Claude
+613766,substitutivo,sim,sim,,Claude
+2463814,mpv,sim,sim,,Claude
+1198698,plv,sim,sim,"Sobra lixo de OCR depois do último artigo ('PresNente F...'), sem nome",Claude
+533268,mpv,sim,sim,,Claude
+408434,mpv,sim,sim,,Claude
+557771,plv,sim,sim,,Claude
+259278,projeto,sim,sim,Termina com a tabela do anexo,Claude
+2594762,substitutivo,sim,sim,,Claude
+2291898,projeto,sim,sim,,Claude

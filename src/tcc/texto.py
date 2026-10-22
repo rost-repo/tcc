@@ -121,3 +121,117 @@ def qualidade_pagina(texto: str) -> dict:
     parte = validas / len(toks) if toks else 0.0
     classe = "vazia" if chars < MIN_CARACTERES else ("ilegivel" if parte < MIN_PALAVRAS else "boa")
     return dict(caracteres=chars, palavras=len(toks), parte_validas=round(parte, 3), classe=classe)
+
+
+# Parte normativa (passo 2.5) ------------------------------------------------
+
+def _plano(texto: str) -> str:
+    """Minúsculas sem acento com o MESMO comprimento do texto original.
+
+    Cada caractere vira um só (a letra base), para que as posições achadas
+    no texto plano valham no original.
+    """
+    import unicodedata
+    return "".join((unicodedata.normalize("NFKD", c)[:1] or " ") for c in texto).lower()
+
+
+INICIOS = {
+    "decreta": r"congresso\s*nacional\s*decreta\s*(?:e\s+eu\s+sanciono\s+a\s+seguinte\s+lei\s*)?:?",
+    "medida_provisoria": r"adota\s*a\s*seguinte\s*medida\s*provisoria[^:]{0,40}:?",
+}
+FINS = {
+    "sala": r"sala\s+(?:d[aeo]s?\s+)?(?:comissao|comissoes|sessoes|sessao|reunioes|reuniao)",
+    "justificacao": r"(?:^|\n)[^\S\n]*justifica(?:cao|tiva)[^\S\n]*(?:\n|$)",
+    "brasilia": r"\bbrasilia(?:\s*-\s*df)?\s*,\s*(?:em\s*)?(?:\d|de\s+de)",
+    "senado": r"\bsenado\s+federal\s*,\s*em\b",
+    "assinatura_relator": r"\brelatora?\s*(?:\n|$)|deputad[oa]\s+federal\s+\S+\s*/\s*[a-z]{2}\b",
+    "exposicao_motivos": r"exposicao\s+de\s+motivos|\bem\s+interministerial\s+n|\bemi\s+n",
+    "plenario": r"\bplenario\s*,\s*em\b",
+    "data_em_branco": r"\bem\s+de\s+de\s+\d{4}",
+}
+# Linhas de cabeçalho, rodapé e assinatura eletrônica que se repetem em cada
+# página dos PDFs recentes e trazem o nome do deputado ("Gabinete do
+# Deputado X", "Assinado eletronicamente pelo(a) Dep. X"): saem inteiras.
+LINHAS_RUIDO = [
+    r"apresenta.{0,3}o\s*:\s*\d",
+    r"=>\s*(?:pl|plv|mpv|plp)\b",
+    r"\b(?:prlp?|cvo|par|sbt|ssp)\s*n\s*[.o]*\s*\d",
+    r"\*\s*cd\d{6,}",
+    r"assinado\s+eletronicamente",
+    r"verificar\s+a\s+assinatura",
+    r"infoleg",
+    r"autenticidade",
+    r"gabinete\s+(?:d[oa]\s+)?deputad",
+    r"este\s+texto\s+nao\s+substitui",
+    r"^\s*\d{1,4}\s*$",
+    r"^\s*camara\s+dos\s+deputados\s*$",
+    # assinatura eletrônica com o nome ("Documento eletrônico assinado por
+    # Dep. X, através do ponto SDR_..., na forma do art. 102 do RICD c/c o
+    # Ato da Mesa n. 80") e rodapé do gabinete ("Câmara dos Deputados, Anexo
+    # III, gabinete 512, e-mail: dep.fulano@camara.leg.br")
+    r"\bdep\.\s*[a-z]",
+    r"pelo\s*\(a\)",
+    r"assinatura\s+eletronica|eletronico\s+assinado",
+    r"ponto\s+sdr",
+    r"ato\s+da\s+mesa\s+n\S*\s*80",
+    r"e-?mail|@camara|camara\.leg\.br|\bfax\b|\btel\s*[.:]",
+    r"camara\s+dos\s+deputados.{0,15}anexo|anexo\s+i{1,3}v?\b.{0,20}gabinete",
+    # linha que começa com o nome de um parlamentar (cabeçalho do gabinete no
+    # topo de cada página ou assinatura) e as linhas "Relator"/"Presidente"
+    r"^\s*(?:deputad[oa]|senadora?)\s+[a-z]{3,}",
+    r"^\s*(?:relatora?|presidente)\b.{0,30}$",
+]
+
+
+def limpar_linhas(texto: str) -> tuple[str, int]:
+    """Tira as linhas de ruído (LINHAS_RUIDO); devolve (texto, linhas tiradas)."""
+    import re as _re
+    padroes = [_re.compile(p) for p in LINHAS_RUIDO]
+    ficam, tiradas = [], 0
+    for linha in texto.split("\n"):
+        if any(p.search(_plano(linha)) for p in padroes):
+            tiradas += 1
+        else:
+            ficam.append(linha)
+    return "\n".join(ficam), tiradas
+
+
+def parte_normativa(texto: str, ultimo: bool) -> dict:
+    """Recorta o texto da lei de um documento (passo 2.5).
+
+    Começa logo depois de "O Congresso Nacional decreta:" (projetos, PLV,
+    substitutivos, emendas) ou de "adota a seguinte Medida Provisória, com
+    força de lei:" (MP); sem nenhum dos dois, no primeiro "Art. 1º". Termina no primeiro marcador de fim depois disso
+    (FINS: "Sala da Comissão/das Sessões", "Justificação", "Brasília, 21 de",
+    "Senado Federal, em" (autógrafo do Senado), "Exposição de Motivos", data
+    em branco "em de de 2011", "Plenário, em", a palavra "Relator" sozinha no fim da
+    linha ou "Deputado Federal PT/MS"), que é onde começam a assinatura, a
+    justificativa do autor ou a exposição de motivos. Sem marcador de fim, vai até o fim do documento.
+
+    `ultimo`: se o início aparece mais de uma vez, usa o último (pareceres
+    com mais de um substitutivo terminam no texto final) ou o primeiro
+    (projeto e MP originais).
+    """
+    import re as _re
+    plano = _plano(texto)
+    achados = []
+    for nome, p in INICIOS.items():
+        achados += [(m.start(), m.end(), nome) for m in _re.finditer(p, plano)]
+    if not achados:
+        # Sem a fórmula de promulgação (OCR que a perdeu, documento sem ela):
+        # começa no primeiro "Art. 1º".
+        m = _re.search(r"\bart\.?\s*1\s*(?:o|º|°|\.|-)", plano)
+        if not m:
+            return dict(texto_normativo=None, inicio="nenhum", fim=None, n_inicios=0, linhas_tiradas=0)
+        achados = [(m.start(), m.start(), "art1")]
+    achados.sort()
+    _, comeco, inicio = achados[-1] if ultimo else achados[0]
+    resto = plano[comeco:]
+    fins = [(m.start(), nome) for nome, p in FINS.items() if (m := _re.search(p, resto))]
+    if fins:
+        pos, fim = min(fins)
+    else:
+        pos, fim = len(resto), "nenhum"
+    trecho, tiradas = limpar_linhas(texto[comeco:comeco + pos])
+    return dict(texto_normativo=trecho.strip(), inicio=inicio, fim=fim,
+                n_inicios=len(achados), linhas_tiradas=tiradas)
