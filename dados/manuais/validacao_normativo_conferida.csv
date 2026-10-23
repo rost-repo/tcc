@@ -1,0 +1,51 @@
+documento_id,objeto_votado,comeco_certo,fim_certo,completo,sem_nome,resultado,observacao,conferido_por,regra_commit
+117944,projeto,sim,sim,sim,sim,certo,,Claude,62b63cd
+1229511,plv,sim,sim,sim,sim,certo,Um caractere de lixo ('3') antes do Art. 1º.,Claude,62b63cd
+1598532,projeto,sim,sim,sim,sim,certo,,Claude,62b63cd
+2075121,plv,sim,sim,sim,sim,certo,,Claude,62b63cd
+2077377,projeto,sim,sim,sim,sim,certo,,Claude,62b63cd
+2082009,plv,sim,sim,sim,sim,certo,,Claude,62b63cd
+2166439,substitutivo,sim,sim,sim,sim,certo,,Claude,62b63cd
+2173567,plv,sim,sim,sim,sim,certo,,Claude,62b63cd
+2188204,substitutivo,sim,sim,sim,sim,certo,,Claude,62b63cd
+2216376,projeto,sim,sim,sim,sim,certo,,Claude,62b63cd
+2227357,substitutivo,sim,sim,sim,sim,certo,,Claude,62b63cd
+2229043,mpv,sim,sim,sim,sim,certo,,Claude,62b63cd
+2241986,substitutivo,sim,sim,sim,sim,certo,,Claude,62b63cd
+2242037,substitutivo,sim,sim,sim,sim,certo,,Claude,62b63cd
+2253382,substitutivo,sim,sim,sim,sim,certo,,Claude,62b63cd
+2254479,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,62b63cd
+2254694,mpv,sim,sim,sim,sim,certo,,Claude,62b63cd
+2267957,substitutivo,sim,sim,sim,sim,certo,"Fim sem marcador; sobra lixo de OCR (QR code) depois do último artigo, sem nome. A cláusula de vigência se perdeu no OCR.",Claude,62b63cd
+2279421,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,62b63cd
+2280599,plv,sim,sim,sim,sim,certo,,Claude,62b63cd
+2291312,substitutivo,sim,sim,sim,sim,certo,Lixo de OCR curto no fim.,Claude,62b63cd
+2301628,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,62b63cd
+2307385,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,62b63cd
+2309603,substitutivo,sim,sim,sim,sim,certo,,Claude,62b63cd
+2309920,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,62b63cd
+2322753,plv,sim,sim,sim,sim,certo,,Claude,62b63cd
+2329070,mpv,sim,sim,sim,sim,certo,,Claude,62b63cd
+2330871,plv,sim,sim,sim,sim,certo,,Claude,62b63cd
+2348843,substitutivo,sim,sim,sim,sim,certo,,Claude,62b63cd
+2355210,projeto,sim,sim,sim,sim,certo,,Claude,62b63cd
+2384610,substitutivo,sim,sim,sim,sim,certo,"Sobra lixo de OCR curto no fim, sem nome.",Claude,62b63cd
+2452837,projeto,,,,,erro_extracao,"Páginas são imagem com só o rodapé de assinatura em texto digital; o 2.4a as classificou como boas e não passou OCR. A regra de recorte não acha começo, corretamente para o texto extraído, mas a lei existe no PDF.",Claude,62b63cd
+2468616,substitutivo,sim,sim,sim,sim,certo,,Claude,62b63cd
+2476429,substitutivo,sim,sim,sim,sim,certo,,Claude,62b63cd
+2554285,projeto,sim,sim,sim,sim,certo,"Termina na cláusula de vigência; o anexo fica de fora, como previsto.",Claude,62b63cd
+340368,projeto,sim,sim,sim,sim,certo,,Claude,62b63cd
+359341,plv,sim,sim,sim,sim,certo,,Claude,62b63cd
+417138,projeto,sim,sim,sim,sim,certo,,Claude,62b63cd
+427756,plv,sim,nao,nao,sim,erro_recorte,"Cortou na cláusula de vigência (art. 22) e perdeu o art. 23 (revogação), que vem depois de lixo de OCR.",Claude,62b63cd
+43973,projeto,sim,sim,sim,sim,certo,,Claude,62b63cd
+440850,projeto,sim,sim,sim,sim,certo,,Claude,62b63cd
+453910,plv,sim,sim,sim,sim,certo,OCR leu o 'Art. 1º' como 'Art. 14o'; o começo está no lugar certo.,Claude,62b63cd
+467521,projeto,sim,sim,sim,sim,certo,,Claude,62b63cd
+474928,plv,sim,sim,sim,sim,certo,,Claude,62b63cd
+483220,projeto,sim,sim,sim,sim,certo,,Claude,62b63cd
+486105,plv,sim,sim,sim,sim,certo,,Claude,62b63cd
+511338,plv,sim,sim,sim,sim,certo,"Lixo de OCR no fim, depois do último inciso da vigência.",Claude,62b63cd
+523215,plv,sim,sim,sim,sim,certo,,Claude,62b63cd
+544267,plv,sim,nao,nao,sim,erro_recorte,"Cortou na cláusula de vigência (art. 21) e perdeu o art. 22 (revogação), escrito 'Art. 22,' com vírgula.",Claude,62b63cd
+615617,plv,sim,sim,sim,sim,certo,,Claude,62b63cd
