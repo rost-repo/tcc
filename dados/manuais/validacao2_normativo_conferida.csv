@@ -1,0 +1,51 @@
+documento_id,objeto_votado,comeco_certo,fim_certo,completo,sem_nome,resultado,observacao,conferido_por,regra_commit
+152321,projeto,sim,sim,sim,sim,certo,,Claude,f959030
+1734327,substitutivo,sim,sim,sim,sim,certo,"Fim em 'Plenário da Câmara dos Deputados, em 16 de setembro de 2015'.",Claude,f959030
+2111878,plv,sim,sim,sim,sim,certo,Um caractere de lixo ('e') antes do Art. 1º.,Claude,f959030
+2121704,substitutivo,sim,sim,sim,sim,certo,,Claude,f959030
+2155935,plv,sim,sim,sim,sim,certo,,Claude,f959030
+2165031,subemenda_substitutiva,sim,sim,sim,sim,certo,Inclui a tabela de anexo que vem antes da assinatura.,Claude,f959030
+2173911,mpv,sim,sim,sim,sim,certo,,Claude,f959030
+2195725,substitutivo,sim,sim,sim,sim,certo,,Claude,f959030
+2202962,plv,sim,nao,nao,sim,erro_recorte,"Cortou na cláusula de vigência (art. 40) e perdeu o parágrafo único dela, que vem logo depois.",Claude,f959030
+2209612,substitutivo,sim,sim,sim,sim,certo,,Claude,f959030
+2249870,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,f959030
+2252704,substitutivo,sim,sim,sim,sim,certo,O texto original tem a redação truncada do art. 18; conferido no PDF.,Claude,f959030
+2253044,mpv,sim,sim,sim,sim,certo,,Claude,f959030
+2260822,projeto,sim,sim,sim,sim,certo,,Claude,f959030
+2277346,projeto,sim,sim,sim,sim,certo,,Claude,f959030
+2280669,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,f959030
+2284809,plv,sim,sim,sim,sim,certo,,Claude,f959030
+2295143,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,f959030
+2311582,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,f959030
+2313396,projeto,sim,sim,sim,sim,certo,,Claude,f959030
+2313776,mpv,sim,sim,sim,sim,certo,,Claude,f959030
+2317991,substitutivo,sim,sim,sim,sim,certo,,Claude,f959030
+2318958,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,f959030
+2325761,subemenda_substitutiva,sim,sim,sim,sim,certo,"Fim sem marcador; sobra lixo de OCR no fim, sem nome.",Claude,f959030
+2331992,mpv,sim,sim,sim,sim,certo,,Claude,f959030
+2333770,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,f959030
+2339524,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,f959030
+2373216,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,f959030
+2393003,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,f959030
+2437973,projeto,sim,sim,sim,sim,certo,,Claude,f959030
+2476364,substitutivo,sim,sim,sim,sim,certo,,Claude,f959030
+2479390,substitutivo,sim,sim,sim,sim,certo,,Claude,f959030
+2479409,substitutivo,sim,sim,sim,sim,certo,,Claude,f959030
+2486384,substitutivo,sim,sim,sim,sim,certo,,Claude,f959030
+2500260,projeto,sim,sim,sim,sim,certo,,Claude,f959030
+2515251,subemenda_substitutiva,sim,sim,sim,sim,certo,"Documento de 803 páginas: o texto inclui os anexos (tabelas de cargos), que vêm antes da assinatura; OCR ruim no começo do Art. 1º.",Claude,f959030
+2516834,substitutivo,sim,sim,sim,sim,certo,,Claude,f959030
+2517594,substitutivo,sim,sim,sim,sim,certo,,Claude,f959030
+2566553,projeto,sim,sim,sim,sim,certo,,Claude,f959030
+2583887,substitutivo,sim,sim,sim,sim,certo,,Claude,f959030
+286611,mpv,sim,sim,sim,sim,certo,,Claude,f959030
+331714,mpv,sim,sim,sim,sim,certo,,Claude,f959030
+335018,mpv,sim,sim,sim,sim,certo,,Claude,f959030
+355022,plv,sim,sim,sim,sim,certo,,Claude,f959030
+412554,plv,sim,sim,sim,sim,certo,Inclui as tabelas de anexo que vêm antes da assinatura; 'Sala das Sessões' saiu do OCR como 'saladas=' e o fim foi pela linha 'Relator'.,Claude,f959030
+428498,plv,sim,sim,sim,sim,certo,,Claude,f959030
+447690,projeto,sim,sim,sim,sim,certo,,Claude,f959030
+508112,plv,sim,sim,sim,sim,certo,,Claude,f959030
+547198,mpv,sim,sim,sim,sim,certo,,Claude,f959030
+554160,projeto,sim,sim,sim,sim,certo,,Claude,f959030
