@@ -1,0 +1,76 @@
+documento_id,objeto_votado,comeco_certo,fim_certo,completo,sem_nome,resultado,observacao,conferido_por,regra_commit
+106560,projeto,sim,sim,sim,sim,certo,,Claude,8410ee0
+112112,projeto,sim,sim,sim,sim,certo,,Claude,8410ee0
+1215297,emenda_substitutiva,sim,sim,sim,sim,certo,,Claude,8410ee0
+2082840,plv,sim,sim,sim,sim,certo,,Claude,8410ee0
+2087410,mpv,sim,sim,sim,sim,certo,,Claude,8410ee0
+2093975,plv,sim,sim,sim,sim,certo,,Claude,8410ee0
+2116943,substitutivo,sim,sim,sim,sim,certo,,Claude,8410ee0
+2136580,projeto,sim,sim,sim,sim,certo,,Claude,8410ee0
+2151688,plv,sim,sim,sim,sim,certo,,Claude,8410ee0
+2160877,substitutivo,sim,sim,sim,sim,certo,"Cabeçalho 'Comissão de Constituição e Justiça e de Cidadania (CCJC)' no meio do texto, sem nome.",Claude,8410ee0
+2165975,substitutivo,sim,sim,sim,sim,certo,,Claude,8410ee0
+2195716,substitutivo,sim,sim,sim,sim,certo,"OCR leu 'decreia'; começo pelo Art. 1º, no lugar certo.",Claude,8410ee0
+2223433,plv,sim,sim,sim,sim,certo,,Claude,8410ee0
+2231066,substitutivo,sim,sim,sim,sim,certo,,Claude,8410ee0
+2231120,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,8410ee0
+2250558,projeto,sim,sim,sim,sim,certo,,Claude,8410ee0
+2253945,mpv,sim,sim,sim,sim,certo,,Claude,8410ee0
+2257389,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,8410ee0
+2258863,plv,sim,sim,sim,sim,certo,,Claude,8410ee0
+2266752,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,8410ee0
+2283064,mpv,sim,sim,sim,sim,certo,,Claude,8410ee0
+2283357,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,8410ee0
+2294918,substitutivo,sim,sim,sim,nao,erro_recorte,Entrou no texto uma linha de OCR da margem com 'vice-líder do Republicanos' (partido do relator).,Claude,8410ee0
+2305112,mpv,sim,sim,sim,sim,certo,,Claude,8410ee0
+2315079,plv,sim,sim,sim,sim,certo,,Claude,8410ee0
+2316317,substitutivo,sim,sim,sim,sim,certo,"Lixo de OCR no fim, sem nome.",Claude,8410ee0
+2317501,substitutivo,sim,sim,sim,sim,certo,,Claude,8410ee0
+2324180,substitutivo,sim,sim,sim,sim,certo,,Claude,8410ee0
+2326507,mpv,sim,sim,sim,sim,certo,,Claude,8410ee0
+2334648,plv,sim,sim,sim,sim,certo,,Claude,8410ee0
+2345003,substitutivo,sim,sim,sim,sim,certo,,Claude,8410ee0
+2345499,projeto,sim,sim,sim,sim,certo,,Claude,8410ee0
+2387849,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,8410ee0
+2400050,projeto,sim,sim,sim,sim,certo,,Claude,8410ee0
+2425350,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,8410ee0
+2450672,mpv,sim,sim,sim,sim,certo,,Claude,8410ee0
+2462981,substitutivo,sim,sim,sim,sim,certo,,Claude,8410ee0
+2465240,projeto,sim,sim,sim,sim,certo,,Claude,8410ee0
+2470738,substitutivo,sim,sim,sim,sim,certo,,Claude,8410ee0
+2479404,substitutivo,sim,sim,sim,sim,certo,,Claude,8410ee0
+2481875,projeto,sim,sim,sim,sim,certo,,Claude,8410ee0
+2484376,substitutivo,sim,sim,sim,sim,certo,,Claude,8410ee0
+2489406,subemenda_substitutiva,sim,sim,sim,sim,certo,,Claude,8410ee0
+2518157,substitutivo,sim,sim,sim,sim,certo,Lixo de OCR curto no fim ('cep!').,Claude,8410ee0
+2519695,projeto,sim,sim,sim,sim,certo,,Claude,8410ee0
+2574092,substitutivo,sim,sim,sim,sim,certo,,Claude,8410ee0
+2575216,plv,sim,sim,sim,sim,certo,,Claude,8410ee0
+2579349,plv,sim,sim,sim,sim,certo,,Claude,8410ee0
+2581557,subemenda_substitutiva,sim,sim,sim,sim,certo,Inclui a tabela de anexo que vem antes da assinatura.,Claude,8410ee0
+2584742,substitutivo,sim,sim,sim,sim,certo,,Claude,8410ee0
+2589145,substitutivo,sim,sim,sim,sim,certo,,Claude,8410ee0
+262107,plv,sim,sim,sim,sim,certo,,Claude,8410ee0
+272793,projeto,sim,sim,sim,sim,certo,,Claude,8410ee0
+274356,mpv,sim,sim,sim,sim,certo,,Claude,8410ee0
+292330,mpv,sim,sim,sim,sim,certo,,Claude,8410ee0
+294872,substitutivo,sim,sim,sim,sim,certo,,Claude,8410ee0
+303695,mpv,sim,sim,sim,sim,certo,,Claude,8410ee0
+304949,mpv,sim,sim,sim,sim,certo,,Claude,8410ee0
+320718,substitutivo,sim,sim,sim,sim,certo,,Claude,8410ee0
+333813,mpv,,,,,erro_documento,"O inteiro teor ligado à MP 323/2006 é a transcrição do parecer oral do relator, não o texto da MP (problema do 2.2/ficha da Câmara). A regra não acha começo, corretamente; a votação fica sem texto.",Claude,8410ee0
+334559,mpv,sim,sim,sim,sim,certo,,Claude,8410ee0
+347892,plv,sim,sim,sim,sim,certo,,Claude,8410ee0
+369750,mpv,sim,sim,sim,sim,certo,,Claude,8410ee0
+380168,projeto,sim,sim,sim,sim,certo,,Claude,8410ee0
+385150,mpv,sim,sim,sim,sim,certo,,Claude,8410ee0
+385359,plv,sim,sim,sim,sim,certo,"Termina na tabela de anexo, antes da assinatura, com lixo de OCR curto.",Claude,8410ee0
+415061,substitutivo,sim,sim,sim,sim,certo,,Claude,8410ee0
+422442,projeto,sim,sim,sim,sim,certo,,Claude,8410ee0
+482413,projeto,sim,sim,sim,sim,certo,,Claude,8410ee0
+486853,plv,sim,sim,sim,sim,certo,,Claude,8410ee0
+537399,plv,sim,sim,sim,sim,certo,,Claude,8410ee0
+557919,substitutivo,sim,sim,sim,sim,certo,,Claude,8410ee0
+58432,projeto,sim,sim,sim,sim,certo,,Claude,8410ee0
+619236,mpv,sim,sim,sim,sim,certo,,Claude,8410ee0
+858860,projeto,sim,sim,sim,sim,certo,"Começa na ementa, que vem depois do 'decreta:' neste autógrafo.",Claude,8410ee0
