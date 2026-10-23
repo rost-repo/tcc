@@ -181,6 +181,13 @@ LINHAS_RUIDO = [
     # linha que começa com o nome de um parlamentar (cabeçalho do gabinete no
     # topo de cada página ou assinatura) e as linhas "Relator"/"Presidente"
     r"^\s*(?:deputad[oa]|senadora?)\s+[a-z]{2,}",
+    # cabeçalho de liderança no papel timbrado do gabinete ("Liderança do
+    # Partido Republicano da Ordem Social - PROS", "Vice-Líder do
+    # REPUBLICANOS", "LIDERANÇA DA MAIORIA"); achado na terceira validação
+    r"^\W{0,5}(?:[a-z]{1,3}\s+)?(?:vice-?\s*)?lider(?:anca)?\s+d[ao]s?\s+(?:partido|maioria|minoria|governo|bloco"
+    r"|oposicao|republicanos|pt|pl|psd|psdb|mdb|pmdb|uniao|pp|psb|pdt|psol|podemos|novo|avante|solidariedade"
+    r"|cidadania|pros|ptb|dem|psl|patriota|rede|pv|pcdob|psc)\b",
+    r"^\W*ordem\s+social\s*-\s*pros\W*$",  # continuação do cabeçalho do PROS na linha seguinte
     r"^\s*(?:relatora?|presidente)\b.{0,30}$",
     # endereço e telefone do gabinete no rodapé, e "Fulano – PFL/MS"
     r"cep\s*:?\s*70\.?1\d0|\(61\)\s*321\d|gabinete\s+\d{3}",
