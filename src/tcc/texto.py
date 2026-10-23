@@ -136,12 +136,14 @@ def _plano(texto: str) -> str:
 
 
 INICIOS = {
-    "decreta": r"congresso\s*nacional\s*decreta\s*(?:e\s+eu\s+sanciono\s+a\s+seguinte\s+lei\s*)?:?",
+    "decreta": (r"congresso\s*nacional\s*decreta\s*(?:e\s+eu\s+sanciono\s+a\s+seguinte\s+lei\s*)?:?"
+                r"|congresso\s*nacional\s*(?:resolve\s*)?:"),  # OCR que perdeu o "decreta"
+    "de_se_redacao": r"de-?\s*se\s+(?:a\s+)?seguinte\s+redacao\s*,?\s+(?:ao|a|aos)\s+[^:\n]{0,60}:",  # emendas
     "medida_provisoria": r"adota\s*a\s*seguinte\s*medida\s*provisoria[^:]{0,40}:?",
 }
 FINS = {
-    "sala": r"sala\s+(?:d[aeo]s?\s+)?(?:comissao|comissoes|sessoes|sessao|reunioes|reuniao)",
-    "justificacao": r"(?:^|\n)[^\S\n]*justifica(?:cao|tiva)[^\S\n]*(?:\n|$)",
+    "sala": r"\bs[ai][ail]a\s+(?:d[aeo]s?\s+)?(?:comissao|comissoes|sessoes|sessao|reunioes|reuniao)|\bsala\s+das\b",
+    "camara_em": r"camara\s+dos\s+deputados\s*,\s*em\s+\d{1,2}\s*(?:o\s*)?de\s+[a-z]",
     "brasilia": r"\bbrasilia(?:\s*-\s*df)?\s*,\s*(?:em\s*)?(?:\d|de\s+de)",
     "senado": r"\bsenado\s+federal\s*,\s*em\b",
     "assinatura_relator": r"\brelatora?\s*(?:\n|$)|deputad[oa]\s+federal\s+\S+\s*/\s*[a-z]{2}\b",
@@ -178,8 +180,14 @@ LINHAS_RUIDO = [
     r"camara\s+dos\s+deputados.{0,15}anexo|anexo\s+i{1,3}v?\b.{0,20}gabinete",
     # linha que começa com o nome de um parlamentar (cabeçalho do gabinete no
     # topo de cada página ou assinatura) e as linhas "Relator"/"Presidente"
-    r"^\s*(?:deputad[oa]|senadora?)\s+[a-z]{3,}",
+    r"^\s*(?:deputad[oa]|senadora?)\s+[a-z]{2,}",
     r"^\s*(?:relatora?|presidente)\b.{0,30}$",
+    # endereço e telefone do gabinete no rodapé, e "Fulano – PFL/MS"
+    r"cep\s*:?\s*70\.?1\d0|\(61\)\s*321\d|gabinete\s+\d{3}",
+    r"\bricd\b|leg\.br/cd\d|\bcd\d{9,}|ara\s+verificar|\*[0-9a-f]{8}\*",
+    r"\b(?:pt|psdb|pfl|dem|pmdb|mdb|pl|pp|psd|psb|pdt|psol|ptb|pps|pv|pcdob|prb|pr|psc|pros|podemos|novo"
+    r"|uniao|republicanos|solidariedade|avante|patriota|rede|cidadania|ptn|phs|pmn|prp|ptc|pen|sd)\s*[-/]\s*"
+    r"(?:ac|al|am|ap|ba|ce|df|es|go|ma|mg|ms|mt|pa|pb|pe|pi|pr|rj|rn|ro|rr|rs|sc|se|sp|to)\b",
 ]
 
 
@@ -196,42 +204,111 @@ def limpar_linhas(texto: str) -> tuple[str, int]:
     return "\n".join(ficam), tiradas
 
 
+# Começo de reserva (sem a fórmula de promulgação): o "Art. 1º" que não é
+# "Art. 1.775" nem "Art. 10". Nos pareceres, o primeiro "Art. 1º" depois do
+# último título de texto ("SUBSTITUTIVO AO PROJETO...", "SUBEMENDA
+# SUBSTITUTIVA...", "PROJETO DE LEI DE CONVERSÃO..."), porque antes dele vêm
+# o relatório e o voto, que citam artigos.
+_ART1 = r"\bart[.,]?\s*1\s*(?:o|°)?(?!\s*[\d.,]\d)(?!\d)"
+_TITULO = (r"\b(?:substitutivo|subemenda\s+substitutiva|emenda\s+substitutiva|emenda\s+aglutinativa"
+           r"|projeto\s+de\s+lei\s+de\s+conversao)\b")
+# Fim pelo conteúdo: a cláusula de vigência ("Esta Lei entra em vigor...").
+# Fica valendo quando vem antes do marcador de fim (ou quando não há
+# marcador), e corta anexos, tabelas e lixo de OCR que sobram no fim.
+_VIGOR = r"(?:esta|a\s+presente)\s+(?:lei|medida\s+provisoria)[^.;]{0,40}?\s+entra(?:ra)?\s+em\s+vigor[^\n]*?(?:\.(?=\s)|\.$|$)"
+_REVOGA = r"\s*art\.?\s*\d+\s*(?:o|°)?\s*[-.–]?\s*(?:fica[mn]?|sao)?\s*revogad"
+# Título "JUSTIFICAÇÃO"/"JUSTIFICATIVA" do projeto: só em maiúsculas e numa
+# linha sozinha, procurado no texto original. Em minúsculas, a palavra
+# sozinha numa linha pode ser só quebra de linha do PDF no meio de um artigo.
+_JUSTIFICACAO = r"(?:^|\n)[^\S\n]*JUSTIFICA(?:ÇÃO|CAO|ÇAO|TIVA)[^\S\n]*(?:\n|$)"
+# Trechos com nome de parlamentar que o OCR espalha por mais de uma linha
+# (o limpar_linhas trabalha linha a linha e não pega).
+TRECHOS_RUIDO = [
+    r"gabinete\s+(?:d[oa]\s+)?deputad[oa]\s+[^\n]{0,60}(?:\n[^\n]{0,40})?",
+    r"(?:assinad[oa]|chancela)[^\n]{0,60}\bd[eo]p\.\s*[^\n]{0,60}",
+]
+
+
+def _fim_por_vigor(plano: str, limite: int) -> int | None:
+    """Posição logo depois da cláusula de vigência, ou None.
+
+    None também quando um artigo de revogação vem logo depois da cláusula:
+    a lista de revogações ("Ficam revogados: I - ...; II - ...") pode ser
+    longa e não tem um fim fácil de achar, então o texto vai até o marcador
+    de fim.
+    """
+    import re as _re
+    vigores = list(_re.finditer(_VIGOR, plano[:limite]))
+    if not vigores:
+        return None
+    fim = vigores[-1].end()
+    if _re.match(_REVOGA, plano[fim:limite]):
+        return None
+    return fim
+
+
 def parte_normativa(texto: str, ultimo: bool) -> dict:
     """Recorta o texto da lei de um documento (passo 2.5).
 
-    Começa logo depois de "O Congresso Nacional decreta:" (projetos, PLV,
-    substitutivos, emendas) ou de "adota a seguinte Medida Provisória, com
-    força de lei:" (MP); sem nenhum dos dois, no primeiro "Art. 1º". Termina no primeiro marcador de fim depois disso
-    (FINS: "Sala da Comissão/das Sessões", "Justificação", "Brasília, 21 de",
-    "Senado Federal, em" (autógrafo do Senado), "Exposição de Motivos", data
-    em branco "em de de 2011", "Plenário, em", a palavra "Relator" sozinha no fim da
-    linha ou "Deputado Federal PT/MS"), que é onde começam a assinatura, a
-    justificativa do autor ou a exposição de motivos. Sem marcador de fim, vai até o fim do documento.
+    Começo (`inicio`):
+    - "decreta": logo depois de "O Congresso Nacional decreta:" (projetos,
+      PLV, substitutivos, emendas);
+    - "medida_provisoria": logo depois de "adota a seguinte Medida
+      Provisória, com força de lei:" (MP original);
+    - "art1": sem nenhum dos dois, no "Art. 1º" (ver _ART1 e _TITULO);
+    - "nenhum": sem começo; o documento fica sem texto.
+    Se o começo aparece mais de uma vez, `ultimo` diz qual usar: o último nos
+    pareceres (o texto final vem por último), o primeiro em projeto e MP.
 
-    `ultimo`: se o início aparece mais de uma vez, usa o último (pareceres
-    com mais de um substitutivo terminam no texto final) ou o primeiro
-    (projeto e MP originais).
+    Fim (`fim`), o primeiro destes depois do começo:
+    - um marcador de assinatura ou de fim de texto (FINS): "Sala da
+      Comissão/das Sessões", "Câmara dos Deputados, em 16 de", "Brasília, 21
+      de", "Senado Federal, em", título "Justificação", "Exposição de
+      Motivos", "Plenário, em", data em branco "em de de 2011", "Relator" no
+      fim da linha, "Deputado Federal PT/MS";
+    - "vigor": se a cláusula "Esta Lei entra em vigor..." vem antes do
+      marcador, o texto termina nela (a não ser que venha logo depois um
+      artigo de revogação: aí vale o marcador);
+    - sem marcador e sem cláusula de vigência: "nenhum", vai até o fim.
+    Anexos (tabelas que vêm depois da assinatura) ficam de fora.
+
+    Depois do recorte saem as linhas de ruído (limpar_linhas) e os trechos
+    com nome de parlamentar espalhados em mais de uma linha (TRECHOS_RUIDO).
     """
     import re as _re
     plano = _plano(texto)
     achados = []
     for nome, p in INICIOS.items():
         achados += [(m.start(), m.end(), nome) for m in _re.finditer(p, plano)]
-    if not achados:
-        # Sem a fórmula de promulgação (OCR que a perdeu, documento sem ela):
-        # começa no primeiro "Art. 1º".
-        m = _re.search(r"\bart\.?\s*1\s*(?:o|º|°|\.|-)", plano)
+    if achados:
+        achados.sort()
+        _, comeco, inicio = achados[-1] if ultimo else achados[0]
+    else:
+        base = 0
+        if ultimo:
+            titulos = list(_re.finditer(_TITULO, plano))
+            depois = [t for t in titulos if _re.search(_ART1, plano[t.end():])]
+            if depois:
+                base = depois[-1].end()
+        m = _re.search(_ART1, plano[base:])
         if not m:
             return dict(texto_normativo=None, inicio="nenhum", fim=None, n_inicios=0, linhas_tiradas=0)
-        achados = [(m.start(), m.start(), "art1")]
-    achados.sort()
-    _, comeco, inicio = achados[-1] if ultimo else achados[0]
+        comeco, inicio = base + m.start(), "art1"
     resto = plano[comeco:]
     fins = [(m.start(), nome) for nome, p in FINS.items() if (m := _re.search(p, resto))]
-    if fins:
-        pos, fim = min(fins)
-    else:
-        pos, fim = len(resto), "nenhum"
-    trecho, tiradas = limpar_linhas(texto[comeco:comeco + pos])
+    if m := _re.search(_JUSTIFICACAO, texto[comeco:]):
+        fins.append((m.start(), "justificacao"))
+    pos, fim = min(fins) if fins else (len(resto), "nenhum")
+    vigor = _fim_por_vigor(resto, pos)
+    if vigor is not None and (fim == "nenhum" or vigor < pos):
+        # a cláusula de vigência fecha o texto antes do marcador: o que
+        # sobra entre os dois são anexos, tabelas ou lixo. O fim continua
+        # com o nome do marcador quando a diferença é pequena (até 300
+        # caracteres: só a data e a assinatura).
+        pos, fim = vigor, ("vigor" if fim == "nenhum" or pos - vigor > 300 else fim)
+    trecho = texto[comeco:comeco + pos]
+    for p in TRECHOS_RUIDO:
+        trecho = _re.sub(p, "", trecho, flags=_re.IGNORECASE)
+    trecho, tiradas = limpar_linhas(trecho)
     return dict(texto_normativo=trecho.strip(), inicio=inicio, fim=fim,
-                n_inicios=len(achados), linhas_tiradas=tiradas)
+                n_inicios=max(len(achados), 1), linhas_tiradas=tiradas)
