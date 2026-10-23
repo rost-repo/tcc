@@ -13,6 +13,12 @@ src/tcc/texto.py):
 Cada documento recebe uma classe pela parte de páginas boas: texto (80% ou
 mais), sem_texto (nenhuma página boa) ou parcial (entre as duas).
 
+A medida é feita sem as linhas de cabeçalho, rodapé e assinatura eletrônica
+(limpar_linhas, passo 2.5): há PDFs escaneados em que cada página tem só o
+rodapé "Assinado eletronicamente..." como texto digital, e sem isso essas
+páginas passariam por "boas" e ficariam sem OCR (achado na validação do
+2.5, documento 2452837).
+
 O objetivo é decidir se o corpus precisa de OCR, e para quais documentos.
 
 Entradas: p1_documento.parquet (2.2c), p1_votacoes.parquet (1.9),
@@ -30,7 +36,7 @@ import pandas as pd
 import pymupdf
 
 from tcc.camara import RAIZ
-from tcc.texto import qualidade_pagina
+from tcc.texto import limpar_linhas, qualidade_pagina
 
 PROC = RAIZ / "dados" / "processados"
 PDF = RAIZ / "dados" / "brutos" / "pdf"
@@ -52,7 +58,11 @@ def main() -> None:
     for n, i in enumerate(ids, 1):
         with pymupdf.open(PDF / f"{i}.pdf") as pdf:
             for p, pagina in enumerate(pdf, 1):
-                linhas.append(dict(documento_id=i, pagina=p, **qualidade_pagina(pagina.get_text())))
+                # mede sem o rodapé de assinatura eletrônica e o cabeçalho:
+                # há páginas escaneadas em que o único texto digital é esse
+                # rodapé, e elas precisam de OCR
+                texto, _ = limpar_linhas(pagina.get_text())
+                linhas.append(dict(documento_id=i, pagina=p, **qualidade_pagina(texto)))
         if n % 250 == 0:
             print(f"  {n}/{len(ids)}", flush=True)
     pag = pd.DataFrame(linhas)

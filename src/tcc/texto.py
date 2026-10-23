@@ -216,7 +216,10 @@ _TITULO = (r"\b(?:substitutivo|subemenda\s+substitutiva|emenda\s+substitutiva|em
 # Fica valendo quando vem antes do marcador de fim (ou quando não há
 # marcador), e corta anexos, tabelas e lixo de OCR que sobram no fim.
 _VIGOR = r"(?:esta|a\s+presente)\s+(?:lei|medida\s+provisoria)[^.;]{0,40}?\s+entra(?:ra)?\s+em\s+vigor[^\n]*?(?:\.(?=\s)|\.$|$)"
-_REVOGA = r"\s*art\.?\s*\d+\s*(?:o|°)?\s*[-.–]?\s*(?:fica[mn]?|sao)?\s*revogad"
+# Artigo de revogação logo depois da cláusula de vigência: "Art. 4º Fica
+# revogada...", "Art. 22, fica revogado...", "Art. 3º Revogam-se...". Procurado
+# nos 250 caracteres seguintes, porque às vezes há lixo de OCR no meio.
+_REVOGA = r"\bart[.,]?\s*\d+\s*(?:o|°)?\s*[-.,–]?[^\n]{0,40}?revog"
 # Título "JUSTIFICAÇÃO"/"JUSTIFICATIVA" do projeto: só em maiúsculas e numa
 # linha sozinha, procurado no texto original. Em minúsculas, a palavra
 # sozinha numa linha pode ser só quebra de linha do PDF no meio de um artigo.
@@ -242,7 +245,7 @@ def _fim_por_vigor(plano: str, limite: int) -> int | None:
     if not vigores:
         return None
     fim = vigores[-1].end()
-    if _re.match(_REVOGA, plano[fim:limite]):
+    if _re.search(_REVOGA, plano[fim:min(limite, fim + 250)]):
         return None
     return fim
 
