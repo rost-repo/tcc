@@ -224,6 +224,10 @@ _REVOGA = r"\bart[.,]?\s*\d+\s*(?:o|°)?\s*[-.,–]?[^\n]{0,40}?revog"
 # linha sozinha, procurado no texto original. Em minúsculas, a palavra
 # sozinha numa linha pode ser só quebra de linha do PDF no meio de um artigo.
 _JUSTIFICACAO = r"(?:^|\n)[^\S\n]*JUSTIFICA(?:ÇÃO|CAO|ÇAO|TIVA)[^\S\n]*(?:\n|$)"
+# Desdobramento logo depois da cláusula de vigência: parágrafo, § ou inciso
+# dela ("Art. 40. Esta Lei entra em vigor... Parágrafo único. O disposto...").
+# Achado na segunda validação (documento 2202962).
+_DESDOBRAMENTO = r"[\W\d_]{0,20}(?:paragrafo\s+unico|§|\$\s*\d|8\s*\d+\s*o\b|[ivx]{1,4}\s*[-–]\s)"
 # Trechos com nome de parlamentar que o OCR espalha por mais de uma linha
 # (o limpar_linhas trabalha linha a linha e não pega).
 TRECHOS_RUIDO = [
@@ -235,7 +239,8 @@ TRECHOS_RUIDO = [
 def _fim_por_vigor(plano: str, limite: int) -> int | None:
     """Posição logo depois da cláusula de vigência, ou None.
 
-    None também quando um artigo de revogação vem logo depois da cláusula:
+    None também quando um parágrafo ou inciso da própria cláusula vem logo
+    depois dela, ou quando um artigo de revogação vem logo depois:
     a lista de revogações ("Ficam revogados: I - ...; II - ...") pode ser
     longa e não tem um fim fácil de achar, então o texto vai até o marcador
     de fim.
@@ -246,6 +251,9 @@ def _fim_por_vigor(plano: str, limite: int) -> int | None:
         return None
     fim = vigores[-1].end()
     if _re.search(_REVOGA, plano[fim:min(limite, fim + 250)]):
+        return None
+    # a cláusula tem desdobramento ("Parágrafo único. ...", "§ 1º", "I - ...")
+    if _re.match(_DESDOBRAMENTO, plano[fim:min(limite, fim + 80)]):
         return None
     return fim
 
