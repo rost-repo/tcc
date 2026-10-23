@@ -97,7 +97,13 @@ _TEXTO_PRINCIPAL_V1 = re.compile(
 )
 # Subemenda substitutiva a uma emenda muda só aquela emenda, não o texto todo.
 _SUBEMENDA_PARCIAL_V1 = re.compile(r"sub(?:emenda|emeda|menda) substitutiva.{0,80}? [àa] emenda")
-_SENADO_V1 = re.compile(r"(?:substitutivo|emendas?)(?: de redação)?(?: oferecid[oa]s? pelo)? (?:do|ao) senado")
+# Também o "Projeto de Lei de Conversão nº 6, de 2004, do Senado Federal" (ou
+# "adotado pelo Senado Federal"): a versão do PLV alterada pelo Senado, que
+# volta à Câmara, como um substitutivo do Senado (12 votações de MP, 2003–2015).
+_SENADO_V1 = re.compile(
+    r"(?:substitutivo|emendas?)(?: de redação)?(?: oferecid[oa]s? pelo)? (?:do|ao) senado"
+    r"|projeto de lei de convers[aã]o n[^,]{0,12},? de \d{4},? (?:do|adotado pelo) senado"
+)
 _REQUERIMENTO_V1 = re.compile(
     r"requerimento|\breq\b|destaques? de prefer[eê]ncia|admissibilidade dos destaques"
 )

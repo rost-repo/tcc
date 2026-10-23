@@ -98,7 +98,9 @@ def main() -> None:
                 print(f"  {feitos}/{len(faltam)} documentos · {paginas_ocr}/{total_ocr} páginas com OCR · "
                       f"faltam ~{resta:.0f} min", flush=True)
 
-    arquivos = sorted(SAIDA.glob("*.parquet"))
+    # só os documentos votados atuais: a pasta pode guardar documentos de
+    # votações que saíram da P1 numa rodada anterior
+    arquivos = [SAIDA / f"{i}.parquet" for i in todos if (SAIDA / f"{i}.parquet").exists()]
     tudo = pd.concat([pd.read_parquet(a) for a in arquivos], ignore_index=True)
     tudo.to_parquet(PROC / "texto_paginas.parquet", index=False)
     print(f"\nFim. {len(arquivos)} documentos, {len(tudo)} páginas em texto_paginas.parquet")

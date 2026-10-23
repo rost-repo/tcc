@@ -25,7 +25,9 @@ def objeto_votado(descricao: pd.Series) -> pd.Series:
     "Substittutivo" (passo 1.4).
     """
     d = descricao.str.lower().str.strip().str.replace(r"\s+", " ", regex=True)
-    forma = d.str.extract(r"na forma d[oa] (.*)")[0].fillna("")
+    # "na forma do/da" e também "na forma dos arts. 1º ao 5º e 17 do Projeto
+    # de Lei de Conversão" (MPV 255/2005)
+    forma = d.str.extract(r"na forma d[oa]s? (.*)")[0].fillna("")
     objeto = d.str.replace(_INICIO, "", regex=True)
     obj = pd.Series("outro", index=descricao.index)
     regras = [
@@ -139,14 +141,19 @@ INICIOS = {
     "decreta": (r"congresso\s*nacional\s*decreta\s*(?:e\s+eu\s+sanciono\s+a\s+seguinte\s+lei\s*)?:?"
                 r"|congresso\s*nacional\s*(?:resolve\s*)?:"),  # OCR que perdeu o "decreta"
     "de_se_redacao": r"de-?\s*se\s+(?:a\s+)?seguinte\s+redacao\s*,?\s+(?:ao|a|aos)\s+[^:\n]{0,60}:",  # emendas
-    "medida_provisoria": r"adota\s*a\s*seguinte\s*medida\s*provisoria[^:]{0,40}:?",
+    # "..., com força de lei:"; quando o OCR troca os dois-pontos por ponto
+    # ("com força de lei."), o começo não pode avançar sobre o "Art. 1º"
+    "medida_provisoria": r"adota\s*a\s*seguinte\s*medida\s*provisoria(?:[^:]{0,40}?(?:forca\s*de\s*le\w*\s*[:.;]?|:))?",
 }
 FINS = {
     "sala": r"\bs[ai][ail]a\s+(?:d[aeo]s?\s+)?(?:comissao|comissoes|sessoes|sessao|reunioes|reuniao)|\bsala\s+das\b",
     "camara_em": r"camara\s+dos\s+deputados\s*,\s*em\s+\d{1,2}\s*(?:o\s*)?de\s+[a-z]",
     # "Brasília, 21 de", "Brasília-DF, de de 2009" e, sem a vírgula que o OCR
     # às vezes perde, "Brasília 28 de março" (MPV 360/2007 no avulso do Senado)
-    "brasilia": (r"\bbrasilia(?:\s*-\s*df)?\s*(?:,\s*(?:em\s*)?(?:\d|de\s+de)"
+    # Só no começo da linha, como na assinatura: no meio de um artigo,
+    # "Brasília-DF, 3 (três) Varas" (512338) ou "firmado em Brasília, em 21 de
+    # outubro de 2003" (2187275) não são o fim do texto.
+    "brasilia": (r"(?m)^[^\w\n]{0,5}brasilia(?:\s*-\s*df)?\s*(?:,\s*(?:em\s*)?(?:\d|de\s+de)"
                  r"|\s+(?:em\s+)?\d{1,2}\s*(?:o\s*)?de\s+[a-z])"),
     "senado": r"\bsenado\s+federal\s*,\s*em\b",
     "assinatura_relator": r"\brelatora?\s*(?:\n|$)|deputad[oa]\s+federal\s+\S+\s*/\s*[a-z]{2}\b",
