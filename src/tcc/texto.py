@@ -144,7 +144,10 @@ INICIOS = {
 FINS = {
     "sala": r"\bs[ai][ail]a\s+(?:d[aeo]s?\s+)?(?:comissao|comissoes|sessoes|sessao|reunioes|reuniao)|\bsala\s+das\b",
     "camara_em": r"camara\s+dos\s+deputados\s*,\s*em\s+\d{1,2}\s*(?:o\s*)?de\s+[a-z]",
-    "brasilia": r"\bbrasilia(?:\s*-\s*df)?\s*,\s*(?:em\s*)?(?:\d|de\s+de)",
+    # "Brasília, 21 de", "Brasília-DF, de de 2009" e, sem a vírgula que o OCR
+    # às vezes perde, "Brasília 28 de março" (MPV 360/2007 no avulso do Senado)
+    "brasilia": (r"\bbrasilia(?:\s*-\s*df)?\s*(?:,\s*(?:em\s*)?(?:\d|de\s+de)"
+                 r"|\s+(?:em\s+)?\d{1,2}\s*(?:o\s*)?de\s+[a-z])"),
     "senado": r"\bsenado\s+federal\s*,\s*em\b",
     "assinatura_relator": r"\brelatora?\s*(?:\n|$)|deputad[oa]\s+federal\s+\S+\s*/\s*[a-z]{2}\b",
     "exposicao_motivos": r"exposicao\s+de\s+motivos|\bem\s+interministerial\s+n|\bemi\s+n",
@@ -160,6 +163,13 @@ LINHAS_RUIDO = [
     r"\b(?:prlp?|cvo|par|sbt|ssp)\s*n\s*[.o]*\s*\d",
     r"\*\s*cd\d{6,}",
     r"assinado\s+eletronicamente",
+    # rodapé dos projetos digitalizados pela Mesa ("LexEdit / Autenticado
+    # Eletronicamente, após conferência com o original. / PL n.709/2021"):
+    # em páginas escaneadas é o único texto digital e escondia a página do
+    # OCR (documentos 2271994, 2357055, 2360675)
+    r"autenticado\s+eletronicamente",
+    r"^\W*lexedit\W*$",
+    r"^\W*(?:pl|plp|pec|pdl|mpv|plv)\s*n\s*[.o]*\s*\d[\d.]*\s*/\s*\d{4}\W*$",
     r"verificar\s+a\s+assinatura",
     r"infoleg",
     r"autenticidade",
@@ -265,7 +275,7 @@ def _fim_por_vigor(plano: str, limite: int) -> int | None:
     return fim
 
 
-def parte_normativa(texto: str, ultimo: bool) -> dict:
+def parte_normativa(texto: str, ultimo: bool, inicios: list[str] | None = None) -> dict:
     """Recorta o texto da lei de um documento (passo 2.5).
 
     Começo (`inicio`):
@@ -277,6 +287,10 @@ def parte_normativa(texto: str, ultimo: bool) -> dict:
     - "nenhum": sem começo; o documento fica sem texto.
     Se o começo aparece mais de uma vez, `ultimo` diz qual usar: o último nos
     pareceres (o texto final vem por último), o primeiro em projeto e MP.
+    `inicios` limita os marcadores de começo procurados (os nomes de
+    INICIOS); sem ele, valem todos. O avulso do Senado de uma MP traz o
+    texto aprovado ("decreta") antes da MP original, e para ele só vale
+    "medida_provisoria".
 
     Fim (`fim`), o primeiro destes depois do começo:
     - um marcador de assinatura ou de fim de texto (FINS): "Sala da
@@ -297,6 +311,8 @@ def parte_normativa(texto: str, ultimo: bool) -> dict:
     plano = _plano(texto)
     achados = []
     for nome, p in INICIOS.items():
+        if inicios is not None and nome not in inicios:
+            continue
         achados += [(m.start(), m.end(), nome) for m in _re.finditer(p, plano)]
     if achados:
         achados.sort()
