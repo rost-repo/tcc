@@ -1,10 +1,14 @@
-"""Passo 1.6: posição de cada partido em cada votação nominal do Plenário (D27).
+"""Passo 1.6: posição de cada partido em cada votação nominal do Plenário (D27, D30).
 
-O rótulo da P2 é a maioria dos votos dos deputados do partido na votação:
-Sim quando os Sim passam os Não, Não no caso contrário, e empate quando
-são iguais. Obstrução conta como Não, porque é uma forma de votar contra
-sem dar quórum. Abstenção e Artigo 17 (presidente da sessão) não entram na
-conta. A orientação oficial do partido não é usada (D27).
+O rótulo da P2 é a fração de Sim entre os votos dos deputados do partido
+na votação (D30, etapa 3): fracao_sim = sim / (sim + nao + obstrucao).
+Nenhum par é descartado por empate, divisão ou número de votantes; o
+empate vira 0,5. Obstrução conta como Não, porque é uma forma de votar
+contra sem dar quórum. Abstenção e Artigo 17 (presidente da sessão) não
+entram na conta. A orientação oficial do partido não é usada (D27).
+
+A coluna posicao (maioria: Sim, Não ou empate) continua sendo gerada para
+a comparação binária com a literatura; ela não é mais o rótulo principal.
 
 Unidade: (partido, votação). O partido é o do deputado no arquivo de votos,
 com a grafia normalizada (src/tcc/partidos.py); deputados sem partido
@@ -16,7 +20,8 @@ principal, e as outras ficam para comparação. As nominais conhecidas só
 pela descrição (D16) não têm votos por deputado e ficam sem posição.
 
 Colunas: sim, nao, obstrucao, abstencao, art17 (votos por tipo);
-votantes = sim + nao + obstrucao; posicao (Sim, Não, empate, ou sem voto
+votantes = sim + nao + obstrucao; fracao_sim = sim / votantes
+(vazia quando votantes = 0); posicao (Sim, Não, empate, ou sem voto
 quando ninguém do partido votou Sim, Não ou Obstrução); coesao = parte dos
 votantes que ficou com a maioria.
 
@@ -66,6 +71,7 @@ def main() -> None:
     t.loc[t["sim"] > contra, "posicao"] = "Sim"
     t.loc[contra > t["sim"], "posicao"] = "Não"
     t.loc[t["votantes"] == 0, "posicao"] = "sem voto"
+    t["fracao_sim"] = (t["sim"] / t["votantes"]).where(t["votantes"] > 0)
     t["coesao"] = (t[["sim"]].assign(c=contra).max(axis=1) / t["votantes"]).where(t["votantes"] > 0)
     t = t.merge(vot[["id", "data", "ano", "governo", "grupo", "tipo_votacao", "proposicao_id", "sigla"]],
                 on="id", how="left")
