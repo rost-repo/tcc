@@ -11,9 +11,14 @@ A coluna posicao (maioria: Sim, Não ou empate) continua sendo gerada para
 a comparação binária com a literatura; ela não é mais o rótulo principal.
 
 Unidade: (partido, votação). O partido é o do deputado no arquivo de votos,
-com a grafia normalizada (src/tcc/partidos.py); deputados sem partido
-(S.PART.) ficam de fora. Fusões e mudanças de nome não são juntadas aqui
-(etapa 3).
+levado à linhagem na data da votação (D31, etapa 3; src/tcc/partidos.py):
+renomeações viram um partido só (PMDB e MDB, PR e PL, PRB e Republicanos,
+PPS e Cidadania etc.); fusões de dois partidos criam um partido novo a partir
+da data da fusão (DEM e PSL viram União em 08/02/2022; PTB e Patriota já
+aparecem como PRD no arquivo de votos); incorporações não pedem mudança,
+porque os deputados do partido absorvido passam a votar com a sigla do que
+continua. A sigla do arquivo fica na coluna sigla_partido. Deputados sem
+partido (S.PART.) ficam de fora.
 
 Cobre todas as nominais do Plenário, de qualquer grupo; a P2 usa o texto
 principal, e as outras ficam para comparação. As nominais conhecidas só
@@ -36,7 +41,7 @@ Uso:
 import pandas as pd
 
 from tcc.camara import RAIZ, ler_votos
-from tcc.partidos import SEM_PARTIDO, canonica
+from tcc.partidos import SEM_PARTIDO, canonica, linhagem_na_data
 from tcc.votacoes import GRUPOS
 
 ENTRADA = RAIZ / "dados" / "processados" / "votacoes_proposicao.parquet"
@@ -58,13 +63,18 @@ def main() -> None:
     votos = votos[votos["voto"].isin(TIPOS_VOTO)].copy()
     votos["partido"] = votos["deputado_siglaPartido"].map(canonica)
     sem_partido = (votos["partido"] == SEM_PARTIDO).sum()
-    votos = votos[votos["partido"] != SEM_PARTIDO]
+    votos = votos[votos["partido"] != SEM_PARTIDO].copy()
+    dia = votos["idVotacao"].map(nominais.set_index("id")["data"]).dt.strftime("%Y-%m-%d")
+    votos["sigla_partido"] = votos["partido"]
+    votos["partido"] = [linhagem_na_data(p, d) for p, d in zip(votos["partido"], dia)]
+    siglas = (votos.groupby(["idVotacao", "partido"])["sigla_partido"]
+              .agg(lambda x: "/".join(sorted(set(x)))).rename("sigla_partido"))
 
     t = pd.crosstab([votos["idVotacao"], votos["partido"]], votos["voto"].map(TIPOS_VOTO))
     for c in TIPOS_VOTO.values():
         if c not in t:
             t[c] = 0
-    t = t[list(TIPOS_VOTO.values())].reset_index().rename(columns={"idVotacao": "id"})
+    t = t[list(TIPOS_VOTO.values())].join(siglas).reset_index().rename(columns={"idVotacao": "id"})
     contra = t["nao"] + t["obstrucao"]
     t["votantes"] = t["sim"] + contra
     t["posicao"] = "empate"
@@ -83,6 +93,12 @@ def main() -> None:
           f"sem: {len(sem_votos)} ({(sem_votos['origem_nominal'] == 'descricao').sum()} só pela descrição)")
     print(f"Votos fora de Sim/Não/Obstrução/Abstenção/Art. 17 (em branco): {len(fora)}; "
           f"de deputados sem partido: {sem_partido}")
+
+    mud = votos[votos["partido"] != votos["sigla_partido"]]
+    print("\n== siglas levadas à linhagem (votos, votações, primeira e última data)")
+    print(mud.assign(dia=dia[mud.index]).groupby(["sigla_partido", "partido"])
+          .agg(votos=("dia", "size"), votacoes=("idVotacao", "nunique"), de=("dia", "min"), ate=("dia", "max"))
+          .to_string())
 
     print("\n== pares (partido, votação) por grupo e posição")
     print(pd.crosstab(t["grupo"], t["posicao"], margins=True)
