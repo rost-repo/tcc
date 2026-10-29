@@ -7,7 +7,7 @@ citada na descrição da votação.
 Saída: dados/brutos/orgaos/orgaos.csv, com registro e SHA-256.
 
 Uso:
-    uv run python scripts/12b_baixar_orgaos.py
+    uv run python scripts/dados/12b_baixar_orgaos.py
 """
 
 from tcc.camara import RAIZ

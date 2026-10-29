@@ -21,7 +21,7 @@ Entradas: p1_votacoes, p1_objeto, p1_documento, texto_normativo (parquet).
 Saída: dados/processados/corpus_p1.parquet.
 
 Uso:
-    uv run python scripts/18_corpus.py
+    uv run python scripts/dados/18_corpus.py
 """
 
 from pathlib import Path

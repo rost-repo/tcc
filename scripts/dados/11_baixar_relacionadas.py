@@ -21,7 +21,7 @@ Espera PAUSA segundos entre chamadas para não sobrecarregar a API.
 Entrada: dados/processados/p1_votacoes.parquet (1.9).
 
 Uso:
-    uv run python scripts/11_baixar_relacionadas.py
+    uv run python scripts/dados/11_baixar_relacionadas.py
 """
 
 import time

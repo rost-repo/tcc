@@ -41,7 +41,7 @@ Saída: dados/processados/p1_documento.parquet (id, objeto_votado,
        url_inteiro_teor, como, regra_data, n_candidatos).
 
 Uso:
-    uv run python scripts/13_escolher_documento.py
+    uv run python scripts/dados/13_escolher_documento.py
 """
 
 import json

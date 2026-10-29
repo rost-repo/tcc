@@ -15,7 +15,7 @@ Entrada: dados/processados/p1_votacoes.parquet (1.9).
 Saída: dados/processados/p1_objeto.parquet (id, objeto_votado).
 
 Uso:
-    uv run python scripts/10_objeto_votado.py
+    uv run python scripts/dados/10_objeto_votado.py
 """
 
 import pandas as pd

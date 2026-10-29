@@ -24,7 +24,7 @@ Entradas: dados/processados/votacoes_tipo.parquet (passo 1.4),
 Saída: dados/processados/votacoes_proposicao.parquet
 
 Uso:
-    uv run python scripts/05_vincular_proposicao.py
+    uv run python scripts/dados/05_vincular_proposicao.py
 """
 
 import pandas as pd

@@ -30,7 +30,7 @@ Saídas: dados/processados/votacoes_tipo.parquet,
         dados/manuais/amostra_tipo_estratos.csv (no Git).
 
 Uso:
-    uv run python scripts/04_classificar_tipo.py [--nova]
+    uv run python scripts/dados/04_classificar_tipo.py [--nova]
 """
 
 import sys

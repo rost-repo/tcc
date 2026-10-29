@@ -12,14 +12,14 @@ Arquivos que já existem não são baixados de novo. Para baixar de novo,
 apague o arquivo. Cada download vai para dados/registro_downloads.csv.
 
 Uso:
-    uv run python scripts/01_baixar_votacoes.py
+    uv run python scripts/dados/01_baixar_votacoes.py
 """
 
 from pathlib import Path
 
 from tcc.coleta import baixar, registrar, url_arquivo_anual
 
-RAIZ = Path(__file__).resolve().parents[1]
+RAIZ = Path(__file__).resolve().parents[2]
 DESTINO = RAIZ / "dados" / "brutos" / "votacoes"
 REGISTRO = RAIZ / "dados" / "registro_downloads.csv"
 

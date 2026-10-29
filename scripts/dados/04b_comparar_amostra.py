@@ -19,7 +19,7 @@ Classes válidas em classe_manual: as mesmas da regra (CLASSES_V1 em
 src/tcc/votacoes.py). Linhas sem classe_manual são ignoradas.
 
 Uso:
-    uv run python scripts/04b_comparar_amostra.py
+    uv run python scripts/dados/04b_comparar_amostra.py
 """
 
 import pandas as pd

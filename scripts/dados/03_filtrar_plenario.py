@@ -21,7 +21,7 @@ Entrada: dados/brutos/votacoes (passo 1).
 Saída: dados/processados/votacoes_plenario.parquet
 
 Uso:
-    uv run python scripts/03_filtrar_plenario.py
+    uv run python scripts/dados/03_filtrar_plenario.py
 """
 
 import pandas as pd

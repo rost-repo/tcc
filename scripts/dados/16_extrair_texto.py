@@ -23,7 +23,7 @@ Entradas: p1_documento.parquet (2.2c), pdf_paginas.parquet (2.4a),
           dados/brutos/pdf/ (2.3).
 
 Uso:
-    uv run python scripts/16_extrair_texto.py
+    uv run python scripts/dados/16_extrair_texto.py
 """
 
 import time

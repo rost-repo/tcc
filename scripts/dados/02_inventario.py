@@ -15,7 +15,7 @@ Saídas:
     dados/processados/inventario_orientacoes.csv
 
 Uso:
-    uv run python scripts/02_inventario.py
+    uv run python scripts/dados/02_inventario.py
 """
 
 import pandas as pd

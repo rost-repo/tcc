@@ -22,7 +22,7 @@ Entradas: dados/processados/votacoes_marcadas.parquet (1.7) e
 Saídas: dados/processados/p1_votacoes.parquet, dados/processados/p2_pares.parquet
 
 Uso:
-    uv run python scripts/09_contagens.py
+    uv run python scripts/dados/09_contagens.py
 """
 
 import pandas as pd

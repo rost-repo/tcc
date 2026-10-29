@@ -27,7 +27,7 @@ Saída: dados/processados/texto_normativo.parquet (documento_id,
        linhas_tiradas, caracteres, artigos).
 
 Uso:
-    uv run python scripts/17_parte_normativa.py
+    uv run python scripts/dados/17_parte_normativa.py
 """
 
 import re

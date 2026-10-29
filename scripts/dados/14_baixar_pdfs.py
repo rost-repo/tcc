@@ -19,7 +19,7 @@ Se o arquivo baixado não for PDF (não começa com "%PDF"), ele é movido para
 dados/brutos/pdf/nao_pdf/{documento_id}.bin e contado no fim.
 
 Uso:
-    uv run python scripts/14_baixar_pdfs.py
+    uv run python scripts/dados/14_baixar_pdfs.py
 """
 
 import threading

@@ -11,11 +11,11 @@ Comandos, em vez do número da classe:
   p  pular por enquanto
   s  sair (o que já foi feito fica salvo)
 
-Precisa da amostra gerada pelo passo 1.4 (scripts/04_classificar_tipo.py).
-Depois, rode o passo 1.4b (scripts/04b_comparar_amostra.py).
+Precisa da amostra gerada pelo passo 1.4 (scripts/dados/04_classificar_tipo.py).
+Depois, rode o passo 1.4b (scripts/dados/04b_comparar_amostra.py).
 
 Uso:
-    uv run python scripts/04a_conferir_amostra.py
+    uv run python scripts/dados/04a_conferir_amostra.py
 """
 
 import textwrap
@@ -52,7 +52,7 @@ def salvar(a: pd.DataFrame) -> None:
 
 def main() -> None:
     if not AMOSTRA.exists():
-        raise SystemExit("Amostra não encontrada. Rode antes: uv run python scripts/04_classificar_tipo.py")
+        raise SystemExit("Amostra não encontrada. Rode antes: uv run python scripts/dados/04_classificar_tipo.py")
     a = pd.read_csv(AMOSTRA, dtype=str, keep_default_na=False, encoding="utf-8-sig")
     pendentes = [i for i in a.index if a.at[i, "classe_manual"] == ""]
     if not pendentes:
@@ -98,7 +98,7 @@ def main() -> None:
     faltam = (a["classe_manual"] == "").sum()
     print(f"\nSalvo em {AMOSTRA.relative_to(RAIZ)}. Faltam {faltam}.")
     if not faltam:
-        print("Agora rode: uv run python scripts/04b_comparar_amostra.py")
+        print("Agora rode: uv run python scripts/dados/04b_comparar_amostra.py")
 
 
 if __name__ == "__main__":

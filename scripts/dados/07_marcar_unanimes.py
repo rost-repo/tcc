@@ -20,7 +20,7 @@ Entradas: dados/processados/votacoes_proposicao.parquet (passo 1.5),
 Saída: dados/processados/votacoes_marcadas.parquet
 
 Uso:
-    uv run python scripts/07_marcar_unanimes.py
+    uv run python scripts/dados/07_marcar_unanimes.py
 """
 
 import pandas as pd

@@ -20,7 +20,7 @@ Saída: dados/processados/texto_paginas_senado.parquet (mesmas colunas de
        texto_paginas.parquet).
 
 Uso:
-    uv run python scripts/16b_extrair_senado.py
+    uv run python scripts/dados/16b_extrair_senado.py
 """
 
 import time

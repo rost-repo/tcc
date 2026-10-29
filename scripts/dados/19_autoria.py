@@ -37,7 +37,7 @@ Saída: dados/processados/p1_autoria.parquet, uma linha por votação da P1:
        governo_envio (só Executivo), campo_autor (base, oposicao, sem_campo).
 
 Uso:
-    uv run python scripts/19_autoria.py
+    uv run python scripts/dados/19_autoria.py
 """
 
 import json

@@ -35,7 +35,7 @@ Entradas: dados/processados/votacoes_proposicao.parquet (passo 1.5),
 Saída: dados/processados/posicao_partidos.parquet
 
 Uso:
-    uv run python scripts/06_posicao_partidos.py
+    uv run python scripts/dados/06_posicao_partidos.py
 """
 
 import pandas as pd

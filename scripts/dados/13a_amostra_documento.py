@@ -18,7 +18,7 @@ dados/manuais/amostra_documento_marcada.csv, preenchida à parte, e é
 comparada com a regra por 13b_comparar_amostra_documento.py.
 
 Uso:
-    uv run python scripts/13a_amostra_documento.py
+    uv run python scripts/dados/13a_amostra_documento.py
 """
 
 import json

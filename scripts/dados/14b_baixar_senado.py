@@ -34,7 +34,7 @@ Saída: dados/processados/p1_documento_senado.parquet (documento_id, sigla,
        numero, ano, codigo_materia, url_avulso).
 
 Uso:
-    uv run python scripts/14b_baixar_senado.py
+    uv run python scripts/dados/14b_baixar_senado.py
 """
 
 import json

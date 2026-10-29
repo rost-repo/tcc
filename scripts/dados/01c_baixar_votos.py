@@ -12,14 +12,14 @@ Mesmo comportamento dos passos 1 e 1.1b: pula arquivos existentes e
 registra cada download em dados/registro_downloads.csv.
 
 Uso:
-    uv run python scripts/01c_baixar_votos.py
+    uv run python scripts/dados/01c_baixar_votos.py
 """
 
 from pathlib import Path
 
 from tcc.coleta import baixar, registrar, url_arquivo_anual
 
-RAIZ = Path(__file__).resolve().parents[1]
+RAIZ = Path(__file__).resolve().parents[2]
 DESTINO = RAIZ / "dados" / "brutos" / "votos"
 REGISTRO = RAIZ / "dados" / "registro_downloads.csv"
 

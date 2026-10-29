@@ -23,7 +23,7 @@ Entradas: p1_votacoes.parquet (1.9), p1_objeto.parquet (2.1),
           dados/brutos/api/relacionadas/ (2.2a).
 
 Uso:
-    uv run python scripts/12_baixar_candidatos.py
+    uv run python scripts/dados/12_baixar_candidatos.py
 """
 
 import json

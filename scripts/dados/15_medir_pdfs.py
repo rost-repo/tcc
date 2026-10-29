@@ -29,7 +29,7 @@ Saídas: dados/processados/pdf_paginas.parquet (documento_id, pagina,
         boas, vazias, ilegiveis, classe_doc).
 
 Uso:
-    uv run python scripts/15_medir_pdfs.py
+    uv run python scripts/dados/15_medir_pdfs.py
 """
 
 import pandas as pd

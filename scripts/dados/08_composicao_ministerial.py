@@ -27,7 +27,7 @@ Saídas: dados/processados/base_governo.parquet (um partido por linha, com o
         coluna base_governo).
 
 Uso:
-    uv run python scripts/08_composicao_ministerial.py
+    uv run python scripts/dados/08_composicao_ministerial.py
 """
 
 import pandas as pd

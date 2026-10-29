@@ -9,7 +9,7 @@ Entrada: dados/processados/p1_votacoes.parquet, p2_pares.parquet (1.9).
 Saída: dados/processados/p1_divisao.parquet (id, proposicao_id, ano, ano_grupo).
 
 Uso:
-    uv run python scripts/20_divisao.py
+    uv run python scripts/modelos/20_divisao.py
 """
 
 import pandas as pd

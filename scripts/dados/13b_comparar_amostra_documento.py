@@ -8,7 +8,7 @@ Imprime os acertos e, para cada erro, a descrição da votação, a escolha da
 regra e a da marcação, com o órgão de cada candidato (statusProposicao).
 
 Uso:
-    uv run python scripts/13b_comparar_amostra_documento.py
+    uv run python scripts/dados/13b_comparar_amostra_documento.py
 """
 
 import json
