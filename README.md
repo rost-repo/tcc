@@ -58,7 +58,8 @@ Os passos são rodados em ordem: primeiro todos os de `scripts/dados/`, que prod
 | 2.5 | `scripts/dados/17_parte_normativa.py` | Parte normativa do texto votado | `dados/processados/texto_normativo.parquet` |
 | 2.6 | `scripts/dados/18_corpus.py` | Corpus da P1, uma linha por votação | `dados/processados/corpus_p1.parquet` |
 | 4.1 | `scripts/dados/19_autoria.py` | Autor de cada proposição e campo dele na data da votação (D32) | `dados/processados/p1_autoria.parquet` |
-| 4.2 | `scripts/modelos/20_divisao.py` | Divisão treino/validação/teste por janela crescente (D33; regra em `src/tcc/divisao.py`) | `dados/processados/p1_divisao.parquet` |
+| 4.1c | `scripts/dados/19c_relator.py` | Relator do texto votado e campo dele na data da votação (D35) | `dados/processados/p1_relator.parquet` |
+| 4.2 | `scripts/modelos/20_divisao.py` | Divisão por janela crescente, com validação interna em janela crescente nos anos anteriores (D33; regra em `src/tcc/divisao.py`) | `dados/processados/p1_divisao.parquet` |
 | 4.3 | `scripts/modelos/21_baseline_p1.py` | Baselines sem texto da P1 e métricas (D34; métricas em `src/tcc/metricas.py`) | `dados/processados/p1_baseline_*` |
 
 `dados/registro_downloads.csv` fica no Git: guarda URL, data e SHA-256 de cada arquivo baixado, para saber qual versão dos dados abertos foi usada (a Câmara atualiza os arquivos com o tempo).
