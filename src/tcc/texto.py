@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import re
+import unicodedata
+from pathlib import Path
 
 import pandas as pd
 
@@ -353,3 +355,68 @@ def parte_normativa(texto: str, ultimo: bool, inicios: list[str] | None = None) 
     trecho, tiradas = limpar_linhas(trecho)
     return dict(texto_normativo=trecho.strip(), inicio=inicio, fim=fim,
                 n_inicios=max(len(achados), 1), linhas_tiradas=tiradas)
+
+
+# ---------------------------------------------------------------------------
+# Etapa 5, passo 5.1: tratamento do texto normativo para os modelos (D36)
+#
+# Duas versões de cada texto, as duas a partir do `texto_normativo` (2.5):
+# - texto_limpo (para os embeddings e para as medidas de estrutura): só
+#   desfaz o que a conversão do PDF estragou. Junta palavras partidas por
+#   hífen no fim da linha e troca quebras de linha por espaço. Mantém
+#   maiúsculas, acentos, números e stopwords: os modelos de embeddings foram
+#   treinados com texto natural.
+# - texto_tfidf (para o TF-IDF): o texto_limpo em minúsculas, sem acentos,
+#   sem números e sem stopwords (dados/manuais/stopwords_pt.txt), só com
+#   palavras de 2 letras ou mais, separadas por espaço. O TF-IDF depois só
+#   divide por espaço, sem tratar nada de novo.
+# Sem radicalização (stemming): em português os radicalizadores juntam
+# palavras de sentido diferente, e o corte de termos raros do TF-IDF já
+# reduz a dispersão.
+# ---------------------------------------------------------------------------
+
+
+# Letra, hífen, fim de linha, letra minúscula: "contri-\nbuição" -> "contribuição".
+# Exige minúscula depois para não juntar nomes ("Distrito-\nFederal") nem itens
+# de lista; um composto partido bem no hífen ("guarda-\nchuva") também é juntado
+# ("guardachuva"), limitação aceita (raro em texto legal).
+RE_HIFEN_QUEBRA = re.compile(r"([A-Za-zÀ-ÿ])-[ \t]*\n[ \t]*([a-zà-ÿ])")
+RE_QUEBRA = re.compile(r"[ \t]*\n[ \t\n]*")
+RE_ESPACOS = re.compile(r"[ \t]{2,}")
+# Número para a contagem: qualquer sequência com dígito ("8.112", "1o", "R$ 2.890.000,00" conta 1).
+RE_NUMERO = re.compile(r"\S*\d\S*")
+RE_PALAVRA = re.compile(r"[a-z]+")
+
+
+def sem_acento(texto: str) -> str:
+    """Tira acentos e cedilha (NFKD sem as marcas combinantes); "º" vira "o"."""
+    return "".join(c for c in unicodedata.normalize("NFKD", texto) if not unicodedata.combining(c))
+
+
+def ler_stopwords(caminho: Path) -> frozenset[str]:
+    """Lista de stopwords, uma por linha (# = comentário), sem acento como o texto."""
+    linhas = caminho.read_text(encoding="utf-8").splitlines()
+    return frozenset(sem_acento(l.strip().lower()) for l in linhas if l.strip() and not l.startswith("#"))
+
+
+def texto_limpo(texto: str) -> tuple[str, dict]:
+    """Junta hífens de quebra de linha e troca quebras de linha por espaço. Devolve (texto, contagens)."""
+    texto, n_hifens = RE_HIFEN_QUEBRA.subn(r"\1\2", texto)
+    texto, n_quebras = RE_QUEBRA.subn(" ", texto)
+    texto = RE_ESPACOS.sub(" ", texto).strip()
+    return texto, {"hifens_juntados": n_hifens, "quebras_trocadas": n_quebras}
+
+
+def texto_tfidf(limpo: str, stopwords: frozenset[str]) -> tuple[str, dict]:
+    """Minúsculas, sem acento, sem números e sem stopwords; palavras de 2+ letras. Devolve (texto, contagens).
+
+    As palavras são as sequências de letras a-z depois de tirar acentos; números
+    e pontuação viram separadores. A ordem das palavras é mantida (bigramas).
+    """
+    n_numeros = len(RE_NUMERO.findall(limpo))
+    palavras = RE_PALAVRA.findall(sem_acento(limpo.lower()))
+    curtas = sum(len(p) < 2 for p in palavras)
+    palavras = [p for p in palavras if len(p) >= 2]
+    ficam = [p for p in palavras if p not in stopwords]
+    return " ".join(ficam), {"numeros_tirados": n_numeros, "letras_soltas_tiradas": curtas,
+                             "stopwords_tiradas": len(palavras) - len(ficam), "palavras_tfidf": len(ficam)}
