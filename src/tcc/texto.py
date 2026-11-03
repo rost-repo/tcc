@@ -470,3 +470,44 @@ def texto_tfidf(limpo: str, stopwords: frozenset[str]) -> tuple[str, dict]:
     ficam = [p for p in palavras if p not in stopwords]
     return " ".join(ficam), {"numeros_tirados": n_numeros, "letras_soltas_tiradas": curtas,
                              "stopwords_tiradas": len(palavras) - len(ficam), "palavras_tfidf": len(ficam)}
+
+
+# ---------------------------------------------------------------------------
+# Etapa 5, passo 5.2: medidas de estrutura do texto (D38)
+#
+# Seis contagens sobre o texto_limpo (5.1), para o bloco "estrutura do texto":
+# o quanto o texto é grande e o quanto ele mexe em leis existentes, sem olhar
+# o assunto. Servem de representação própria e de controle para ler as outras:
+# se TF-IDF ou e5 ganharem só o que a estrutura ganha, o texto diz "é complexo",
+# não "trata de algo disputado". Entram no modelo como log(1 + contagem), porque
+# as contagens são muito assimétricas (palavras: mediana 486, máximo 117 mil).
+# ---------------------------------------------------------------------------
+
+# Dispositivo: "Art." ou "Artigo" com maiúscula seguido de número, que abre um
+# artigo do texto ou de uma nova redação citada. As referências no meio da frase
+# vêm em minúscula ("o art. 24 da Lei...") e ficam fora (o passo 2.5 conta as duas).
+RE_DISPOSITIVO = re.compile(r"\bArt(?:igo)?\.?\s*\d+")
+# Norma citada: Lei, Lei Complementar, Decreto-Lei ou Medida Provisória com número;
+# conta números distintos (a mesma lei citada várias vezes conta uma).
+RE_NORMA_CITADA = re.compile(
+    r"\b(?:Lei(?:\s+Complementar)?|Decreto-Lei|Medida\s+Provis[óo]ria)\s+n[º°o\.]*\s*(\d[\d\.]*)", re.I)
+# Nova redação: o marcador "(NR)" que fecha cada dispositivo reescrito de outra lei.
+RE_NOVA_REDACAO = re.compile(r"\(\s*NR\s*\)")
+# Alteração de lei: "passa(m) a vigorar com a(s) seguinte(s) alteração(ões)/redação".
+RE_ALTERACAO = re.compile(r"\bpassa(?:m)?\s+a\s+vigorar", re.I)
+# Revogação: "revoga-se", "ficam revogados", "(REVOGADO)" etc.
+RE_REVOGACAO = re.compile(r"\brevoga(?:m|-se|m-se|dos?|das?)\b", re.I)
+
+ESTRUTURA = ["palavras", "dispositivos", "normas_citadas", "novas_redacoes", "alteracoes", "revogacoes"]
+
+
+def medidas_estrutura(limpo: str) -> dict:
+    """As seis contagens de estrutura de um texto_limpo (ESTRUTURA, na mesma ordem)."""
+    return {
+        "palavras": len(limpo.split()),
+        "dispositivos": len(RE_DISPOSITIVO.findall(limpo)),
+        "normas_citadas": len({re.sub(r"\D", "", n) for n in RE_NORMA_CITADA.findall(limpo)}),
+        "novas_redacoes": len(RE_NOVA_REDACAO.findall(limpo)),
+        "alteracoes": len(RE_ALTERACAO.findall(limpo)),
+        "revogacoes": len(RE_REVOGACAO.findall(limpo)),
+    }
