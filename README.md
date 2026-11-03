@@ -64,6 +64,7 @@ Os passos são rodados em ordem: primeiro todos os de `scripts/dados/`, que prod
 | 4.3b | `scripts/modelos/21b_bootstrap_baseline_p1.py` | Intervalos de confiança dos baselines da P1 por bootstrap por proposição (regra em `src/tcc/bootstrap.py`) | `dados/processados/p1_baseline_bootstrap_*` |
 | 5.1 | `scripts/dados/22_tratar_texto.py` | Tratamento do texto normativo para os modelos: `texto_limpo` (embeddings) e `texto_tfidf` (D36; regras em `src/tcc/texto.py`, stopwords em `dados/manuais/stopwords_pt.txt`) | `dados/processados/texto_tratado.parquet` |
 | 5.2 | `scripts/dados/23_estrutura_texto.py` | Medidas de estrutura do texto: palavras, dispositivos, normas citadas, novas redações, alterações e revogações (D38; regras em `src/tcc/texto.py`) | `dados/processados/texto_estrutura.parquet` |
+| 5.3 | `scripts/dados/24_embeddings_e5.py` (GPU: `uv sync --group gpu`) | Embeddings congelados do multilingual-e5-large, texto integral (pedaços de 512 tokens, média) e ementa (D38) | `dados/processados/e5_texto.npz`, `e5_ementa.npz`, `e5_info.json` |
 
 `dados/registro_downloads.csv` fica no Git: guarda URL, data e SHA-256 de cada arquivo baixado, para saber qual versão dos dados abertos foi usada (a Câmara atualiza os arquivos com o tempo).
 

@@ -13,6 +13,24 @@ dependencies = [
     "scikit-learn>=1.5",
 ]
 
+# Grupo gpu (etapa 5, passos 5.3 e 5.4): só no computador com GPU NVIDIA.
+# Instalar com `uv sync --group gpu`; o resto do projeto roda sem ele.
+[dependency-groups]
+gpu = [
+    "torch==2.7.1",
+    "transformers>=4.51,<5",
+    "accelerate>=1.6,<2",
+]
+
+# PyTorch com CUDA 12.6 (roda na RTX 2070, arquitetura Turing), do índice oficial do PyTorch.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu126" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
 [build-system]
 requires = ["uv_build>=0.11.32,<0.12.0"]
 build-backend = "uv_build"
