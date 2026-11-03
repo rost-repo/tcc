@@ -61,6 +61,7 @@ Os passos são rodados em ordem: primeiro todos os de `scripts/dados/`, que prod
 | 4.1c | `scripts/dados/19c_relator.py` | Relator do texto votado e campo dele na data da votação (D35) | `dados/processados/p1_relator.parquet` |
 | 4.2 | `scripts/modelos/20_divisao.py` | Divisão por janela crescente, com validação interna em janela crescente nos anos anteriores (D33; regra em `src/tcc/divisao.py`) | `dados/processados/p1_divisao.parquet` |
 | 4.3 | `scripts/modelos/21_baseline_p1.py` | Baselines sem texto da P1 e métricas (D34; métricas em `src/tcc/metricas.py`) | `dados/processados/p1_baseline_*` |
+| 4.3b | `scripts/modelos/21b_bootstrap_baseline_p1.py` | Intervalos de confiança dos baselines da P1 por bootstrap por proposição (regra em `src/tcc/bootstrap.py`) | `dados/processados/p1_baseline_bootstrap_*` |
 
 `dados/registro_downloads.csv` fica no Git: guarda URL, data e SHA-256 de cada arquivo baixado, para saber qual versão dos dados abertos foi usada (a Câmara atualiza os arquivos com o tempo).
 
