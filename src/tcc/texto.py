@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections import Counter
 from pathlib import Path
 
 import pandas as pd
@@ -362,8 +363,8 @@ def parte_normativa(texto: str, ultimo: bool, inicios: list[str] | None = None) 
 #
 # Duas versões de cada texto, as duas a partir do `texto_normativo` (2.5):
 # - texto_limpo (para os embeddings e para as medidas de estrutura): só
-#   desfaz o que a conversão do PDF estragou. Junta palavras partidas por
-#   hífen no fim da linha e troca quebras de linha por espaço. Mantém
+#   desfaz o que a conversão do PDF estragou. Desfaz a hifenização de fim de
+#   linha (desfazer_hifen, abaixo) e troca quebras de linha por espaço. Mantém
 #   maiúsculas, acentos, números e stopwords: os modelos de embeddings foram
 #   treinados com texto natural.
 # - texto_tfidf (para o TF-IDF): o texto_limpo em minúsculas, sem acentos,
@@ -376,11 +377,15 @@ def parte_normativa(texto: str, ultimo: bool, inicios: list[str] | None = None) 
 # ---------------------------------------------------------------------------
 
 
-# Letra, hífen, fim de linha, letra minúscula: "contri-\nbuição" -> "contribuição".
-# Exige minúscula depois para não juntar nomes ("Distrito-\nFederal") nem itens
-# de lista; um composto partido bem no hífen ("guarda-\nchuva") também é juntado
-# ("guardachuva"), limitação aceita (raro em texto legal).
-RE_HIFEN_QUEBRA = re.compile(r"([A-Za-zÀ-ÿ])-[ \t]*\n[ \t]*([a-zà-ÿ])")
+# Hífen no fim da linha: o hífen pode ser de hifenização ("contri-\nbuição") ou da
+# própria palavra ("técnico-\nadministrativo", "aplica-\nse", "VI-\ncondição").
+# Decisão por frequência no próprio corpus (desfazer_hifen), como no método por
+# dicionário de frequências de Corraya (2018, Univ. de Freiburg): junta só se a forma
+# junta for mais frequente que a forma com hífen. Grupo 1 = palavra antes do hífen
+# (pode ter hífens internos: "respeitar-\nse-á"), grupo 2 = letras depois.
+LETRA = "A-Za-zÀ-ÿ"
+RE_HIFEN_QUEBRA = re.compile(rf"([{LETRA}]+(?:-[{LETRA}]+)*)-[ \t]*\n[ \t]*([{LETRA}]+)")
+RE_PALAVRA_COM_HIFEN = re.compile(rf"[{LETRA}]+(?:-[{LETRA}]+)*")
 RE_QUEBRA = re.compile(r"[ \t]*\n[ \t\n]*")
 RE_ESPACOS = re.compile(r"[ \t]{2,}")
 # Número para a contagem: qualquer sequência com dígito ("8.112", "1o", "R$ 2.890.000,00" conta 1).
@@ -399,12 +404,57 @@ def ler_stopwords(caminho: Path) -> frozenset[str]:
     return frozenset(sem_acento(l.strip().lower()) for l in linhas if l.strip() and not l.startswith("#"))
 
 
-def texto_limpo(texto: str) -> tuple[str, dict]:
-    """Junta hífens de quebra de linha e troca quebras de linha por espaço. Devolve (texto, contagens)."""
-    texto, n_hifens = RE_HIFEN_QUEBRA.subn(r"\1\2", texto)
+def vocabulario_hifen(textos) -> Counter:
+    """Frequência (em minúsculas) de cada palavra do corpus, com ou sem hífen interno.
+
+    As ocorrências partidas por hífen no fim da linha ficam fora da contagem: o que
+    decide cada caso é como a palavra aparece inteira no resto do corpus.
+    """
+    voc = Counter()
+    for texto in textos:
+        voc.update(w.lower() for w in RE_PALAVRA_COM_HIFEN.findall(RE_HIFEN_QUEBRA.sub(" ", texto)))
+    return voc
+
+
+def decidir_hifen(esq: str, dir_: str, voc: Counter) -> bool:
+    """True = juntar ("contri" + "buição"); False = manter o hífen ("técnico-administrativo").
+
+    Só junta quando (1) a quebra é entre letras minúsculas, como na hifenização de
+    uma palavra no meio (exclui "VI-", "Decreto-Lei", siglas e itens de lista), e
+    (2) a forma junta aparece mais vezes no corpus que a forma com hífen. Empate ou
+    nenhuma das duas no corpus = mantém o hífen: na conferência de 03/11 esses casos
+    eram compostos, ênclises e lixo de OCR, não palavras partidas.
+    """
+    if not (esq[-1].islower() and dir_[0].islower()):
+        return False
+    return voc[(esq + dir_).lower()] > voc[f"{esq}-{dir_}".lower()]
+
+
+def desfazer_hifen(texto: str, voc: Counter) -> tuple[str, int, int]:
+    """Resolve cada hífen de fim de linha (decidir_hifen). Devolve (texto, juntados, mantidos)."""
+    n = {"junta": 0, "mantem": 0}
+
+    def troca(m: re.Match) -> str:
+        esq, dir_ = m.group(1), m.group(2)
+        if decidir_hifen(esq, dir_, voc):
+            n["junta"] += 1
+            return esq + dir_
+        n["mantem"] += 1
+        return f"{esq}-{dir_}"
+
+    texto = RE_HIFEN_QUEBRA.sub(troca, texto)
+    return texto, n["junta"], n["mantem"]
+
+
+def texto_limpo(texto: str, voc: Counter) -> tuple[str, dict]:
+    """Desfaz a hifenização de fim de linha e troca quebras de linha por espaço. Devolve (texto, contagens).
+
+    `voc` = vocabulario_hifen() de todo o corpus da P1.
+    """
+    texto, juntados, mantidos = desfazer_hifen(texto, voc)
     texto, n_quebras = RE_QUEBRA.subn(" ", texto)
     texto = RE_ESPACOS.sub(" ", texto).strip()
-    return texto, {"hifens_juntados": n_hifens, "quebras_trocadas": n_quebras}
+    return texto, {"hifens_juntados": juntados, "hifens_mantidos": mantidos, "quebras_trocadas": n_quebras}
 
 
 def texto_tfidf(limpo: str, stopwords: frozenset[str]) -> tuple[str, dict]:
