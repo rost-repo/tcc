@@ -8,10 +8,19 @@ vez e reaproveitado no passo 5.5:
 - anos 2016 a 2018: só alimentam a camada final do empilhamento (validação);
 - anos 2019 a 2025: são também os anos de teste.
 
-Hiperparâmetros fixos (D38), da faixa recomendada por Devlin et al. (2019):
-taxa de aprendizado 2e-5, 3 épocas, lote efetivo 16 (4 × acumulação de 4,
-para caber na RTX 2070 de 8 GB), aquecimento linear em 10% dos passos e
-decaimento linear depois, decaimento de pesos 0,01, meia precisão (fp16).
+Hiperparâmetros fixos (D38), a receita de Mosbach et al. (2021, "On the
+Stability of Fine-tuning BERT", seção 6) para bases pequenas: Adam com correção
+de viés, taxa de aprendizado 2e-5, aquecimento linear em 10% dos passos e
+decaimento linear até zero depois, 20 épocas ("aumentar bastante o número de
+iterações" e treinar até perda de treino perto de zero). Lote efetivo 16 (4 ×
+acumulação de 4, para caber na RTX 2070 de 8 GB), decaimento de pesos 0,01,
+meia precisão (fp16).
+Revisão de 03/11: a primeira versão usava 3 épocas (faixa de Devlin et al.,
+2019, pensada para bases grandes). Com 87 a 1.119 textos, isso dava 15 a 210
+passos de otimização, e até o modelo de 2021 a perda de treino terminava igual
+à de prever sempre a taxa de nominais (previsões quase constantes). As
+previsões dessa versão ficam em dados/processados/finetune/ como registro; as
+de 20 épocas vão para dados/processados/finetune_e20/.
 Texto longo: os primeiros 128 e os últimos 382 tokens (Sun et al., 2019),
 que com os 2 tokens especiais dão 512. Três sementes (0, 1, 2) por modelo;
 o passo 5.5 usa a média das probabilidades (Mosbach et al., 2021). Sem parada
@@ -23,7 +32,7 @@ Entradas (escolha na linha de comando):
 - ementa: a ementa da proposição (1.9), que existe para todas.
 
 Cada treino grava sua previsão assim que termina, em
-dados/processados/finetune/<entrada>_<ano>_s<semente>.parquet; se o script
+dados/processados/finetune_e20/<entrada>_<ano>_s<semente>.parquet; se o script
 for interrompido, ao rodar de novo ele pula o que já existe. No fim, junta
 tudo em dados/processados/p1_finetune_previsoes_<entrada>.parquet (id,
 ano_previsto, semente, p) e grava finetune_<entrada>_info.json (modelo,
@@ -54,12 +63,12 @@ from tcc.camara import RAIZ
 from tcc.divisao import INICIO
 
 PROC = RAIZ / "dados" / "processados"
-PASTA = PROC / "finetune"
+PASTA = PROC / "finetune_e20"  # 3 épocas (primeira versão) ficaram em PROC / "finetune"
 MODELO = "eduagarcia/RoBERTaLexPT-base"
 ANOS_PREVISTOS = range(INICIO + 1, 2026)  # 2016 a 2025
 SEMENTES = [0, 1, 2]
 TAXA = 2e-5
-EPOCAS = 3
+EPOCAS = 20
 LOTE = 4
 ACUMULA = 4  # lote efetivo = LOTE × ACUMULA = 16
 AQUECIMENTO = 0.10
