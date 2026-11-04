@@ -5,20 +5,25 @@ e previsões parecidas. Este passo separa as duas coisas, com o mesmo desenho
 do 5.5 (D33, D37): janela crescente, C e peso escolhidos na validação interna,
 nos dois critérios (Brier e AUROC), e bootstrap pareado por proposição.
 
-A estrutura passa a fazer parte do baseline, do mesmo jeito que o tema no 5.5:
-- baseline|-|-|meta_estrutura: metadados + as seis medidas de estrutura
-  (log(1 + contagem), padronizadas), sem peso a escolher (peso 1).
-- tfidf|texto|unico|meta_estrutura: esse baseline + TF-IDF do texto integral
-  com peso w escolhido na validação, como no modelo único do 5.5.
+Variante nova:
+- tfidf+estrutura|texto|unico|meta: metadados + estrutura com peso w_e +
+  TF-IDF do texto integral com peso w_t, numa regressão logística; C, w_e e
+  w_t escolhidos juntos na validação interna, com w_e e w_t em
+  {0; 0,01; 0,1; 1; 10; 100}. Os dois pesos são escolhidos porque, no 5.5, a
+  estrutura sozinha precisou de peso alto (C pequeno com w de 1 a 100); fixar
+  o peso dela deixaria a estrutura mais fraca do que no 5.5 e inflaria o
+  ganho do TF-IDF por cima dela. Com w_t = 0 o modelo é a estrutura em modelo
+  único do 5.5 e com w_e = 0 é o TF-IDF em modelo único, então ele só ganha
+  das duas se juntar ajudar na validação.
 
 Comparações (diferença de AUROC média por ano no teste, IC 95%):
-1. TF-IDF sobre metadados + estrutura: o conteúdo acrescenta algo além da
-   estrutura? (a pergunta deste passo)
-2. Metadados + estrutura contra metadados: o ganho da estrutura com peso 1,
-   para conferir que bate com o estrutura|texto|unico|meta do 5.5.
+1. TF-IDF + estrutura contra estrutura (estrutura|texto|unico|meta do 5.5):
+   o conteúdo acrescenta algo além da estrutura? (a pergunta deste passo)
+2. TF-IDF + estrutura contra TF-IDF (tfidf|texto|unico|meta do 5.5): a
+   estrutura acrescenta algo além do TF-IDF?
 3. TF-IDF (modelo único, sobre metadados) contra estrutura + tema
-   (estrutura|texto|unico|meta_tema, já rodada no 5.5): o que o TF-IDF ganha
-   a mais é só o assunto da proposição?
+   (estrutura|texto|unico|meta_tema, do 5.5): o que o TF-IDF ganha a mais é
+   só o assunto da proposição?
 4. Estrutura + tema contra estrutura (as duas do 5.5): o tema acrescenta
    algo por cima da estrutura?
 
@@ -27,12 +32,14 @@ média dos anos, entre a previsão do TF-IDF (e a da estrutura, como
 referência) e cada uma das seis medidas de estrutura: mostra se o TF-IDF,
 na prática, está reaprendendo o tamanho do texto.
 
-Reusa o cache do 5.5 (dados/processados/texto_cache/) e guarda as duas
-variantes novas lá. Demora mais ou menos o mesmo que o TF-IDF do 5.5.
+Reusa o cache do 5.5 (dados/processados/texto_cache/) e guarda a variante
+nova lá. São 36 combinações de peso em vez de 6: deve levar umas 6 vezes o
+tempo do TF-IDF em modelo único do 5.5. Se for interrompido, recomeça do zero
+(o cache é da variante inteira).
 
 Entradas: as do passo 5.5 e dados/processados/p1_texto_previsoes.parquet.
-Saídas: dados/processados/p1_conteudo_previsoes.parquet (as duas variantes
-        novas), p1_conteudo_comparacoes.csv e p1_conteudo_correlacoes.csv.
+Saídas: dados/processados/p1_conteudo_previsoes.parquet (a variante nova),
+        p1_conteudo_comparacoes.csv e p1_conteudo_correlacoes.csv.
 
 Uso:
     uv run python scripts/modelos/27_conteudo_p1.py
@@ -55,35 +62,31 @@ b26 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(b26)
 CRITERIOS = b26.CRITERIOS
 
+NOVA = "tfidf+estrutura|texto|unico|meta"
 COMPARACOES = [
-    ("tfidf_alem_da_estrutura", "tfidf|texto|unico|meta_estrutura", "baseline|-|-|meta_estrutura"),
-    ("estrutura_peso_1", "baseline|-|-|meta_estrutura", "baseline|-|-|meta"),
+    ("tfidf_alem_da_estrutura", NOVA, "estrutura|texto|unico|meta"),
+    ("estrutura_alem_do_tfidf", NOVA, "tfidf|texto|unico|meta"),
     ("tfidf_contra_estrutura_tema", "tfidf|texto|unico|meta", "estrutura|texto|unico|meta_tema"),
     ("tema_alem_da_estrutura", "estrutura|texto|unico|meta_tema", "estrutura|texto|unico|meta"),
 ]
 CORRELACOES = ["tfidf|texto|unico|meta", "estrutura|texto|unico|meta"]
 
 
-def bloco_base(B, tr, pr):
-    """Metadados (one-hot do treino) + estrutura (padronizada no treino)."""
-    ma, mb = b26.bloco_meta(B.d, tr, pr, [], False, B.mt)
-    ea, eb = b26.bloco_texto("estrutura", "texto", B.d, B.e5, B.ft, tr, pr)
-    return b26.juntar([ma, ea]), b26.juntar([mb, eb])
-
-
-def grade(B, com_tfidf):
-    """{(v, C, w): p}: w = 0 é metadados + estrutura; w > 0 soma o TF-IDF com peso w."""
+def grade(B):
+    """{(v, C, (w_e, w_t)): p}: metadados + estrutura × w_e + TF-IDF × w_t, para cada ano previsto v."""
     out = {}
     for v in b26.ANOS:
         tr, pr = B.anos_idx(v)
-        xa, xb = bloco_base(B, tr, pr)
-        configs = [(0.0, xa, xb)]
-        if com_tfidf:
-            ta, tb = b26.bloco_texto("tfidf", "texto", B.d, B.e5, B.ft, tr, pr)
-            configs += [(w, b26.juntar([xa, w * ta]), b26.juntar([xb, w * tb])) for w in b26.PESOS if w > 0]
-        for w, a, b in configs:
-            ps = Parallel(n_jobs=-1)(delayed(b26.ajustar_prever)(a, B.y[tr], b, c) for c in b26.GRADE_C)
-            out.update({(v, c, w): p for c, p in zip(b26.GRADE_C, ps)})
+        ma, mb = b26.bloco_meta(B.d, tr, pr, [], False, B.mt)
+        ea, eb = b26.bloco_texto("estrutura", "texto", B.d, B.e5, B.ft, tr, pr)
+        ta, tb = b26.bloco_texto("tfidf", "texto", B.d, B.e5, B.ft, tr, pr)
+        for we in b26.PESOS:
+            for wt in b26.PESOS:
+                a = b26.juntar([ma, we * ea, wt * ta])
+                b = b26.juntar([mb, we * eb, wt * tb])
+                ps = Parallel(n_jobs=-1)(delayed(b26.ajustar_prever)(a, B.y[tr], b, c) for c in b26.GRADE_C)
+                out.update({(v, c, (we, wt)): p for c, p in zip(b26.GRADE_C, ps)})
+        print(f"    ano {v} pronto")
     return out
 
 
@@ -103,11 +106,10 @@ def main() -> None:
     b26.CACHE.mkdir(parents=True, exist_ok=True)
     B = b26.Base(*b26.carregar())
     novas, val = [], []
-    for nome, com_tfidf in [("baseline|-|-|meta_estrutura", False), ("tfidf|texto|unico|meta_estrutura", True)]:
-        g = b26.com_cache(nome, lambda: grade(B, com_tfidf))
-        for c in CRITERIOS:
-            p, v = b26.teste(B, g, c, nome)
-            novas.append(p), val.extend(v)
+    g = b26.com_cache(NOVA, lambda: grade(B))
+    for c in CRITERIOS:
+        p, v = b26.teste(B, g, c, NOVA)
+        novas.append(p), val.extend(v)
     novas = pd.concat(novas, ignore_index=True).merge(B.d[["id", "nominal", "proposicao_id"]], on="id")
     novas["nominal"] = novas["nominal"].astype(int)
     novas.to_parquet(PROC / "p1_conteudo_previsoes.parquet", index=False)
@@ -123,7 +125,11 @@ def main() -> None:
     reps = reamostrar(y, previsoes, ano, grupo)
     ponto = medir(y, previsoes, ano)
 
-    vval = pd.concat([pd.read_csv(PROC / "p1_texto_validacao.csv"), pd.DataFrame(val)])
+    val = pd.DataFrame(val)
+    val[["w_estrutura", "w_tfidf"]] = val["w"].tolist()
+    print("\n== Pesos escolhidos na validação para TF-IDF + estrutura (por ano de teste)")
+    print(val[["criterio", "ano_teste", "C", "w_estrutura", "w_tfidf"]].to_string(index=False))
+    vval = pd.concat([pd.read_csv(PROC / "p1_texto_validacao.csv"), val.drop(columns="w")])
     vmed = vval.groupby(["variante", "criterio"])["auroc_validacao"].mean()
     linhas = []
     for nome, a, b in COMPARACOES:
