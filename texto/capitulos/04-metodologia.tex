@@ -1,0 +1,55 @@
+\chapter{Metodologia}
+\label{cap:metodologia}
+
+\section{Pergunta e unidade de análise}
+
+A unidade de análise é uma votação de texto principal de projeto de lei (PL) ou medida provisória (MPV) no Plenário da Câmara dos Deputados. O rótulo é binário: a votação foi nominal ou simbólica. Votações de requerimentos, destaques, emendas e matérias de natureza apenas procedimental não compõem o experimento principal.
+
+O trabalho mede associação preditiva. A ida a voto nominal pode depender de negociação, estratégia partidária, regras regimentais e controle de agenda que não são observados integralmente. Portanto, o desempenho dos modelos não é interpretado como efeito causal do texto.
+
+\section{Fonte e recorte dos dados}
+
+Os dados foram obtidos dos arquivos anuais de Dados Abertos da Câmara dos Deputados. O período coletado vai de 2003 a 2025. Os arquivos de origem foram registrados com URL, data de obtenção e resumo criptográfico SHA--256, permitindo identificar a versão utilizada em cada etapa.
+
+O conjunto inicial contém 24.747 votações do Plenário. Após a classificação do objeto votado, 3.836 correspondem a textos principais. O núcleo formado por PL e MPV contém 2.257 votações, das quais 302 são nominais. No período principal, de 2015 a 2025, há 1.318 votações e 266 nominais.
+
+PEC e PLP não integram o núcleo porque suas regras de quórum tornam a votação nominal obrigatória. Outros tipos de proposição foram retirados por apresentarem comportamento muito diferente e poucos casos nominais. Votações quase unânimes foram marcadas, mas não removidas do rótulo principal.
+
+\section{Identificação do texto votado}
+
+Para cada votação, foi identificado o objeto descrito no registro da Câmara: projeto ou medida provisória original, projeto de lei de conversão, substitutivo, subemenda ou emenda aglutinativa. Em seguida, os documentos relacionados à proposição foram filtrados pela data e pelo tipo. Quando havia mais de um candidato, a escolha priorizou parecer de Plenário apresentado no dia ou na véspera, o órgão citado na descrição e, por fim, o documento mais recente.
+
+Apenas 36\% das votações do núcleo utilizaram o projeto ou a medida provisória original. Esse resultado justifica a recuperação do documento efetivamente votado, em vez do uso automático do texto apresentado no início da tramitação.
+
+\section{Extração e validação do corpus}
+
+Os documentos em PDF foram extraídos com PyMuPDF. Páginas sem texto utilizável ou com fontes embaralhadas foram submetidas a reconhecimento óptico de caracteres com Tesseract. A parte normativa foi recortada a partir de marcas como ``O Congresso Nacional decreta'' ou o primeiro artigo, encerrando-se antes de assinaturas, justificações e outros elementos não normativos.
+
+O procedimento de recorte foi desenvolvido em uma amostra e depois avaliado em três amostras novas, sorteadas antes da conferência. Na última, 74 de 75 documentos tiveram o recorte correto. Ao final, 2.006 das 2.257 votações possuem texto. No período principal, a cobertura é de 98,1\% entre as simbólicas e 98,5\% entre as nominais.
+
+\section{Variáveis sem texto}
+
+O baseline principal é uma regressão logística com regularização L2. Ele utiliza o tipo da proposição, o tipo de autor, o campo do autor na data da votação e o objeto votado. O campo do relator é avaliado separadamente, pois não melhorou a ordenação das votações no baseline principal.
+
+Variáveis como tema e regime de urgência não entram no baseline principal. O tema é atribuído a partir do conteúdo e, por isso, funciona como uma representação resumida do texto. A urgência pode ser consequência da própria disputa em torno da matéria e absorver parte do sinal que se deseja medir.
+
+\section{Representações do texto}
+
+Foram avaliadas quatro famílias de representação:
+
+\begin{itemize}
+  \item seis medidas de estrutura, incluindo tamanho, número de dispositivos e referências ou alterações de normas;
+  \item TF--IDF de unigramas e bigramas;
+  \item embeddings do modelo multilingual-e5-large congelado; e
+  \item ajuste fino do RoBERTaLexPT-base.
+\end{itemize}
+
+As representações foram avaliadas isoladamente e combinadas com os metadados. No modelo único, o bloco textual recebe um peso escolhido na validação interna. Como comparação, também foi utilizado empilhamento temporal, no qual a probabilidade prevista por um modelo de texto entra como variável do modelo de metadados.
+
+\section{Divisão temporal e seleção de hiperparâmetros}
+
+A avaliação principal utiliza janela crescente. Para prever um ano $T$, o modelo é ajustado com os anos de 2015 a $T-1$. Cada ano de 2019 a 2025 é usado uma vez como teste. Todas as votações de uma mesma proposição permanecem no ano de sua primeira votação, evitando que versões do mesmo processo apareçam em treino e teste.
+
+Os hiperparâmetros são escolhidos em validação interna também temporal, usando somente anos anteriores ao teste. A métrica principal é a área sob a curva ROC calculada separadamente em cada ano e depois promediada. Essa escolha mede a ordenação entre votações nominais e simbólicas dentro do mesmo contexto anual. Também são reportados Brier, log-loss, F1 da classe nominal, F1 macro, acurácia, acurácia balanceada, precisão e revocação.
+
+As diferenças entre variantes são estimadas por bootstrap pareado, reamostrando proposições dentro de cada ano. O agrupamento preserva a dependência entre votações de uma mesma proposição e permite construir intervalos para o ganho do texto sobre o baseline.
