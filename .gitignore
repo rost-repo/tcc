@@ -3,6 +3,12 @@ dados/brutos/*
 dados/processados/*
 !dados/brutos/.gitkeep
 !dados/processados/.gitkeep
+# Resultados dos modelos e o mínimo para o painel (30_painel_p1.py) rodar sem refazer nada (~3 MB)
+!dados/processados/p1_*
+!dados/processados/texto_estrutura.parquet
+!dados/processados/finetune_*_info.json
+# o teste da mudança no texto (32) fica só local
+dados/processados/p1_mudanca_*
 
 # Ambiente
 .venv/

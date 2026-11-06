@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel P1</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+  :root { --fg:#1d1d1f; --mute:#6b6b70; --line:#e3e3e6; --bg:#fafafa; --card:#fff; --acc:#2f5bd3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--fg); background:var(--bg); }
+  header { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line);
+           display:flex; align-items:center; gap:24px; padding:10px 20px; }
+  header h1 { font-size:16px; margin:0; }
+  nav button { border:0; background:none; padding:6px 10px; font:inherit; color:var(--mute); cursor:pointer; border-radius:6px; }
+  nav button.on { color:var(--fg); background:#eef1fb; font-weight:600; }
+  main > section { min-width:0; }
+  main { display:grid; grid-template-columns:270px 1fr; gap:16px; padding:16px 20px; }
+  aside { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; align-self:start;
+          position:sticky; top:60px; max-height:calc(100vh - 76px); overflow:auto; }
+  aside h3 { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); margin:14px 0 6px; }
+  aside h3:first-child { margin-top:0; }
+  aside label { display:flex; align-items:center; gap:6px; padding:2px 0; cursor:pointer; }
+  select { width:100%; padding:5px; font:inherit; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:16px; }
+  .card h2 { font-size:15px; margin:0 0 4px; }
+  .card p.sub { margin:0 0 8px; color:var(--mute); }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { padding:5px 8px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+  th { color:var(--mute); font-weight:600; position:sticky; top:0; background:#fff; }
+  td:first-child, th:first-child { text-align:left; white-space:normal; }
+  tr.principal td { font-weight:600; }
+  .pos { color:#1a7f37; } .neg { color:#b42318; }
+  .scroll { overflow:auto; max-height:520px; }
+  .row { display:flex; gap:10px; }
+  .row > div { flex:1; }
+  .mini { font-size:12px; color:var(--mute); }
+  .hidden { display:none; }
+  aside label.mini { display:block; padding:0; cursor:default; }
+  @media (max-width:900px){ main { grid-template-columns:1fr; } aside { position:static; max-height:none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>P1 · texto e votação nominal</h1>
+  <nav>
+    <button data-pag="comparar" class="on">Comparar</button>
+    <button data-pag="modelo">Por modelo</button>
+    <button data-pag="subgrupos">Subgrupos</button>
+    <button data-pag="votacoes">Votações</button>
+  </nav>
+  <span class="mini" id="nota"></span>
+</header>
+
+<!-- ======================= COMPARAR ======================= -->
+<main id="pag-comparar">
+  <aside>
+    <h3>Recorte</h3>
+    <select id="c-recorte"></select>
+    <label style="margin-top:6px"><input type="checkbox" id="c-anoano"> ver ano a ano (linhas)</label>
+    <h3>Métrica</h3>
+    <select id="c-metrica"></select>
+    <h3>Grupos</h3>
+    <div id="c-grupos"></div>
+    <h3>Representações</h3>
+    <div id="c-reps"></div>
+    <h3>Ordem</h3>
+    <select id="c-ordem"><option value="valor">pelo valor</option><option value="grupo">por grupo</option></select>
+  </aside>
+  <section>
+    <div class="card"><h2 id="c-titulo"></h2><p class="sub" id="c-sub"></p><div id="c-graf"></div></div>
+    <div class="card"><h2>Tabela</h2><p class="sub">Acompanha os filtros. Ganho com IC 95% do bootstrap pareado por proposição.</p>
+      <div class="scroll" id="c-tab"></div></div>
+  </section>
+</main>
+
+<!-- ======================= POR MODELO ======================= -->
+<main id="pag-modelo" class="hidden">
+  <aside>
+    <h3>Modelo</h3>
+    <select id="m-rep"></select>
+    <h3>Recorte</h3>
+    <select id="m-recorte"></select>
+    <h3>Métrica</h3>
+    <select id="m-metrica"></select>
+    <h3>Variantes</h3>
+    <div id="m-vars"></div>
+  </aside>
+  <section>
+    <div class="card"><h2 id="m-titulo"></h2><p class="sub" id="m-sub"></p><div id="m-graf"></div></div>
+    <div class="card"><h2>Ano a ano</h2><p class="sub" id="m-sub2"></p><div id="m-linhas"></div></div>
+    <div class="card"><h2>Hiperparâmetros escolhidos na validação</h2>
+      <p class="sub">Por ano de teste. C = regularização (menor = mais forte); w = peso do bloco de texto no modelo único (0 = só metadados).</p>
+      <div class="scroll" id="m-hiper"></div></div>
+    <div class="card" id="m-dentro-card"><h2>Por dentro do modelo</h2><p class="sub" id="m-dentro-sub"></p>
+      <div id="m-dentro-ctl"></div><div id="m-dentro"></div><div class="scroll" id="m-dentro-tab"></div></div>
+  </section>
+</main>
+
+
+<!-- ======================= SUBGRUPOS ======================= -->
+<main id="pag-subgrupos" class="hidden">
+  <aside>
+    <h3>Dividir por</h3>
+    <select id="s-dim"></select>
+    <h3>Recorte</h3>
+    <select id="s-recorte"></select>
+    <h3>Métrica</h3>
+    <select id="s-metrica"><option value="g_meta">Ganho de AUROC/ano sobre os metadados</option><option value="auroc">AUROC por ano</option></select>
+    <h3>Modelos</h3>
+    <div id="s-vars"></div>
+  </aside>
+  <section>
+    <div class="card"><h2 id="s-titulo"></h2><p class="sub" id="s-sub"></p><div id="s-graf"></div></div>
+    <div class="card"><h2>Tabela</h2><p class="sub">n e nominais são do recorte. "Anos" = quantos anos de teste têm nominais e simbólicas dentro da categoria (a AUROC por ano só existe nesses). Categorias com menos de 10 votações ou 5 nominais ficam fora.</p>
+      <div class="scroll" id="s-tab"></div></div>
+    <div class="card"><h2>Taxa de nominais por ano em cada categoria</h2><p class="sub">Todas as votações da P1 desde 2015 (treino e teste). Mostra se o padrão que o modelo aprendeu mudou. Faixa cinza = anos de teste.</p><div id="s-taxa"></div></div>
+    <div class="card"><h2>AUROC dentro da categoria, ano a ano</h2><p class="sub" id="s-ano-sub"></p>
+      <div class="row" style="max-width:420px;margin-bottom:8px"><div><select id="s-ano-var"></select></div></div>
+      <div class="scroll" id="s-ano"></div></div>
+  </section>
+</main>
+
+<!-- ======================= VOTAÇÕES ======================= -->
+<main id="pag-votacoes" class="hidden">
+  <aside>
+    <h3>Comparar</h3>
+    <label class="mini">Modelo A</label><select id="v-a"></select>
+    <label class="mini" style="margin-top:6px">Modelo B</label><select id="v-b"></select>
+    <h3>Mostrar</h3>
+    <select id="v-filtro">
+      <option value="todas">todas as votações</option>
+      <option value="a_ok_b_erro">A acertou e B errou</option>
+      <option value="b_ok_a_erro">B acertou e A errou</option>
+      <option value="ambos_erro">os dois erraram</option>
+    </select>
+    <h3>Resultado real</h3>
+    <select id="v-res"><option value="">todas</option><option value="1">nominais</option><option value="0">simbólicas</option></select>
+    <h3>Ano</h3>
+    <select id="v-ano"></select>
+    <h3>Buscar</h3>
+    <input id="v-busca" placeholder="ementa, proposição, autor, tema" style="width:100%;padding:5px;border:1px solid var(--line);border-radius:6px">
+    <h3>Ordem</h3>
+    <select id="v-ordem">
+      <option value="dif">maior diferença de posição (A − B)</option>
+      <option value="dif_inv">maior diferença de posição (B − A)</option>
+      <option value="pa">posição no ano pelo A</option>
+      <option value="data">data</option>
+    </select>
+  </aside>
+  <section>
+    <div class="card"><h2 id="v-titulo"></h2>
+      <p class="sub">Posição no ano = percentil da previsão entre as votações do mesmo ano (100% = a mais provável de ir a nominal). É o que a AUROC mede. Acerto: em cada ano, as k votações mais prováveis contam como "prevista nominal", com k = quantas nominais o ano teve de fato (em 2021, as 62 primeiras). Sem limiar, então vale para qualquer modelo do mesmo jeito.</p>
+      <p class="mini" id="v-resumo"></p>
+      <div class="scroll" id="v-tab" style="max-height:none"></div>
+      <p class="mini" id="v-mais"></p></div>
+  </section>
+</main>
+
+<script>
+const D = /*__DADOS__*/null;
+
+// ---------------------------------------------------------------- base
+const fmt = (x, d=3) => x == null ? "—" : x.toFixed(d).replace(".", ",");
+const sgn = (x, d=3) => x == null ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(d).replace(".", ",");
+const pct = (x, d=1) => x == null ? "—" : sgn(100 * x, d) + "%";
+const V = Object.fromEntries(D.variantes.map(v => [v.id, v]));
+const M = {}; D.metricas.forEach(m => { (M[m.v] ||= {})[m.recorte] = m; });
+const ANOS = ["2019","2020","2021","2022","2023","2024","2025"];
+const GRUPOS = ["Baselines","Só texto","Modelo único","Empilhamento","Ementa","Sobre o tema","Sobre o relator","Combinações"];
+const GRUPOS_PADRAO = ["Baselines","Só texto","Modelo único"];
+const REPS = ["Baseline","TF-IDF","Estrutura","e5","Tópicos","Fine-tuning","TF-IDF + estrutura","e5 + estrutura","Tópicos + estrutura",
+              "Mudança no texto","Texto novo","TF-IDF + mudança","TF-IDF + texto novo",
+              "Fine-tuning + 2003–14","Fine-tuning em pedaços","Fine-tuning + 2003–14 em pedaços"];
+const COR = {"Baseline":"#8a8a8f","TF-IDF":"#2f5bd3","Estrutura":"#d97706","e5":"#0f9d76","Tópicos":"#9b51e0",
+             "Fine-tuning":"#d63c5e","TF-IDF + estrutura":"#5b8def","e5 + estrutura":"#4cc2a0","Tópicos + estrutura":"#c39af0",
+             "Mudança no texto":"#0891b2","Texto novo":"#a16207","TF-IDF + mudança":"#1e3a8a","TF-IDF + texto novo":"#4d7c0f",
+             "Fine-tuning + 2003–14":"#9f1239","Fine-tuning em pedaços":"#f472b6","Fine-tuning + 2003–14 em pedaços":"#7c2d12"};
+const COR_BASE = {"meta":"#55565b","meta_relator":"#a0522d","meta_tema":"#8a9a2b","constante":"#c2c2c7","taxa_recente":"#1d1d1f"};
+const PALETA = ["#2f5bd3","#d97706","#0f9d76","#d63c5e","#9b51e0","#0891b2","#a16207","#be185d","#4d7c0f","#7c3aed","#ea580c","#0369a1"];
+let corLocal = null;   // na página Por modelo, cada variante ganha uma cor própria
+const cor = v => V[v].rep === "baseline" ? COR_BASE[V[v].base] : (corLocal && corLocal[v]) || COR[V[v].rep_nome];
+const SIMB = {"Baselines":"square","Só texto":"circle","Modelo único":"diamond","Empilhamento":"triangle-up",
+              "Ementa":"x","Sobre o tema":"star","Sobre o relator":"cross","Combinações":"hexagon"};
+const METRICAS = {
+  auroc:   {nome:"AUROC por ano", campo:"auroc", ic:null, ref:0.5, f:fmt},
+  g_meta:  {nome:"Ganho de AUROC/ano sobre os metadados", campo:"g_meta", ic:"g_meta", ref:0, f:sgn},
+  g_base:  {nome:"Ganho de AUROC/ano sobre o próprio baseline", campo:"g_base", ic:"g_base", ref:0, f:sgn},
+  brier:   {nome:"Brier (menor é melhor)", campo:"brier", ic:null, ref:null, f:fmt},
+  gb_meta: {nome:"Ganho no Brier sobre os metadados", campo:"gb_meta", ic:"gb_meta", ref:0, f:pct},
+};
+const LAYOUT = {margin:{l:10,r:20,t:10,b:40}, font:{family:"system-ui, sans-serif", size:12},
+                paper_bgcolor:"#fff", plot_bgcolor:"#fff", hoverlabel:{align:"left"}};
+const CFG = {displaylogo:false, responsive:true, modeBarButtonsToRemove:["lasso2d","select2d"]};
+function opcoes(sel, itens, valor) {
+  sel.innerHTML = itens.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+  if (valor != null) sel.value = valor;
+}
+function checks(div, itens, marcados, onchange) {
+  div.innerHTML = itens.map(t => `<label><input type="checkbox" value="${t}" ${marcados.includes(t) ? "checked" : ""}> ${t}</label>`).join("");
+  div.querySelectorAll("input").forEach(i => i.onchange = onchange);
+}
+const marcados = div => [...div.querySelectorAll("input:checked")].map(i => i.value);
+const desc = v => V[v].rotulo + (V[v].principal ? "  ★ principal" : "");
+
+// ---------------------------------------------------------------- gráficos genéricos
+function floresta(div, vs, recorte, met) {
+  const mm = METRICAS[met];
+  const linhas = vs.map(v => ({v, m: (M[v] || {})[recorte]})).filter(o => o.m && o.m[mm.campo] != null);
+  const y = linhas.map(o => desc(o.v));
+  const x = linhas.map(o => o.m[mm.campo]);
+  const tr = {type:"scatter", mode:"markers", x, y, orientation:"h",
+    marker:{size:11, color:linhas.map(o => cor(o.v)), symbol:linhas.map(o => SIMB[V[o.v].grupo]),
+            line:{width:1, color:"#fff"}},
+    hovertemplate: linhas.map(o => hover(o.v, o.m)), name:""};
+  if (mm.ic) {
+    tr.error_x = {type:"data", symmetric:false, thickness:1.6, width:0, color:"#9aa0aa",
+      array: linhas.map(o => o.m[mm.ic + "_hi"] != null ? o.m[mm.ic + "_hi"] - o.m[mm.campo] : 0),
+      arrayminus: linhas.map(o => o.m[mm.ic + "_lo"] != null ? o.m[mm.campo] - o.m[mm.ic + "_lo"] : 0)};
+  }
+  const shapes = mm.ref == null ? [] : [{type:"line", x0:mm.ref, x1:mm.ref, yref:"paper", y0:0, y1:1,
+    line:{dash:"dot", color:"#888", width:1}}];
+  const meta = (M["baseline|-|-|meta"] || {})[recorte];
+  if (met === "auroc" && meta) shapes.push({type:"line", x0:meta.auroc, x1:meta.auroc, yref:"paper", y0:0, y1:1,
+    line:{dash:"dash", color:"#8a8a8f", width:1}});
+  Plotly.react(div, [tr], {...LAYOUT, height: Math.max(220, 26 * linhas.length + 60), shapes,
+    margin:{...LAYOUT.margin, l: Math.min(420, 7 * Math.max(...y.map(s => s.length), 10))},
+    xaxis:{zeroline:false, gridcolor:"#eee", tickformat: met === "gb_meta" ? ".0%" : ".3f", separatethousands:false},
+    yaxis:{autorange:"reversed", automargin:true}}, CFG);
+}
+function linhasAno(div, vs, met) {
+  const mm = METRICAS[met];
+  const traces = vs.map(v => ({type:"scatter", mode:"lines+markers", name:V[v].rotulo,
+    x: ANOS, y: ANOS.map(a => ((M[v] || {})[a] || {})[mm.campo] ?? null),
+    line:{color:cor(v), width: V[v].principal ? 3 : 1.6, dash: V[v].grupo === "Baselines" ? "dot" : "solid"},
+    marker:{symbol:SIMB[V[v].grupo], size:7},
+    hovertemplate: ANOS.map(a => hover(v, (M[v] || {})[a] || {}, a))}));
+  const shapes = mm.ref == null ? [] : [{type:"line", xref:"paper", x0:0, x1:1, y0:mm.ref, y1:mm.ref, line:{dash:"dot", color:"#888", width:1}}];
+  Plotly.react(div, traces, {...LAYOUT, height:420, shapes, legend:{orientation:"h", y:-0.18},
+    yaxis:{gridcolor:"#eee", title:mm.nome, automargin:true, tickformat: met === "gb_meta" ? ".0%" : ".3f"}, xaxis:{type:"category"}}, CFG);
+}
+function hover(v, m, ano) {
+  const r = [`<b>${V[v].rotulo}</b>${ano ? " · " + ano : ""}`, `AUROC/ano: ${fmt(m.auroc)}`];
+  if (m.g_meta != null) r.push(`ganho s/ metadados: ${sgn(m.g_meta)} [${sgn(m.g_meta_lo)}; ${sgn(m.g_meta_hi)}] · ${fmt(100 * m.g_meta_frac, 0)}% > 0`);
+  if (m.g_base != null && V[v].ref !== "baseline|-|-|meta") r.push(`ganho s/ ${V[V[v].ref].rotulo.toLowerCase()}: ${sgn(m.g_base)} [${sgn(m.g_base_lo)}; ${sgn(m.g_base_hi)}]`);
+  r.push(`Brier: ${fmt(m.brier)}` + (m.gb_meta != null ? ` (ganho ${pct(m.gb_meta)})` : ""));
+  if (m.n) r.push(`${m.n} votações, ${m.nominais} nominais`);
+  return r.join("<br>") + "<extra></extra>";
+}
+function tabela(div, vs, recorte) {
+  const linhas = vs.map(v => ({v, m:(M[v] || {})[recorte]})).filter(o => o.m);
+  const ic = (m, k, f=sgn) => m[k] == null ? "—" :
+    `<span class="${m[k + "_lo"] > 0 ? "pos" : m[k + "_hi"] < 0 ? "neg" : ""}">${f(m[k])}</span> <span class="mini">[${f(m[k + "_lo"])}; ${f(m[k + "_hi"])}]</span>`;
+  div.innerHTML = `<table><thead><tr><th>Variante</th><th>Grupo</th><th>AUROC/ano</th><th>Ganho s/ metadados</th>
+    <th>% reamostras &gt; 0</th><th>Ganho s/ próprio baseline</th><th>Brier</th><th>Ganho no Brier</th></tr></thead><tbody>` +
+    linhas.map(({v, m}) => `<tr class="${V[v].principal ? "principal" : ""}"><td>${desc(v)}</td><td>${V[v].grupo}</td>
+      <td>${fmt(m.auroc)}</td><td>${ic(m, "g_meta")}</td><td>${m.g_meta_frac == null ? "—" : fmt(100 * m.g_meta_frac, 0) + "%"}</td>
+      <td>${V[v].ref === "baseline|-|-|meta" ? "—" : ic(m, "g_base")}</td><td>${fmt(m.brier)}</td><td>${ic(m, "gb_meta", pct)}</td></tr>`).join("") +
+    `</tbody></table>`;
+}
+
+// ---------------------------------------------------------------- página Comparar
+const cRec = document.getElementById("c-recorte"), cMet = document.getElementById("c-metrica");
+opcoes(cRec, D.recortes.map(r => [r, r]), "Teste 2019–2025");
+opcoes(cMet, Object.entries(METRICAS).map(([k, m]) => [k, m.nome]), "g_meta");
+const repsPresentes = [...REPS, ...new Set(D.variantes.map(v => v.rep_nome))].filter((r, i, a) => a.indexOf(r) === i && D.variantes.some(v => v.rep_nome === r));
+checks(document.getElementById("c-grupos"), GRUPOS.filter(g => D.variantes.some(v => v.grupo === g)), GRUPOS_PADRAO, desenharComparar);
+checks(document.getElementById("c-reps"), repsPresentes, repsPresentes, desenharComparar);
+[cRec, cMet, document.getElementById("c-anoano"), document.getElementById("c-ordem")].forEach(e => e.onchange = desenharComparar);
+
+function desenharComparar() {
+  const gs = marcados(document.getElementById("c-grupos")), rs = marcados(document.getElementById("c-reps"));
+  const met = cMet.value, rec = cRec.value, anoano = document.getElementById("c-anoano").checked;
+  let vs = D.variantes.filter(v => gs.includes(v.grupo) && rs.includes(v.rep_nome)).map(v => v.id);
+  const campo = METRICAS[met].campo;
+  if (document.getElementById("c-ordem").value === "valor")
+    vs.sort((a, b) => (((M[b] || {})[rec] || {})[campo] ?? -9) - (((M[a] || {})[rec] || {})[campo] ?? -9));
+  else vs.sort((a, b) => GRUPOS.indexOf(V[a].grupo) - GRUPOS.indexOf(V[b].grupo) || REPS.indexOf(V[a].rep_nome) - REPS.indexOf(V[b].rep_nome));
+  document.getElementById("c-titulo").textContent = METRICAS[met].nome + (anoano ? " · ano a ano" : " · " + rec);
+  document.getElementById("c-sub").textContent = anoano
+    ? "Uma linha por variante. Passe o mouse num ponto para ver o intervalo do ganho naquele ano."
+    : "Cor = representação; símbolo = grupo. Barras = IC 95%. Linha tracejada cinza (na AUROC) = metadados.";
+  if (anoano) linhasAno("c-graf", vs, met); else floresta("c-graf", vs, rec, met);
+  tabela(document.getElementById("c-tab"), vs, rec);
+}
+
+// ---------------------------------------------------------------- página Por modelo
+const MODELOS = [["Baseline","Metadados (baselines)"],["TF-IDF","TF-IDF"],["Estrutura","Estrutura"],["e5","e5"],
+                 ["Tópicos","Tópicos"],["Fine-tuning","Fine-tuning"],["Mudança","Mudança no texto (original × votado)"]]
+                 .filter(([r]) => D.variantes.some(v => v.rep_nome.toLowerCase().includes(r.toLowerCase())));
+const mRep = document.getElementById("m-rep"), mRec = document.getElementById("m-recorte"), mMet = document.getElementById("m-metrica");
+opcoes(mRep, MODELOS, "TF-IDF");
+opcoes(mRec, D.recortes.map(r => [r, r]), "Teste 2019–2025");
+opcoes(mMet, Object.entries(METRICAS).map(([k, m]) => [k, m.nome]), "auroc");
+mRep.onchange = () => { montarVariantes(); desenharModelo(); };
+[mRec, mMet].forEach(e => e.onchange = desenharModelo);
+
+function variantesDe(rep) {
+  if (rep === "Baseline") return D.variantes.filter(v => v.rep === "baseline").map(v => v.id);
+  const r = rep.toLowerCase(), nomes = v => v.rep_nome.toLowerCase();
+  const proprias = D.variantes.filter(v => nomes(v) === r || (nomes(v).includes(r) && (nomes(v).includes("+") || nomes(v).includes("pedaços")))
+    || (r === "mudança" && ["mudanca", "novo", "tfidf+mudanca", "tfidf+novo"].includes(v.rep))).map(v => v.id);
+  return ["baseline|-|-|meta", ...proprias];
+}
+function montarVariantes() {
+  const vs = variantesDe(mRep.value);
+  const div = document.getElementById("m-vars");
+  div.innerHTML = vs.map(v => `<label><input type="checkbox" value="${v}" checked> ${V[v].rotulo}</label>`).join("");
+  div.querySelectorAll("input").forEach(i => i.onchange = desenharModelo);
+}
+function desenharModelo() {
+  const rep = mRep.value, rec = mRec.value, met = mMet.value;
+  const vs = marcados(document.getElementById("m-vars"));
+  corLocal = Object.fromEntries(variantesDe(rep).filter(v => V[v].rep !== "baseline").map((v, i) => [v, PALETA[i % PALETA.length]]));
+  document.getElementById("m-titulo").textContent = `${mRep.selectedOptions[0].text} · ${METRICAS[met].nome} · ${rec}`;
+  document.getElementById("m-sub").textContent = "Todas as variantes deste modelo, mais os metadados como referência. Desmarque à esquerda para esconder.";
+  floresta("m-graf", vs, rec, met);
+  document.getElementById("m-sub2").textContent = METRICAS[met].nome + " em cada ano de teste.";
+  linhasAno("m-linhas", vs, met);
+  hiper(vs);
+  corLocal = null;
+  dentro(rep);
+}
+function hiper(vs) {
+  const h = D.hiper.filter(r => vs.includes(r.v));
+  const cols = [...new Set(h.map(r => r.v))];
+  const div = document.getElementById("m-hiper");
+  if (!cols.length) { div.innerHTML = '<p class="mini">Sem hiperparâmetros salvos para essas variantes (o fine-tuning usa receita fixa: 2e-5, 20 épocas, lote 16).</p>'; return; }
+  const cel = r => !r ? "—" : [r.C != null ? "C " + (r.C < 0.01 ? r.C.toExponential(0) : fmt(r.C, r.C < 10 ? 2 : 0)) : "",
+    r.w != null ? "w " + String(r.w).replace(".", ",") : "", r.cfg ? "cfg " + r.cfg : "",
+    r.auroc_val != null ? `<span class="mini">val ${fmt(r.auroc_val)}</span>` : ""].filter(Boolean).join(" · ");
+  div.innerHTML = `<table><thead><tr><th>Ano de teste</th>${cols.map(v => `<th>${V[v].rotulo}</th>`).join("")}</tr></thead><tbody>` +
+    ANOS.map(a => `<tr><td>${a}</td>${cols.map(v => `<td>${cel(h.find(r => r.v === v && String(r.ano) === a))}</td>`).join("")}</tr>`).join("") +
+    `</tbody></table>`;
+}
+
+// ---------------------------------------------------------------- por dentro
+function dentro(rep) {
+  const sub = document.getElementById("m-dentro-sub"), ctl = document.getElementById("m-dentro-ctl"),
+        g = document.getElementById("m-dentro"), tab = document.getElementById("m-dentro-tab");
+  ctl.innerHTML = ""; tab.innerHTML = ""; Plotly.purge(g); g.innerHTML = "";
+  const velho = document.getElementById("m-pesos"); if (velho) { Plotly.purge(velho); velho.remove(); }
+  if (rep === "Baseline") return dentroMeta(sub, ctl, g, tab);
+  if (rep === "Tópicos") { dentroTopicos(sub, g, tab); return; }
+  if (rep === "Fine-tuning") return dentroFT(sub, g, tab);
+  dentroCorrel(rep, sub, g, tab);
+}
+function dentroMeta(sub, ctl, g, tab) {
+  if (!D.coef.length) { sub.textContent = "Rode o script 22 (coeficientes do baseline) para ver os pesos aqui."; return; }
+  sub.textContent = "Coeficientes da regressão (one-hot): positivo empurra para nominal, negativo para simbólica, em relação às outras categorias da mesma variável. Compare dentro do mesmo ano.";
+  ctl.innerHTML = `<div class="row" style="max-width:520px;margin-bottom:8px"><div><select id="md-mod">
+    <option value="meta_sem_taxa">Metadados</option><option value="meta_relator">Metadados + relator</option></select></div>
+    <div><select id="md-ano">${ANOS.map(a => `<option ${a === "2025" ? "selected" : ""}>${a}</option>`).join("")}</select></div></div>`;
+  const draw = () => {
+    const mod = document.getElementById("md-mod").value, ano = +document.getElementById("md-ano").value;
+    const r = D.coef.filter(c => c.modelo === mod && c.ano_teste === ano).sort((a, b) => b.coef - a.coef);
+    Plotly.react(g, [{type:"bar", orientation:"h", x:r.map(c => c.coef), y:r.map(c => `${c.variavel}: ${c.categoria}`),
+      marker:{color:r.map(c => c.coef > 0 ? "#2f5bd3" : "#d97706")},
+      hovertemplate:r.map(c => `<b>${c.variavel}: ${c.categoria}</b><br>coef ${sgn(c.coef)}<br>${c.n_treino} votações no treino, ${fmt(100 * c.taxa_treino, 1)}% nominais<extra></extra>`)}],
+      {...LAYOUT, height: 24 * r.length + 60, yaxis:{autorange:"reversed", automargin:true}, xaxis:{gridcolor:"#eee", zeroline:true}}, CFG);
+    const todas = D.coef.filter(c => c.modelo === mod);
+    const chaves = [...new Set(todas.map(c => c.variavel + "|" + c.categoria))];
+    tab.innerHTML = `<p class="mini" style="margin-top:10px">Coeficiente em cada ano de teste (modelo treinado nos anos anteriores):</p><table><thead><tr><th>Categoria</th>${ANOS.map(a => `<th>${a}</th>`).join("")}</tr></thead><tbody>` +
+      chaves.map(k => `<tr><td>${k.replace("|", ": ")}</td>${ANOS.map(a => { const c = todas.find(x => x.variavel + "|" + x.categoria === k && x.ano_teste === +a);
+        return `<td class="${c && c.coef > 0 ? "pos" : "neg"}">${c ? sgn(c.coef) : "—"}</td>`; }).join("")}</tr>`).join("") + `</tbody></table>`;
+  };
+  document.getElementById("md-mod").onchange = draw; document.getElementById("md-ano").onchange = draw; draw();
+}
+function dentroTopicos(sub, g, tab) {
+  if (!D.topicos.length) { sub.textContent = "Sem p1_topicos_palavras.csv."; return; }
+  sub.textContent = "Tópicos do modelo final (treino 2015–2024): coeficiente de cada tópico na regressão. Positivo puxa para nominal. Passe o mouse para ver as palavras.";
+  const r = [...D.topicos].sort((a, b) => b.coeficiente - a.coeficiente);
+  const sel = [...r.slice(0, 12), ...r.slice(-12)];
+  Plotly.react(g, [{type:"bar", orientation:"h", x:sel.map(t => t.coeficiente), y:sel.map(t => `${t.topico}: ${t.palavras.split(",").slice(0, 4).join(",")}`),
+    marker:{color:sel.map(t => t.coeficiente > 0 ? "#2f5bd3" : "#d97706")},
+    hovertemplate:sel.map(t => `<b>Tópico ${t.topico}</b><br>${t.palavras}<br>coef ${sgn(t.coeficiente, 4)} · proporção média ${pct(t.proporcao_media_treino)}<extra></extra>`)}],
+    {...LAYOUT, height: 24 * sel.length + 60, yaxis:{autorange:"reversed", automargin:true}, xaxis:{gridcolor:"#eee"}}, CFG);
+  tab.innerHTML = `<table><thead><tr><th>Tópico</th><th>Palavras</th><th>Coeficiente</th><th>Proporção média</th></tr></thead><tbody>` +
+    r.map(t => `<tr><td>${t.topico}</td><td style="text-align:left;white-space:normal">${t.palavras}</td><td class="${t.coeficiente > 0 ? "pos" : "neg"}">${sgn(t.coeficiente, 4)}</td><td>${pct(t.proporcao_media_treino)}</td></tr>`).join("") + `</tbody></table>`;
+  const c = D.correl.filter(x => x.variante.startsWith("topicos|"));
+  if (c.length) tab.innerHTML = correlTabela(c) + tab.innerHTML;
+}
+function dentroPesos(rep, ctl, alvo) {
+  const chave = {"TF-IDF":"tfidf", "Estrutura":"estrutura"}[rep];
+  const P = (D.pesos || []).filter(r => r.variante.startsWith(chave + "|"));
+  if (!P.length) return false;
+  const vs = [...new Set(P.map(r => r.variante))];
+  ctl.innerHTML = `<div class="row" style="max-width:640px;margin-bottom:8px"><div><select id="mp-var">${vs.map(v => `<option value="${v}">${V[v] ? V[v].rotulo : v}</option>`).join("")}</select></div>
+    <div><select id="mp-ano">${ANOS.map(a => `<option ${a === "2025" ? "selected" : ""}>${a}</option>`).join("")}</select></div></div>`;
+  const draw = () => {
+    const v = document.getElementById("mp-var").value, ano = +document.getElementById("mp-ano").value;
+    let r = P.filter(x => x.variante === v && x.ano_teste === ano).sort((x, y) => y.coef - x.coef);
+    if (chave === "tfidf") r = [...r.slice(0, 25), ...r.slice(-25)];
+    Plotly.react(alvo, [{type:"bar", orientation:"h", x:r.map(x => x.coef), y:r.map(x => x.termo),
+      marker:{color:r.map(x => x.coef > 0 ? "#2f5bd3" : "#d97706")},
+      hovertemplate:r.map(x => `<b>${x.termo}</b><br>coef ${sgn(x.coef, 4)}<br>aparece em ${x.n_treino} votações do treino, ${fmt(100 * (x.taxa_treino ?? 0), 1)}% nominais<extra></extra>`)}],
+      {...LAYOUT, height: 20 * r.length + 70, yaxis:{autorange:"reversed", automargin:true, tickfont:{size:11}}, xaxis:{gridcolor:"#eee"}}, CFG);
+  };
+  document.getElementById("mp-var").onchange = draw; document.getElementById("mp-ano").onchange = draw; draw();
+  return true;
+}
+function dentroCorrel(rep, sub, g, tab) {
+  const chave = {"TF-IDF":"tfidf", "Estrutura":"estrutura", "e5":"e5"}[rep];
+  const c = D.correl.filter(x => x.variante.split("|")[0] === chave || x.variante.split("|")[0].includes(chave + "+"));
+  let pesosOk = false;
+  if (rep === "TF-IDF" || rep === "Estrutura") {
+    const ctl = document.getElementById("m-dentro-ctl"), alvo = document.createElement("div");
+    g.parentNode.insertBefore(alvo, g); alvo.id = "m-pesos"; pesosOk = dentroPesos(rep, ctl, alvo);
+    if (!pesosOk) alvo.remove();
+  }
+  sub.textContent = (pesosOk ? (rep === "TF-IDF"
+      ? "Os 25 termos que mais puxam para nominal (azul) e para simbólica (laranja) no modelo do ano escolhido (treinado nos anos anteriores). Passe o mouse para ver em quantas votações do treino o termo aparece. Embaixo: "
+      : "Peso de cada contagem (padronizada) no modelo do ano escolhido. Embaixo: ")
+    : (rep === "TF-IDF" || rep === "Estrutura" ? "Rode o script 31 para ver os pesos aqui. Por enquanto: " : "")) +
+    "correlação de Spearman (média dos anos) entre a previsão do modelo e cada contagem do texto, que mostra o que o modelo acompanha.";
+  if (!c.length) return;
+  const vs = [...new Set(c.map(x => x.variante))], medidas = [...new Set(c.map(x => x.medida))];
+  Plotly.react(g, vs.map(v => ({type:"bar", name:V[v] ? V[v].rotulo : v, x:medidas, y:medidas.map(m => (c.find(x => x.variante === v && x.medida === m) || {}).spearman_media_anos),
+    marker:{color:V[v] ? cor(v) : "#999"}})), {...LAYOUT, height:340, barmode:"group", yaxis:{gridcolor:"#eee", range:[0, 1], title:"Spearman", automargin:true}, legend:{orientation:"h", y:-0.2}}, CFG);
+  tab.innerHTML = correlTabela(c);
+}
+function correlTabela(c) {
+  const vs = [...new Set(c.map(x => x.variante))], medidas = [...new Set(c.map(x => x.medida))];
+  return `<table style="margin:10px 0"><thead><tr><th>Medida</th>${vs.map(v => `<th>${V[v] ? V[v].rotulo : v}</th>`).join("")}</tr></thead><tbody>` +
+    medidas.map(m => `<tr><td>${m}</td>${vs.map(v => `<td>${fmt((c.find(x => x.variante === v && x.medida === m) || {}).spearman_media_anos ?? null, 2)}</td>`).join("")}</tr>`).join("") + `</tbody></table>`;
+}
+function dentroFT(sub, g, tab) {
+  sub.textContent = "Concordância entre as três sementes do fine-tuning (correlação de Spearman média entre pares de sementes), por ano previsto. Perto de 1 = o modelo aprende a mesma coisa em cada treino.";
+  if (!D.sementes.length) return;
+  const ents = [...new Set(D.sementes.map(s => s.entrada))];
+  Plotly.react(g, ents.map(e => { const s = D.sementes.filter(x => x.entrada === e);
+    return {type:"scatter", mode:"lines+markers", name: e === "texto" ? "Texto integral" : "Ementa", x:s.map(x => String(x.ano)), y:s.map(x => x.corr)}; }),
+    {...LAYOUT, height:320, yaxis:{gridcolor:"#eee", range:[0, 1], title:"Spearman entre sementes", automargin:true}, xaxis:{type:"category"}, legend:{orientation:"h", y:-0.2}}, CFG);
+}
+
+
+// ---------------------------------------------------------------- página Subgrupos
+const ROT_CAT = {subemenda_substitutiva:"subemenda substitutiva", substitutivo:"substitutivo", projeto:"projeto original",
+                 mpv:"MP original", plv:"PLV", emenda_aglutinativa:"emenda aglutinativa", emenda_substitutiva:"emenda substitutiva",
+                 executivo:"Executivo", deputado:"deputado", senador:"senador", outro:"outro (órgãos)",
+                 base:"base", oposicao:"oposição", sem_campo:"sem campo"};
+const rc = c => ROT_CAT[c] || c;
+const SM = {}; (D.sub || []).forEach(m => { ((SM[m.dim] ||= {})[m.cat] ||= {})[m.recorte + "|" + m.v] = m; });
+const sDim = document.getElementById("s-dim"), sRec = document.getElementById("s-recorte"), sMet = document.getElementById("s-metrica");
+opcoes(sDim, Object.entries(D.dimensoes || {}).filter(([k]) => SM[k]), "objeto_votado");
+opcoes(sRec, ["Teste 2019–2025", "Bolsonaro", "Lula III"].map(r => [r, r]), "Teste 2019–2025");
+const SUB_PADRAO = ["baseline|-|-|meta", "tfidf|texto|unico|meta", "estrutura|texto|unico|meta", "e5|texto|unico|meta"];
+(function () {
+  const div = document.getElementById("s-vars");
+  div.innerHTML = (D.variantes_sub || []).map(v => `<label><input type="checkbox" value="${v}" ${SUB_PADRAO.includes(v) ? "checked" : ""}> ${V[v].rotulo}</label>`).join("");
+  div.querySelectorAll("input").forEach(i => i.onchange = desenharSub);
+  opcoes(document.getElementById("s-ano-var"), (D.variantes_sub || []).map(v => [v, V[v].rotulo]), "tfidf|texto|unico|meta");
+})();
+[sDim, sRec, sMet, document.getElementById("s-ano-var")].forEach(e => e.onchange = desenharSub);
+
+function desenharSub() {
+  const dim = sDim.value, rec = sRec.value, met = sMet.value;
+  const vs = marcados(document.getElementById("s-vars")).filter(v => met === "auroc" || v !== "baseline|-|-|meta");
+  const cats = Object.keys(SM[dim] || {}).sort((a, b) => (SM[dim][b][rec + "|baseline|-|-|meta"] || {}).n - (SM[dim][a][rec + "|baseline|-|-|meta"] || {}).n);
+  const rot = c => { const m = SM[dim][c][rec + "|baseline|-|-|meta"] || {}; return `${rc(c)}  (${m.n} · ${m.nominais} nom.)`; };
+  document.getElementById("s-titulo").textContent = `${met === "auroc" ? "AUROC por ano" : "Ganho do texto sobre os metadados"} por ${D.dimensoes[dim].toLowerCase()} · ${rec}`;
+  document.getElementById("s-sub").textContent = met === "auroc"
+    ? "AUROC por ano calculada só com as votações da categoria. Entre parênteses: votações e nominais no recorte."
+    : "Quanto cada modelo ordena melhor que os metadados dentro da categoria. Barras = IC 95% (bootstrap pareado). Entre parênteses: votações e nominais.";
+  const n = vs.length, passo = 0.7 / Math.max(n, 1);
+  const traces = vs.map((v, j) => {
+    const ms = cats.map(c => SM[dim][c][rec + "|" + v] || {});
+    const tr = {type:"scatter", mode:"markers", name:V[v].rotulo, y:cats.map(rot), x:ms.map(m => m[met] ?? null),
+      marker:{size:10, color:cor(v), symbol:SIMB[V[v].grupo]}, offsetgroup:v,
+      hovertemplate: ms.map((m, i) => `<b>${rc(cats[i])}</b><br>${V[v].rotulo}<br>AUROC/ano ${fmt(m.auroc)}` +
+        (m.g_meta != null ? `<br>ganho ${sgn(m.g_meta)} [${sgn(m.g_meta_lo)}; ${sgn(m.g_meta_hi)}] · ${fmt(100 * m.g_meta_frac, 0)}% > 0` : "") +
+        `<br>${m.n} votações, ${m.nominais} nominais, ${m.anos} anos com AUROC<extra></extra>`)};
+    if (met === "g_meta") tr.error_x = {type:"data", symmetric:false, thickness:1.4, width:0, color:cor(v),
+      array: ms.map(m => m.g_meta_hi != null ? m.g_meta_hi - m.g_meta : 0), arrayminus: ms.map(m => m.g_meta_lo != null ? m.g_meta - m.g_meta_lo : 0)};
+    return tr;
+  });
+  Plotly.react("s-graf", traces, {...LAYOUT, height: Math.max(260, 30 * cats.length * Math.max(1, n / 2.2) + 80), scattermode:"group",
+    scattergap: 0.3, legend:{orientation:"h", y:-0.12}, yaxis:{autorange:"reversed", automargin:true},
+    xaxis:{gridcolor:"#eee", zeroline:false, tickformat:".2f"},
+    shapes: [{type:"line", x0: met === "auroc" ? 0.5 : 0, x1: met === "auroc" ? 0.5 : 0, yref:"paper", y0:0, y1:1, line:{dash:"dot", color:"#888", width:1}}]}, CFG);
+  // tabela
+  const ic = m => m.g_meta == null ? "—" : `<span class="${m.g_meta_lo > 0 ? "pos" : m.g_meta_hi < 0 ? "neg" : ""}">${sgn(m.g_meta)}</span> <span class="mini">[${sgn(m.g_meta_lo)}; ${sgn(m.g_meta_hi)}]</span>`;
+  const todas = marcados(document.getElementById("s-vars"));
+  document.getElementById("s-tab").innerHTML = `<table><thead><tr><th>Categoria</th><th>n</th><th>Nominais</th><th>Anos</th>` +
+    todas.map(v => `<th>${V[v].rotulo}<br><span class="mini">AUROC · ganho</span></th>`).join("") + `</tr></thead><tbody>` +
+    cats.map(c => { const b = SM[dim][c][rec + "|baseline|-|-|meta"] || {};
+      return `<tr><td>${rc(c)}</td><td>${b.n}</td><td>${b.nominais}</td><td>${b.anos}</td>` +
+        todas.map(v => { const m = SM[dim][c][rec + "|" + v] || {}; return `<td>${fmt(m.auroc)}${v === "baseline|-|-|meta" ? "" : " · " + ic(m)}</td>`; }).join("") + `</tr>`; }).join("") +
+    `</tbody></table>`;
+  // taxa por ano
+  const tx = (D.taxa || []).filter(r => r.dim === dim);
+  const anosT = [...new Set(tx.map(r => r.ano))].sort();
+  Plotly.react("s-taxa", cats.map((c, i) => { const r = tx.filter(x => x.cat === c);
+    return {type:"scatter", mode:"lines+markers", name:rc(c), x:r.map(x => String(x.ano)), y:r.map(x => x.nominais / x.n),
+      line:{color:PALETA[i % PALETA.length]}, hovertemplate:r.map(x => `<b>${rc(c)}</b> · ${x.ano}<br>${fmt(100 * x.nominais / x.n, 1)}% nominais (${x.nominais} de ${x.n})<extra></extra>`)}; }),
+    {...LAYOUT, height:380, legend:{orientation:"h", y:-0.18}, xaxis:{type:"category"}, yaxis:{gridcolor:"#eee", tickformat:".0%", title:"% nominais", automargin:true},
+     // eixo de categorias: a faixa usa a posição (índice) dos anos, não o valor
+     shapes: anosT.includes(2019) ? [{type:"rect", xref:"x", yref:"paper", x0: anosT.indexOf(2019) - 0.5, x1: anosT.indexOf(2025) + 0.5, y0:0, y1:1, fillcolor:"#000", opacity:0.05, line:{width:0}, layer:"below"}] : []}, CFG);
+  // AUROC por ano dentro da categoria
+  const va = document.getElementById("s-ano-var").value;
+  document.getElementById("s-ano-sub").textContent = `${V[va].rotulo} e metadados em cada ano de teste, dentro de cada categoria. Vazio = o ano não tem nominais e simbólicas na categoria. Números pequenos: leia como tendência, não como resultado.`;
+  const sa = (D.sub_ano || []).filter(r => r.dim === dim);
+  document.getElementById("s-ano").innerHTML = `<table><thead><tr><th>Categoria</th>${ANOS.map(a => `<th>${a}</th>`).join("")}</tr></thead><tbody>` +
+    cats.map(c => `<tr><td>${rc(c)}</td>${ANOS.map(a => { const r = sa.find(x => x.cat === c && String(x.ano) === a);
+      if (!r || r[va] == null) return `<td class="mini">${r ? r.n + " / " + r.nominais : ""}</td>`;
+      const d = r[va] - r["baseline|-|-|meta"];
+      return `<td>${fmt(r[va])} <span class="${d > 0 ? "pos" : "neg"} mini">(${sgn(d)})</span><br><span class="mini">${r.n} / ${r.nominais} nom.</span></td>`; }).join("")}</tr>`).join("") +
+    `</tbody></table><p class="mini">Em cada célula: AUROC do modelo, entre parênteses a diferença para os metadados, embaixo votações / nominais.</p>`;
+}
+
+// ---------------------------------------------------------------- página Votações
+const VT = D.votacoes, VC = Object.fromEntries((VT ? VT.cols : []).map((c, i) => [c, i]));
+const vA = document.getElementById("v-a"), vB = document.getElementById("v-b");
+opcoes(vA, (D.variantes_sub || []).map(v => [v, V[v].rotulo]), "tfidf|texto|unico|meta");
+opcoes(vB, (D.variantes_sub || []).map(v => [v, V[v].rotulo]), "baseline|-|-|meta");
+opcoes(document.getElementById("v-ano"), [["", "todos"], ...ANOS.map(a => [a, a])], "");
+["v-a", "v-b", "v-filtro", "v-res", "v-ano", "v-ordem"].forEach(id => document.getElementById(id).onchange = desenharVot);
+document.getElementById("v-busca").oninput = desenharVot;
+function desenharVot() {
+  if (!VT) return;
+  const a = vA.value, b = vB.value, filtro = document.getElementById("v-filtro").value, res = document.getElementById("v-res").value,
+        ano = document.getElementById("v-ano").value, busca = document.getElementById("v-busca").value.trim().toLowerCase(),
+        ordem = document.getElementById("v-ordem").value;
+  let idx = VT.linhas.map((_, i) => i).filter(i => {
+    const L = VT.linhas[i], pa = VT.prev[a][i], pb = VT.prev[b][i];
+    if (res !== "" && String(L[VC.nominal]) !== res) return false;
+    if (ano !== "" && String(L[VC.ano]) !== ano) return false;
+    if (filtro === "a_ok_b_erro" && !(pa[2] && !pb[2])) return false;
+    if (filtro === "b_ok_a_erro" && !(pb[2] && !pa[2])) return false;
+    if (filtro === "ambos_erro" && (pa[2] || pb[2])) return false;
+    if (busca && ![L[VC.ementa], L[VC.prop], L[VC.nome_autor], L[VC.tema]].join(" ").toLowerCase().includes(busca)) return false;
+    return true;
+  });
+  // diferença de posição no sentido "certo": numa nominal, subir é bom; numa simbólica, descer é bom
+  const ganho = i => (VT.linhas[i][VC.nominal] ? 1 : -1) * (VT.prev[a][i][1] - VT.prev[b][i][1]);
+  const ord = {dif: (x, y) => ganho(y) - ganho(x), dif_inv: (x, y) => ganho(x) - ganho(y),
+               pa: (x, y) => VT.prev[a][y][1] - VT.prev[a][x][1],
+               data: (x, y) => VT.linhas[x][VC.ano] - VT.linhas[y][VC.ano] || VT.linhas[x][VC.data].split("/").reverse().join("").localeCompare(VT.linhas[y][VC.data].split("/").reverse().join(""))}[ordem];
+  idx.sort(ord);
+  const nA = idx.filter(i => VT.prev[a][i][2]).length, nB = idx.filter(i => VT.prev[b][i][2]).length;
+  document.getElementById("v-titulo").textContent = `${V[a].rotulo} (A) × ${V[b].rotulo} (B)`;
+  document.getElementById("v-resumo").textContent = `${idx.length} votações · ${idx.filter(i => VT.linhas[i][VC.nominal]).length} nominais · A acerta ${nA}, B acerta ${nB}. ` +
+    `Na ordem padrão, primeiro as votações em que A colocou a votação mais perto do lado certo do que B.`;
+  const mostrar = idx.slice(0, 150);
+  const celula = (p, cls) => `<td><b>${fmt(100 * p[1], 0)}%</b> <span class="mini">p ${fmt(p[0], 2)}</span> ${p[2] ? '<span class="pos">✓</span>' : '<span class="neg">✗</span>'}</td>`;
+  document.getElementById("v-tab").innerHTML = `<table><thead><tr><th>Votação</th><th style="text-align:left">Ementa</th><th>Resultado</th><th>A: posição no ano</th><th>B: posição no ano</th></tr></thead><tbody>` +
+    mostrar.map(i => { const L = VT.linhas[i];
+      return `<tr><td style="white-space:nowrap"><b>${L[VC.prop]}</b><br><span class="mini">${L[VC.data]} · ${rc(L[VC.objeto_votado])}<br>${rc(L[VC.tipo_autor])} · ${rc(L[VC.campo_autor])}<br>${L[VC.tamanho]}</span></td>
+        <td style="text-align:left;white-space:normal;min-width:320px">${L[VC.ementa]}<br><span class="mini">${L[VC.tema]}</span></td>
+        <td>${L[VC.nominal] ? '<b>nominal</b>' : "simbólica"}</td>${celula(VT.prev[a][i])}${celula(VT.prev[b][i])}</tr>`; }).join("") + `</tbody></table>`;
+  document.getElementById("v-mais").textContent = idx.length > 150 ? `Mostrando 150 de ${idx.length}. Use os filtros ou a busca para chegar nas outras.` : "";
+}
+
+// ---------------------------------------------------------------- navegação
+// Gráfico desenhado com a página escondida nasce estreito: reajusta ao mostrar.
+const reajustar = () => requestAnimationFrame(() => document.querySelectorAll(".js-plotly-plot").forEach(g => Plotly.Plots.resize(g)));
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  ["comparar", "modelo", "subgrupos", "votacoes"].forEach(p => document.getElementById("pag-" + p).classList.toggle("hidden", b.dataset.pag !== p));
+  ({comparar: desenharComparar, modelo: desenharModelo, subgrupos: desenharSub, votacoes: desenharVot})[b.dataset.pag]();
+  reajustar();
+});
+document.getElementById("nota").textContent = "Critério do C: AUROC · teste 2019–2025 · IC por bootstrap pareado (2.000 reamostras)";
+montarVariantes();
+desenharComparar();
+</script>
+</body>
+</html>
