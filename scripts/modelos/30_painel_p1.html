@@ -11,7 +11,8 @@
   body { margin:0; font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--fg); background:var(--bg); }
   header { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line);
            display:flex; align-items:center; gap:24px; padding:10px 20px; }
-  header h1 { font-size:16px; margin:0; }
+  header h1 { font-size:16px; margin:0; letter-spacing:-.01em; }
+  header { box-shadow:0 1px 6px rgba(0,0,0,.04); }
   nav button { border:0; background:none; padding:6px 10px; font:inherit; color:var(--mute); cursor:pointer; border-radius:6px; }
   nav button.on { color:var(--fg); background:#eef1fb; font-weight:600; }
   main > section { min-width:0; }
@@ -22,13 +23,27 @@
   aside h3:first-child { margin-top:0; }
   aside label { display:flex; align-items:center; gap:6px; padding:2px 0; cursor:pointer; }
   select { width:100%; padding:5px; font:inherit; border:1px solid var(--line); border-radius:6px; background:#fff; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:16px;
+          box-shadow:0 1px 2px rgba(0,0,0,.03); }
   .card h2 { font-size:15px; margin:0 0 4px; }
   .card p.sub { margin:0 0 8px; color:var(--mute); }
-  table { border-collapse:collapse; width:100%; font-size:13px; }
-  th, td { padding:5px 8px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
-  th { color:var(--mute); font-weight:600; position:sticky; top:0; background:#fff; }
-  td:first-child, th:first-child { text-align:left; white-space:normal; }
+  table { border-collapse:collapse; width:100%; font-size:13px; font-variant-numeric:tabular-nums; }
+  th, td { padding:6px 9px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; vertical-align:top; }
+  th { color:var(--mute); font-weight:600; position:sticky; top:0; background:#f6f7f9; z-index:1;
+       box-shadow:inset 0 -1px 0 var(--line); }
+  tbody tr:nth-child(even) td { background:#fbfbfc; }
+  tbody tr:hover td { background:#eef3ff; }
+  th.ordena { cursor:pointer; user-select:none; }
+  th.ordena:hover { color:var(--fg); }
+  th.ordena::after { content:"⇅"; opacity:.3; margin-left:4px; font-size:11px; }
+  th.ordena.asc::after { content:"▲"; opacity:.9; color:var(--acc); }
+  th.ordena.desc::after { content:"▼"; opacity:.9; color:var(--acc); }
+  .chip { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; }
+  .chip.nom { background:#e8efff; color:#1d4ed8; } .chip.sim { background:#f1f1f3; color:#55565b; }
+  .legenda { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--mute); margin:2px 0 6px; }
+  .legenda span b { color:var(--fg); font-weight:600; }
+  .dica { font-size:12px; color:var(--mute); margin:6px 0 0; }
+  td:first-child, th:first-child { text-align:left; white-space:normal; min-width:230px; }
   tr.principal td { font-weight:600; }
   .pos { color:#1a7f37; } .neg { color:#b42318; }
   .scroll { overflow:auto; max-height:520px; }
@@ -68,9 +83,9 @@
     <select id="c-ordem"><option value="valor">pelo valor</option><option value="grupo">por grupo</option></select>
   </aside>
   <section>
-    <div class="card"><h2 id="c-titulo"></h2><p class="sub" id="c-sub"></p><div id="c-graf"></div></div>
+    <div class="card"><h2 id="c-titulo"></h2><p class="sub" id="c-sub"></p><div class="legenda"><span>Símbolo = grupo:</span><span><b>■</b> baseline</span><span><b>●</b> só texto</span><span><b>◆</b> modelo único</span><span><b>▲</b> empilhamento</span><span><b>✕</b> ementa</span><span><b>★</b> sobre o tema</span><span><b>✚</b> sobre o relator</span><span><b>⬢</b> combinações</span><span>· barras = IC 95%</span></div><div id="c-graf"></div></div>
     <div class="card"><h2>Tabela</h2><p class="sub">Acompanha os filtros. Ganho com IC 95% do bootstrap pareado por proposição.</p>
-      <div class="scroll" id="c-tab"></div></div>
+      <div class="scroll" id="c-tab"></div><p class="dica">Clique no título de uma coluna para ordenar; clique de novo para inverter.</p></div>
   </section>
 </main>
 
@@ -87,7 +102,7 @@
     <div id="m-vars"></div>
   </aside>
   <section>
-    <div class="card"><h2 id="m-titulo"></h2><p class="sub" id="m-sub"></p><div id="m-graf"></div></div>
+    <div class="card"><h2 id="m-titulo"></h2><p class="sub" id="m-sub"></p><div class="legenda"><span>Símbolo = grupo:</span><span><b>■</b> baseline</span><span><b>●</b> só texto</span><span><b>◆</b> modelo único</span><span><b>▲</b> empilhamento</span><span><b>✕</b> ementa</span><span><b>★</b> sobre o tema</span><span><b>✚</b> sobre o relator</span><span><b>⬢</b> combinações</span><span>· barras = IC 95%</span></div><div id="m-graf"></div></div>
     <div class="card"><h2>Ano a ano</h2><p class="sub" id="m-sub2"></p><div id="m-linhas"></div></div>
     <div class="card"><h2>Hiperparâmetros escolhidos na validação</h2>
       <p class="sub">Por ano de teste. C = regularização (menor = mais forte); w = peso do bloco de texto no modelo único (0 = só metadados).</p>
@@ -113,7 +128,7 @@
   <section>
     <div class="card"><h2 id="s-titulo"></h2><p class="sub" id="s-sub"></p><div id="s-graf"></div></div>
     <div class="card"><h2>Tabela</h2><p class="sub">n e nominais são do recorte. "Anos" = quantos anos de teste têm nominais e simbólicas dentro da categoria (a AUROC por ano só existe nesses). Categorias com menos de 10 votações ou 5 nominais ficam fora.</p>
-      <div class="scroll" id="s-tab"></div></div>
+      <div class="scroll" id="s-tab"></div><p class="dica">Clique no título de uma coluna para ordenar; clique de novo para inverter.</p></div>
     <div class="card"><h2>Taxa de nominais por ano em cada categoria</h2><p class="sub">Todas as votações da P1 desde 2015 (treino e teste). Mostra se o padrão que o modelo aprendeu mudou. Faixa cinza = anos de teste.</p><div id="s-taxa"></div></div>
     <div class="card"><h2>AUROC dentro da categoria, ano a ano</h2><p class="sub" id="s-ano-sub"></p>
       <div class="row" style="max-width:420px;margin-bottom:8px"><div><select id="s-ano-var"></select></div></div>
@@ -151,7 +166,7 @@
   <section>
     <div class="card"><h2 id="v-titulo"></h2>
       <p class="sub">Posição no ano = percentil da previsão entre as votações do mesmo ano (100% = a mais provável de ir a nominal). É o que a AUROC mede. Acerto: em cada ano, as k votações mais prováveis contam como "prevista nominal", com k = quantas nominais o ano teve de fato (em 2021, as 62 primeiras). Sem limiar, então vale para qualquer modelo do mesmo jeito.</p>
-      <p class="mini" id="v-resumo"></p>
+      <p class="mini" id="v-resumo"></p><p class="dica" style="margin-bottom:8px">Clique no título de uma coluna para reordenar as votações mostradas.</p>
       <div class="scroll" id="v-tab" style="max-height:none"></div>
       <p class="mini" id="v-mais"></p></div>
   </section>
@@ -279,7 +294,7 @@ function desenharComparar() {
   document.getElementById("c-titulo").textContent = METRICAS[met].nome + (anoano ? " · ano a ano" : " · " + rec);
   document.getElementById("c-sub").textContent = anoano
     ? "Uma linha por variante. Passe o mouse num ponto para ver o intervalo do ganho naquele ano."
-    : "Cor = representação; símbolo = grupo. Barras = IC 95%. Linha tracejada cinza (na AUROC) = metadados.";
+    : "Cor = representação. Na AUROC, a linha tracejada cinza marca os metadados e a pontilhada o acaso (0,5).";
   if (anoano) linhasAno("c-graf", vs, met); else floresta("c-graf", vs, rec, met);
   tabela(document.getElementById("c-tab"), vs, rec);
 }
@@ -547,9 +562,50 @@ function desenharVot() {
     mostrar.map(i => { const L = VT.linhas[i];
       return `<tr><td style="white-space:nowrap"><b>${L[VC.prop]}</b><br><span class="mini">${L[VC.data]} · ${rc(L[VC.objeto_votado])}<br>${rc(L[VC.tipo_autor])} · ${rc(L[VC.campo_autor])}<br>${L[VC.tamanho]}</span></td>
         <td style="text-align:left;white-space:normal;min-width:320px">${L[VC.ementa]}<br><span class="mini">${L[VC.tema]}</span></td>
-        <td>${L[VC.nominal] ? '<b>nominal</b>' : "simbólica"}</td>${celula(VT.prev[a][i])}${celula(VT.prev[b][i])}</tr>`; }).join("") + `</tbody></table>`;
+        <td>${L[VC.nominal] ? '<span class="chip nom">nominal</span>' : '<span class="chip sim">simbólica</span>'}</td>${celula(VT.prev[a][i])}${celula(VT.prev[b][i])}</tr>`; }).join("") + `</tbody></table>`;
   document.getElementById("v-mais").textContent = idx.length > 150 ? `Mostrando 150 de ${idx.length}. Use os filtros ou a busca para chegar nas outras.` : "";
 }
+
+
+// ---------------------------------------------------------------- ordenar tabelas
+// Toda tabela do painel ganha ordenação ao clicar no título da coluna (▲ crescente, ▼ decrescente).
+// Número: o primeiro número da célula (aceita vírgula, −, %); "—" e vazio vão sempre para o fim.
+function valorCelula(td) {
+  const t = (td ? td.textContent : "").trim();
+  const m = t.replace(/−/g, "-").match(/[-+]?\d+(?:\.\d{3})*(?:,\d+)?/);
+  if (!m || t === "—") return {num: null, txt: t.toLowerCase()};
+  return {num: parseFloat(m[0].replace(/\./g, "").replace(",", ".")), txt: t.toLowerCase()};
+}
+function tornarOrdenavel(tab) {
+  if (tab.dataset.ordenavel) return;
+  tab.dataset.ordenavel = "1";
+  const ths = [...tab.querySelectorAll("thead th")];
+  ths.forEach((th, col) => {
+    th.classList.add("ordena");
+    th.title = "Ordenar por esta coluna";
+    th.onclick = () => {
+      const desc = !th.classList.contains("desc");
+      ths.forEach(x => x.classList.remove("asc", "desc"));
+      th.classList.add(desc ? "desc" : "asc");
+      const corpo = tab.tBodies[0], linhas = [...corpo.rows];
+      const vals = linhas.map(r => valorCelula(r.cells[col]));
+      const numerica = vals.filter(v => v.num != null).length >= vals.filter(v => v.txt && v.txt !== "—").length * 0.6;
+      const ordem = linhas.map((r, i) => i).sort((a, b) => {
+        const A = vals[a], B = vals[b];
+        if (numerica) {
+          if (A.num == null && B.num == null) return 0;
+          if (A.num == null) return 1;
+          if (B.num == null) return -1;
+          return desc ? B.num - A.num : A.num - B.num;
+        }
+        return desc ? B.txt.localeCompare(A.txt, "pt") : A.txt.localeCompare(B.txt, "pt");
+      });
+      ordem.forEach(i => corpo.appendChild(linhas[i]));
+    };
+  });
+}
+new MutationObserver(() => document.querySelectorAll("table").forEach(tornarOrdenavel))
+  .observe(document.body, {childList: true, subtree: true});
 
 // ---------------------------------------------------------------- navegação
 // Gráfico desenhado com a página escondida nasce estreito: reajusta ao mostrar.
