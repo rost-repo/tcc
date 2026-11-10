@@ -34,4 +34,4 @@ O título, a data, as palavras-chave e os resumos ainda são provisórios.
 
 Os arquivos em [rascunhos/](rascunhos/) são as cópias de trabalho em Markdown. Use-os para acompanhar e editar a redação em revisão.
 
-O PDF segue os capítulos incluídos em [tcc.tex](tcc.tex). A introdução já está incluída. Os demais arquivos em [capitulos/](capitulos/) são rascunhos preliminares. A versão em revisão da fundamentação está em [rascunhos/fundamentacao.md](rascunhos/fundamentacao.md).
+O PDF segue os capítulos incluídos em [tcc.tex](tcc.tex): a introdução e a fundamentação estão incluídas. Os demais arquivos em [capitulos/](capitulos/) são rascunhos preliminares. As versões em revisão da introdução e da fundamentação ficam em [rascunhos/](rascunhos/); ao aprovar novas mudanças, atualize também os capítulos em LaTeX.
