@@ -1,0 +1,33 @@
+previsao,auroc_media_ano,dif_metadados,ic_inf,ic_sup,frac_positiva,tabela,grupo,n,percentil_medio,treino,teste
+metadados,0.7060405830881324,,,,,1_auroc_das_que_mudaram,,,,,
+estrutura,0.769291845312593,0.06325126222446054,0.014568123356050386,0.11301793861446699,0.996,1_auroc_das_que_mudaram,,,,,
+TF-IDF,0.8086415943638692,0.10260101127573673,0.04855806355710047,0.15416674491687415,1.0,1_auroc_das_que_mudaram,,,,,
+e5,0.7822556469282905,0.07621506384015808,0.0176016744442302,0.13513083740824874,0.994,1_auroc_das_que_mudaram,,,,,
+metadados,,,,,,2_posicao_no_ano,continuou simbólica,664.0,0.4513341153388224,,
+metadados,,,,,,2_posicao_no_ano,disputada no principal,230.0,0.5814597503893212,,
+metadados,,,,,,2_posicao_no_ano,mudou,114.0,0.6498105686445441,,
+estrutura,,,,,,2_posicao_no_ano,continuou simbólica,664.0,0.43273117959681684,,
+estrutura,,,,,,2_posicao_no_ano,disputada no principal,230.0,0.6159512777025876,,
+estrutura,,,,,,2_posicao_no_ano,mudou,114.0,0.688576341018583,,
+TF-IDF,,,,,,2_posicao_no_ano,continuou simbólica,664.0,0.41854202837953314,,
+TF-IDF,,,,,,2_posicao_no_ano,disputada no principal,230.0,0.6437265275614859,,
+TF-IDF,,,,,,2_posicao_no_ano,mudou,114.0,0.7151841387442835,,
+e5,,,,,,2_posicao_no_ano,continuou simbólica,664.0,0.4246297461161962,,
+e5,,,,,,2_posicao_no_ano,disputada no principal,230.0,0.6327566671157581,,
+e5,,,,,,2_posicao_no_ano,mudou,114.0,0.7018580275633454,,
+metadados,0.6317092976207935,,,,,3_treino_x_teste,,,,principal,principal
+estrutura,0.6821872720486172,0.050477974427823646,0.006757957855267663,0.09628223827980473,0.992,3_treino_x_teste,,,,principal,principal
+TF-IDF,0.7093202611334793,0.07761096351268582,0.02962487674361823,0.12752161242434013,1.0,3_treino_x_teste,,,,principal,principal
+e5,0.6908968575576439,0.05918755993685032,0.001249588932540835,0.12185456794497174,0.9765,3_treino_x_teste,,,,principal,principal
+metadados,0.6343042010598693,,,,,3_treino_x_teste,,,,alternativo,principal
+estrutura,0.6866022304185575,0.052298029358688214,0.0169902777289385,0.09222263365605109,0.9985,3_treino_x_teste,,,,alternativo,principal
+TF-IDF,0.7131539336402397,0.07884973258037042,0.03602449853539391,0.1246508815132174,1.0,3_treino_x_teste,,,,alternativo,principal
+e5,0.7160746728878598,0.08177047182799047,0.047385558940071085,0.11933360568233216,1.0,3_treino_x_teste,,,,alternativo,principal
+metadados,0.6647791713791077,,,,,3_treino_x_teste,,,,principal,alternativo
+estrutura,0.7150678133777831,0.05028864199867544,0.01406679106961896,0.08555925129044491,0.996,3_treino_x_teste,,,,principal,alternativo
+TF-IDF,0.760810350833408,0.09603117945430029,0.05800070452317696,0.13335694797211967,1.0,3_treino_x_teste,,,,principal,alternativo
+e5,0.7429740455911692,0.0781948742120615,0.031754284003742264,0.12314157807736115,0.9995,3_treino_x_teste,,,,principal,alternativo
+metadados,0.6789099121613832,,,,,3_treino_x_teste,,,,alternativo,alternativo
+estrutura,0.728079118699533,0.04916920653814982,0.01935619413348526,0.07720310219345315,0.9995,3_treino_x_teste,,,,alternativo,alternativo
+TF-IDF,0.7672566596658866,0.08834674750450344,0.05429513127580615,0.12144260138622023,1.0,3_treino_x_teste,,,,alternativo,alternativo
+e5,0.7592750256197761,0.08036511345839292,0.05167445541983046,0.10927349337692085,1.0,3_treino_x_teste,,,,alternativo,alternativo
