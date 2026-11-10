@@ -41,8 +41,13 @@ Entradas: as do passo 5.5 e dados/processados/p1_texto_previsoes.parquet.
 Saídas: dados/processados/p1_conteudo_previsoes.parquet (a variante nova),
         p1_conteudo_comparacoes.csv e p1_conteudo_correlacoes.csv.
 
+Com --rotulo merito, roda o mesmo passo com o rótulo de robustez da D26 (só o
+C pela AUROC), lendo e gravando os arquivos com o sufixo _merito e o cache
+dados/processados/texto_cache_merito/. Precisa do 26 com --rotulo merito antes.
+
 Uso:
     uv run python scripts/modelos/27_conteudo_p1.py
+    uv run python scripts/modelos/27_conteudo_p1.py --rotulo merito
 """
 
 import importlib.util
@@ -103,6 +108,8 @@ def correlacoes(prev: pd.DataFrame, d: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
+    b26.ler_argumentos()
+    suf = b26.SUFIXO
     b26.CACHE.mkdir(parents=True, exist_ok=True)
     B = b26.Base(*b26.carregar())
     novas, val = [], []
@@ -112,9 +119,9 @@ def main() -> None:
         novas.append(p), val.extend(v)
     novas = pd.concat(novas, ignore_index=True).merge(B.d[["id", "nominal", "proposicao_id"]], on="id")
     novas["nominal"] = novas["nominal"].astype(int)
-    novas.to_parquet(PROC / "p1_conteudo_previsoes.parquet", index=False)
+    novas.to_parquet(PROC / f"p1_conteudo_previsoes{suf}.parquet", index=False)
 
-    antigas = pd.read_parquet(PROC / "p1_texto_previsoes.parquet")
+    antigas = pd.read_parquet(PROC / f"p1_texto_previsoes{suf}.parquet")
     usadas = {x for _, a, b in COMPARACOES for x in (a, b)} | set(CORRELACOES)
     prev = pd.concat([antigas[antigas["variante"].isin(usadas)], novas], ignore_index=True)
     larga = prev.pivot_table(index=["id", "ano_teste", "nominal", "proposicao_id"], columns=["variante", "criterio"],
@@ -129,7 +136,7 @@ def main() -> None:
     val[["w_estrutura", "w_tfidf"]] = val["w"].tolist()
     print("\n== Pesos escolhidos na validação para TF-IDF + estrutura (por ano de teste)")
     print(val[["criterio", "ano_teste", "C", "w_estrutura", "w_tfidf"]].to_string(index=False))
-    vval = pd.concat([pd.read_csv(PROC / "p1_texto_validacao.csv"), val.drop(columns="w")])
+    vval = pd.concat([pd.read_csv(PROC / f"p1_texto_validacao{suf}.csv"), val.drop(columns="w")])
     vmed = vval.groupby(["variante", "criterio"])["auroc_validacao"].mean()
     linhas = []
     for nome, a, b in COMPARACOES:
@@ -143,9 +150,9 @@ def main() -> None:
                            "ic_inf": intervalo(dif)[0], "ic_sup": intervalo(dif)[1],
                            "frac_positiva": float(np.mean(dif > 0))})
     comp = pd.DataFrame(linhas)
-    comp.to_csv(PROC / "p1_conteudo_comparacoes.csv", index=False)
+    comp.to_csv(PROC / f"p1_conteudo_comparacoes{suf}.csv", index=False)
     corr = correlacoes(prev, B.d)
-    corr.to_csv(PROC / "p1_conteudo_correlacoes.csv", index=False)
+    corr.to_csv(PROC / f"p1_conteudo_correlacoes{suf}.csv", index=False)
 
     pd.set_option("display.width", 250)
     pd.set_option("display.float_format", "{:.3f}".format)
@@ -153,7 +160,8 @@ def main() -> None:
     print(comp.drop(columns=["variante", "contra"]).to_string(index=False))
     print("\n== Correlação de Spearman entre a previsão e as medidas de estrutura (média dos anos de teste)")
     print(corr.pivot_table(index=["variante", "criterio"], columns="medida", values="spearman_media_anos")[ESTRUTURA].to_string())
-    print("\nSalvo em dados/processados/p1_conteudo_previsoes.parquet, p1_conteudo_comparacoes.csv e p1_conteudo_correlacoes.csv")
+    print(f"\nSalvo em dados/processados/p1_conteudo_previsoes{suf}.parquet, p1_conteudo_comparacoes{suf}.csv "
+          f"e p1_conteudo_correlacoes{suf}.csv")
 
 
 if __name__ == "__main__":

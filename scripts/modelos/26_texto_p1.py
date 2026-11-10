@@ -60,9 +60,23 @@ Saídas: dados/processados/p1_texto_previsoes.parquet (id, ano_teste,
         hiperparâmetros por ano de teste) e p1_texto_metricas.csv (métricas de
         teste, ganho sobre o baseline com intervalo, validação).
 
+Rótulo de robustez (D26, etapa 6): com --rotulo merito, o rótulo passa a ser
+merito_nominal_mesmo_dia (a proposição teve votação nominal de mérito no mesmo
+dia: o texto, um destaque ou uma emenda) no treino, na validação e no teste.
+Roda só as variantes priorizadas para ele, com o C pela AUROC: baselines de
+metadados e metadados + tema; estrutura, TF-IDF e e5 do texto integral em
+modelo único (sobre metadados e sobre metadados + tema) e em "só o texto".
+Ficam de fora o relator, a ementa e o empilhamento. O fine-tuning entra no "só o
+texto" se o 25 já tiver rodado com --rotulo merito (as previsões do 5.4 com o
+rótulo principal não servem aqui). Cache em dados/processados/texto_cache_merito/
+e saídas com o sufixo _merito.
+
 Uso:
     uv run python scripts/modelos/26_texto_p1.py
+    uv run python scripts/modelos/26_texto_p1.py --rotulo merito
 """
+
+import argparse
 
 import importlib.util
 import pickle
@@ -98,9 +112,28 @@ ANOS = list(range(INICIO + 1, 2026))   # anos previstos: 2016 a 2025
 C_PRIMEIRO_ANO = GRADE_C[4]    # 2016 no empilhamento: sem ano anterior para validar, usa o meio da grade
 CRITERIOS = ["brier", "auroc"]
 BASES = {"meta": ([], False), "meta_relator": (["campo_relator"], False), "meta_tema": ([], True)}
+ROTULO = "principal"   # trocado por configurar("merito")
+SUFIXO = ""
 PRINCIPAIS = ["estrutura|texto|unico|meta", "tfidf|texto|unico|meta", "e5|texto|unico|meta",
               "estrutura|texto|empilhado|meta", "tfidf|texto|empilhado|meta", "e5|texto|empilhado|meta",
               "ft|texto|empilhado|meta"]
+
+
+def configurar(rotulo: str) -> None:
+    """Rótulo usado em tudo (treino, validação, teste), com cache e saídas separados para o de robustez."""
+    global ROTULO, SUFIXO, CACHE
+    assert rotulo in ("principal", "merito")
+    ROTULO = rotulo
+    if rotulo == "merito":
+        SUFIXO, CACHE = "_merito", PROC / "texto_cache_merito"
+        CRITERIOS[:] = ["auroc"]   # em lugar (o 27 guarda a mesma lista); o C por Brier foi deixado de lado
+
+
+def ler_argumentos() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rotulo", choices=["principal", "merito"], default="principal",
+                    help="principal = texto principal nominal; merito = nominal de mérito no mesmo dia (D26)")
+    configurar(ap.parse_args().rotulo)
 
 
 # ---------------------------------------------------------------- dados
@@ -118,6 +151,11 @@ def temas(d: pd.DataFrame) -> np.ndarray:
 
 def carregar():
     d = b21.carregar()
+    if ROTULO == "merito":
+        alt = pd.read_parquet(PROC / "p1_votacoes.parquet").set_index("id")["merito_nominal_mesmo_dia"]
+        novo = d["id"].map(alt)
+        assert novo.notna().all() and (novo.astype(int) >= d["nominal"]).all(), "o alternativo deveria conter o principal"
+        d["nominal"] = novo.astype(int)
     d = d[d["ano_grupo"] >= INICIO].reset_index(drop=True)
     trat = pd.read_parquet(PROC / "texto_tratado.parquet")[["id", "tem_texto", "texto_tfidf"]]
     est = pd.read_parquet(PROC / "texto_estrutura.parquet")
@@ -136,7 +174,11 @@ def carregar():
         e5[ent] = pd.DataFrame(z["vetores"], index=z["ids"]).reindex(d["id"]).fillna(0).to_numpy(np.float32)
     ft = {}
     for ent in ["texto", "ementa"]:
-        f = pd.read_parquet(PROC / f"p1_finetune_previsoes_{ent}.parquet")
+        arq = PROC / f"p1_finetune_previsoes_{ent}{SUFIXO}.parquet"   # no rótulo mérito, o fine-tuning treinado nele
+        if not arq.exists():
+            ft[ent] = np.full(len(d), np.nan)
+            continue
+        f = pd.read_parquet(arq)
         ft[ent] = d["id"].map(f[f["semente"] >= 0].groupby("id")["p"].mean()).to_numpy(float)
     return d, e5, ft, temas(d)
 
@@ -315,10 +357,13 @@ def teste(B, preds, criterio, nome, primeiro_val=INICIO + 1):
 # ---------------------------------------------------------------- principal
 
 def main() -> None:
+    ler_argumentos()
     CACHE.mkdir(parents=True, exist_ok=True)
     B = Base(*carregar())
-    print(f"Votações desde {INICIO}: {len(B.y)}; teste {ANOS_TESTE.start}–{ANOS_TESTE.stop - 1}: "
-          f"{int(np.isin(B.ano, list(ANOS_TESTE)).sum())}")
+    print(f"Rótulo: {ROTULO}. Votações desde {INICIO}: {len(B.y)} ({B.y.sum()} positivas); "
+          f"teste {ANOS_TESTE.start}–{ANOS_TESTE.stop - 1}: {int(np.isin(B.ano, list(ANOS_TESTE)).sum())}")
+    principal = ROTULO == "principal"
+    bases = BASES if principal else {k: BASES[k] for k in ["meta", "meta_tema"]}
     prev, val = [], []
 
     def registrar(nome, preds, criterio, primeiro_val=INICIO + 1):
@@ -326,12 +371,13 @@ def main() -> None:
         prev.append(p), val.extend(v)
 
     print("\nBaselines e modelos únicos")
-    for base in BASES:
+    for base in bases:
         g = com_cache(f"baseline|-|-|{base}", lambda: grade_unico(B, None, None, base))
         for c in CRITERIOS:
             registrar(f"baseline|-|-|{base}", g, c)
-    unicos = [(r, "texto", b) for r in ["estrutura", "tfidf", "e5"] for b in BASES] + \
-             [(r, "ementa", "meta") for r in ["tfidf", "e5"]]
+    unicos = [(r, "texto", b) for r in ["estrutura", "tfidf", "e5"] for b in bases]
+    if principal:
+        unicos += [(r, "ementa", "meta") for r in ["tfidf", "e5"]]
     for rep, ent, base in unicos:
         nome = f"{rep}|{ent}|unico|{base}"
         g = com_cache(nome, lambda: grade_unico(B, rep, ent, base))
@@ -339,8 +385,11 @@ def main() -> None:
             registrar(nome, g, c)
 
     print("\nSó o texto e empilhamento")
-    so = [("estrutura", "texto"), ("tfidf", "texto"), ("e5", "texto"), ("ft", "texto"),
-          ("tfidf", "ementa"), ("e5", "ementa"), ("ft", "ementa")]
+    so = [("estrutura", "texto"), ("tfidf", "texto"), ("e5", "texto")]
+    if not principal and (PROC / "p1_finetune_previsoes_texto_merito.parquet").exists():
+        so += [("ft", "texto")]   # fine-tuning treinado no rótulo mérito (25 --rotulo merito)
+    if principal:
+        so += [("ft", "texto"), ("tfidf", "ementa"), ("e5", "ementa"), ("ft", "ementa")]
     for rep, ent in so:
         nome = f"{rep}|{ent}|so_texto|-"
         if rep == "ft":   # já é um classificador: a probabilidade dele, sem ajuste; sem texto = taxa do treino
@@ -352,6 +401,8 @@ def main() -> None:
             g = com_cache(nome, lambda: grade_so_texto(B, rep, ent))
         for c in CRITERIOS:
             registrar(nome, g, c)
+            if not principal:
+                continue   # sem empilhamento no rótulo de robustez
             bases_emp = ["meta", "meta_relator"] if ent == "texto" else ["meta"]
             p1 = camada1(B, g, c)
             for base in bases_emp:
@@ -361,11 +412,11 @@ def main() -> None:
 
     prev = pd.concat(prev, ignore_index=True).merge(B.d[["id", "nominal", "proposicao_id"]], on="id")
     prev["nominal"] = prev["nominal"].astype(int)
-    prev.to_parquet(PROC / "p1_texto_previsoes.parquet", index=False)
+    prev.to_parquet(PROC / f"p1_texto_previsoes{SUFIXO}.parquet", index=False)
     val = pd.DataFrame(val)
-    val.to_csv(PROC / "p1_texto_validacao.csv", index=False)
+    val.to_csv(PROC / f"p1_texto_validacao{SUFIXO}.csv", index=False)
     metr = resumir(prev, val)
-    metr.to_csv(PROC / "p1_texto_metricas.csv", index=False)
+    metr.to_csv(PROC / f"p1_texto_metricas{SUFIXO}.csv", index=False)
     imprimir(metr)
 
 
@@ -435,7 +486,8 @@ def imprimir(metr: pd.DataFrame) -> None:
               f"ganho no teste {p['ganho_auroc']:+.3f} (IC 95% {p['ganho_auroc_ic_inf']:+.3f} a {p['ganho_auroc_ic_sup']:+.3f})")
         print("\n== Todas as variantes")
         print(t[cols].to_string(index=False))
-    print("\nSalvo em dados/processados/p1_texto_previsoes.parquet, p1_texto_validacao.csv e p1_texto_metricas.csv")
+    print(f"\nSalvo em dados/processados/p1_texto_previsoes{SUFIXO}.parquet, p1_texto_validacao{SUFIXO}.csv "
+          f"e p1_texto_metricas{SUFIXO}.csv")
 
 
 if __name__ == "__main__":

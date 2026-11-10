@@ -40,17 +40,27 @@ revisão, versões, tempo e perda de cada treino; cada treino também deixa um
 .json ao lado do seu .parquet). Os pesos dos modelos não são
 guardados: refazer é rodar de novo com as mesmas sementes.
 
+Rótulo mérito (09/11/2026): com --rotulo merito, o rótulo do treino passa a ser
+merito_nominal_mesmo_dia (a proposição teve votação nominal de mérito no mesmo
+dia: o texto, um destaque ou uma emenda). Mesma receita, mesmos anos e sementes;
+os treinos vão para dados/processados/finetune_e20_merito/ e as saídas ganham o
+sufixo _merito (p1_finetune_previsoes_<entrada>_merito.parquet e
+finetune_<entrada>_merito_info.json). Depois, o 26 com --rotulo merito usa essas
+previsões no "só o texto".
+
 Requer o grupo gpu: `uv sync --group gpu`. Baixa o modelo do Hugging Face na
 primeira vez (cerca de 500 MB).
 
 Uso:
     uv run --group gpu python scripts/modelos/25_finetune_p1.py texto
     uv run --group gpu python scripts/modelos/25_finetune_p1.py ementa
+    uv run --group gpu python scripts/modelos/25_finetune_p1.py texto --rotulo merito
 """
+
+import argparse
 
 import json
 import random
-import sys
 import time
 from datetime import datetime
 
@@ -63,7 +73,7 @@ from tcc.camara import RAIZ
 from tcc.divisao import INICIO
 
 PROC = RAIZ / "dados" / "processados"
-PASTA = PROC / "finetune_e20"  # 3 épocas (primeira versão) ficaram em PROC / "finetune"
+# treinos de 20 épocas em PROC / "finetune_e20" (ou "finetune_e20_merito"); os de 3 épocas, da primeira versão, em PROC / "finetune"
 MODELO = "eduagarcia/RoBERTaLexPT-base"
 ANOS_PREVISTOS = range(INICIO + 1, 2026)  # 2016 a 2025
 SEMENTES = [0, 1, 2]
@@ -152,12 +162,15 @@ def treinar_e_prever(tok, ids_tr, y_tr, ids_pr, semente: int, dev: str) -> tuple
     return p, perdas, revisao
 
 
-def carregar(entrada: str) -> pd.DataFrame:
-    p1 = pd.read_parquet(PROC / "p1_votacoes.parquet")[["id", "nominal", "ementa"]]
+def carregar(entrada: str, rotulo: str = "principal") -> pd.DataFrame:
+    p1 = pd.read_parquet(PROC / "p1_votacoes.parquet")[["id", "nominal", "merito_nominal_mesmo_dia", "ementa"]]
     div = pd.read_parquet(PROC / "p1_divisao.parquet")[["id", "ano_grupo"]]
     trat = pd.read_parquet(PROC / "texto_tratado.parquet")[["id", "tem_texto", "texto_limpo"]]
     d = p1.merge(div, on="id").merge(trat, on="id", how="left")
     d["nominal"] = d["nominal"].astype(int)
+    if rotulo == "merito":   # rótulo mérito: contém o principal (D26)
+        assert (d["merito_nominal_mesmo_dia"].astype(int) >= d["nominal"]).all()
+        d["nominal"] = d["merito_nominal_mesmo_dia"].astype(int)
     if entrada == "texto":
         d["entrada"] = d["texto_limpo"].where(d["tem_texto"].fillna(False).astype(bool), "")
     else:
@@ -166,13 +179,19 @@ def carregar(entrada: str) -> pd.DataFrame:
 
 
 def main() -> None:
-    entrada = sys.argv[1] if len(sys.argv) > 1 else ""
-    assert entrada in ("texto", "ementa"), "uso: 25_finetune_p1.py texto|ementa"
+    ap = argparse.ArgumentParser()
+    ap.add_argument("entrada", choices=["texto", "ementa"])
+    ap.add_argument("--rotulo", choices=["principal", "merito"], default="principal",
+                    help="principal = texto principal nominal; merito = nominal de mérito no mesmo dia (D26)")
+    args = ap.parse_args()
+    entrada, rotulo = args.entrada, args.rotulo
+    suf = "_merito" if rotulo == "merito" else ""
+    pasta = PROC / f"finetune_e20{suf}"
     dev = "cuda" if torch.cuda.is_available() else "cpu"
-    print(f"Entrada: {entrada}. Dispositivo: {dev}"
+    print(f"Entrada: {entrada}. Rótulo: {rotulo}. Dispositivo: {dev}"
           + (f" ({torch.cuda.get_device_name(0)})" if dev == "cuda" else " — sem GPU: levaria dias"))
-    PASTA.mkdir(parents=True, exist_ok=True)
-    d = carregar(entrada)
+    pasta.mkdir(parents=True, exist_ok=True)
+    d = carregar(entrada, rotulo)
     tok = AutoTokenizer.from_pretrained(MODELO)
     tok.model_max_length = 10 ** 9  # só para tokenizar o texto inteiro sem aviso; o corte é feito em codificar()
     tem = d["entrada"].str.len() > 0
@@ -182,7 +201,7 @@ def main() -> None:
     longos = sum(len(tok(x, add_special_tokens=False)["input_ids"]) > COMECO + FIM for x in d.loc[tem, "entrada"])
     print(f"Votações desde {INICIO}: {len(d)}; com {entrada}: {int(tem.sum())}; cortados em começo + fim: {longos}")
 
-    info = {"modelo": MODELO, "entrada": entrada, "taxa": TAXA, "epocas": EPOCAS, "lote_efetivo": LOTE * ACUMULA,
+    info = {"modelo": MODELO, "entrada": entrada, "rotulo": rotulo, "taxa": TAXA, "epocas": EPOCAS, "lote_efetivo": LOTE * ACUMULA,
             "aquecimento": AQUECIMENTO, "decaimento": DECAIMENTO, "corte": [COMECO, FIM], "sementes": SEMENTES,
             "dispositivo": dev, "torch": torch.__version__, "treinos": []}
     t_total = time.time()
@@ -190,7 +209,7 @@ def main() -> None:
         tr = np.where(tem & (d["ano_grupo"] < v))[0]
         pr = np.where(tem & (d["ano_grupo"] == v))[0]
         for s in SEMENTES:
-            arq = PASTA / f"{entrada}_{v}_s{s}.parquet"
+            arq = pasta / f"{entrada}_{v}_s{s}.parquet"
             if arq.exists():
                 print(f"{v} s{s}: já existe, pulando")
                 continue
@@ -207,8 +226,8 @@ def main() -> None:
             print(f"{v} s{s}: treino {len(tr)} ({int(d['nominal'].to_numpy()[tr].sum())} nominais), "
                   f"prevê {len(pr)}; perda por época {perdas}; {seg} s")
 
-    partes = [pd.read_parquet(PASTA / f"{entrada}_{v}_s{s}.parquet") for v in ANOS_PREVISTOS for s in SEMENTES]
-    info["treinos"] = [json.loads((PASTA / f"{entrada}_{v}_s{s}.json").read_text(encoding="utf-8"))
+    partes = [pd.read_parquet(pasta / f"{entrada}_{v}_s{s}.parquet") for v in ANOS_PREVISTOS for s in SEMENTES]
+    info["treinos"] = [json.loads((pasta / f"{entrada}_{v}_s{s}.json").read_text(encoding="utf-8"))
                        for v in ANOS_PREVISTOS for s in SEMENTES]
     info["revisao"] = info["treinos"][-1]["revisao"]
     prev = pd.concat(partes, ignore_index=True)
@@ -216,12 +235,12 @@ def main() -> None:
     if len(sem):  # votações sem entrada: linha com p vazio, para o 5.5 saber que existem
         prev = pd.concat([prev, pd.DataFrame({"id": sem["id"], "ano_previsto": sem["ano_grupo"], "semente": -1,
                                               "p": np.nan})], ignore_index=True)
-    prev.to_parquet(PROC / f"p1_finetune_previsoes_{entrada}.parquet", index=False)
+    prev.to_parquet(PROC / f"p1_finetune_previsoes_{entrada}{suf}.parquet", index=False)
     info["data"] = datetime.now().isoformat(timespec="seconds")
     info["minutos_nesta_execucao"] = round((time.time() - t_total) / 60, 1)
-    (PROC / f"finetune_{entrada}_info.json").write_text(json.dumps(info, ensure_ascii=False, indent=2),
-                                                        encoding="utf-8")
-    print(f"\n{len(prev)} linhas em dados/processados/p1_finetune_previsoes_{entrada}.parquet")
+    (PROC / f"finetune_{entrada}{suf}_info.json").write_text(json.dumps(info, ensure_ascii=False, indent=2),
+                                                             encoding="utf-8")
+    print(f"\n{len(prev)} linhas em dados/processados/p1_finetune_previsoes_{entrada}{suf}.parquet")
 
 
 if __name__ == "__main__":

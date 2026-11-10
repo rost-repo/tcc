@@ -1,0 +1,13 @@
+variante,criterio,medida,spearman_media_anos
+estrutura|texto|unico|meta,auroc,palavras,0.7869784929234847
+estrutura|texto|unico|meta,auroc,dispositivos,0.7753751446686549
+estrutura|texto|unico|meta,auroc,normas_citadas,0.7922442781031822
+estrutura|texto|unico|meta,auroc,novas_redacoes,0.648518526612526
+estrutura|texto|unico|meta,auroc,alteracoes,0.6406453204277165
+estrutura|texto|unico|meta,auroc,revogacoes,0.5847849017732062
+tfidf|texto|unico|meta,auroc,palavras,0.8088852564666266
+tfidf|texto|unico|meta,auroc,dispositivos,0.7316303592598249
+tfidf|texto|unico|meta,auroc,normas_citadas,0.6749679916745367
+tfidf|texto|unico|meta,auroc,novas_redacoes,0.4596751771926599
+tfidf|texto|unico|meta,auroc,alteracoes,0.433859988112061
+tfidf|texto|unico|meta,auroc,revogacoes,0.5087140635300736
