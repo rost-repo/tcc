@@ -6,33 +6,51 @@
 <title>Painel P1</title>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <style>
-  :root { --fg:#1d1d1f; --mute:#6b6b70; --line:#e3e3e6; --bg:#fafafa; --card:#fff; --acc:#2f5bd3; }
+  :root { --fg:#16181d; --fg2:#3d4149; --mute:#6b7079; --line:#e4e6ea; --line2:#f0f1f4; --bg:#f4f5f7; --card:#fff;
+          --acc:#2a5bd7; --acc-bg:#eef2fc; --pos:#15803d; --neg:#b42318;
+          --rot-p:#2a78d6; --rot-a:#eb6834; --raio:12px;
+          --sombra:0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06); }
   * { box-sizing:border-box; }
-  body { margin:0; font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--fg); background:var(--bg); }
-  header { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line);
-           display:flex; align-items:center; gap:24px; padding:10px 20px; }
-  header h1 { font-size:16px; margin:0; letter-spacing:-.01em; }
-  header { box-shadow:0 1px 6px rgba(0,0,0,.04); }
-  nav button { border:0; background:none; padding:6px 10px; font:inherit; color:var(--mute); cursor:pointer; border-radius:6px; }
-  nav button.on { color:var(--fg); background:#eef1fb; font-weight:600; }
+  body { margin:0; font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; color:var(--fg);
+         background:var(--bg); -webkit-font-smoothing:antialiased; }
+  header { position:sticky; top:0; z-index:5; background:rgba(255,255,255,.94); backdrop-filter:blur(6px);
+           border-bottom:1px solid var(--line); display:flex; align-items:center; gap:28px; padding:10px 24px; }
+  .marca h1 { font-size:15px; margin:0; letter-spacing:-.01em; font-weight:650; }
+  .marca p { margin:0; font-size:12px; color:var(--mute); white-space:nowrap; }
+  .marca h1 { white-space:nowrap; }
+  .botao { white-space:nowrap; }
+  #nota { max-width:260px; line-height:1.3; }
+  @media (max-width:1500px){ #nota { display:none; } }
+  nav { display:flex; gap:2px; background:#eef0f3; padding:3px; border-radius:10px; }
+  nav button { white-space:nowrap; border:0; background:none; padding:6px 14px; font:inherit; font-weight:500; color:var(--mute);
+               cursor:pointer; border-radius:8px; transition:background .15s, color .15s; }
+  nav button:hover { color:var(--fg); }
+  nav button.on { color:var(--fg); background:#fff; box-shadow:var(--sombra); font-weight:600; }
+  .ferramentas { margin-left:auto; display:flex; align-items:center; gap:12px; }
+  .botao { border:1px solid var(--line); background:#fff; color:var(--fg2); font:inherit; font-size:13px; font-weight:500;
+           padding:6px 12px; border-radius:8px; cursor:pointer; }
+  .botao:hover { border-color:#c9ccd3; color:var(--fg); }
+  .botao.on { background:var(--acc); border-color:var(--acc); color:#fff; }
   main > section { min-width:0; }
-  main { display:grid; grid-template-columns:270px 1fr; gap:16px; padding:16px 20px; }
-  aside { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; align-self:start;
-          position:sticky; top:60px; max-height:calc(100vh - 76px); overflow:auto; }
-  aside h3 { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); margin:14px 0 6px; }
+  main { display:grid; grid-template-columns:260px 1fr; gap:20px; padding:20px 24px; max-width:1680px; margin:0 auto; }
+  aside { background:var(--card); border:1px solid var(--line); border-radius:var(--raio); padding:16px; align-self:start;
+          position:sticky; top:72px; max-height:calc(100vh - 92px); overflow:auto; box-shadow:var(--sombra); }
+  aside h3 { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:16px 0 6px; font-weight:600; }
   aside h3:first-child { margin-top:0; }
-  aside label { display:flex; align-items:center; gap:6px; padding:2px 0; cursor:pointer; }
-  select { width:100%; padding:5px; font:inherit; border:1px solid var(--line); border-radius:6px; background:#fff; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:16px;
-          box-shadow:0 1px 2px rgba(0,0,0,.03); }
-  .card h2 { font-size:15px; margin:0 0 4px; }
-  .card p.sub { margin:0 0 8px; color:var(--mute); }
+  aside label { display:flex; align-items:center; gap:8px; padding:3px 0; cursor:pointer; font-size:13px; color:var(--fg2); }
+  input[type=checkbox] { accent-color:var(--acc); width:15px; height:15px; margin:0; }
+  select, input[type=text], input:not([type]) { width:100%; padding:6px 8px; font:inherit; font-size:13px; border:1px solid var(--line);
+           border-radius:8px; background:#fff; color:var(--fg); }
+  select:focus, input:focus, button:focus-visible { outline:2px solid var(--acc-bg); outline-offset:1px; border-color:var(--acc); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--raio); padding:18px 20px; margin-bottom:20px;
+          box-shadow:var(--sombra); }
+  .card h2 { font-size:15px; margin:0 0 4px; font-weight:650; letter-spacing:-.01em; }
+  .card p.sub { margin:0 0 12px; color:var(--mute); max-width:980px; }
   table { border-collapse:collapse; width:100%; font-size:13px; font-variant-numeric:tabular-nums; }
-  th, td { padding:6px 9px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; vertical-align:top; }
-  th { color:var(--mute); font-weight:600; position:sticky; top:0; background:#f6f7f9; z-index:1;
+  th, td { padding:7px 10px; border-bottom:1px solid var(--line2); text-align:right; white-space:nowrap; vertical-align:top; }
+  th { color:var(--mute); font-weight:600; font-size:12px; position:sticky; top:0; background:#f8f9fb; z-index:1;
        box-shadow:inset 0 -1px 0 var(--line); }
-  tbody tr:nth-child(even) td { background:#fbfbfc; }
-  tbody tr:hover td { background:#eef3ff; }
+  tbody tr:hover td { background:#f5f8ff; }
   th.ordena { cursor:pointer; user-select:none; }
   th.ordena:hover { color:var(--fg); }
   th.ordena::after { content:"⇅"; opacity:.3; margin-left:4px; font-size:11px; }
@@ -40,31 +58,77 @@
   th.ordena.desc::after { content:"▼"; opacity:.9; color:var(--acc); }
   .chip { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; }
   .chip.nom { background:#e8efff; color:#1d4ed8; } .chip.sim { background:#f1f1f3; color:#55565b; }
-  .legenda { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--mute); margin:2px 0 6px; }
+  .chip.mud { background:#fdeee6; color:#b4471b; }
+  .paginas { display:flex; align-items:center; gap:8px; margin:10px 0; font-size:13px; color:var(--mute); }
+  .paginas button { border:1px solid var(--line); background:#fff; border-radius:7px; padding:4px 10px; font:inherit; cursor:pointer; color:var(--fg2); }
+  .paginas button:disabled { opacity:.4; cursor:default; }
+  .paginas select { width:auto; padding:3px 6px; }
+  .legenda { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--mute); margin:2px 0 8px; }
   .legenda span b { color:var(--fg); font-weight:600; }
-  .dica { font-size:12px; color:var(--mute); margin:6px 0 0; }
+  .dica { font-size:12px; color:var(--mute); margin:8px 0 0; }
   td:first-child, th:first-child { text-align:left; white-space:normal; min-width:230px; }
   tr.principal td { font-weight:600; }
-  .pos { color:#1a7f37; } .neg { color:#b42318; }
-  .scroll { overflow:auto; max-height:520px; }
+  .pos { color:var(--pos); } .neg { color:var(--neg); }
+  .scroll { overflow:auto; max-height:520px; border:1px solid var(--line2); border-radius:8px; }
   .row { display:flex; gap:10px; }
   .row > div { flex:1; }
   .mini { font-size:12px; color:var(--mute); }
-  .hidden { display:none; }
+  .hidden { display:none !important; }
   aside label.mini { display:block; padding:0; cursor:default; }
+  /* botões de alternar (no lugar das caixas de seleção) */
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .tg { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:#fff; color:var(--fg2);
+        font:inherit; font-size:12.5px; padding:3px 10px; border-radius:999px; cursor:pointer; line-height:1.5; }
+  .tg:hover { border-color:#c9ccd3; }
+  .tg.on { background:var(--acc-bg); border-color:#b9c8f3; color:#1e3a8a; font-weight:600; }
+  .tg .sw { width:8px; height:8px; border-radius:50%; flex:none; opacity:.35; }
+  .tg.on .sw { opacity:1; }
+  .acoes { float:right; text-transform:none; letter-spacing:0; font-weight:500; }
+  .acoes a { color:var(--acc); cursor:pointer; text-decoration:none; }
+  .acoes a:hover { text-decoration:underline; }
+  .seg { display:flex; background:#eef0f3; padding:3px; border-radius:9px; gap:2px; }
+  .seg button { flex:1; border:0; background:none; font:inherit; font-size:12.5px; color:var(--mute); padding:5px 4px;
+                border-radius:7px; cursor:pointer; white-space:nowrap; }
+  .seg button.on { background:#fff; color:var(--fg); font-weight:600; box-shadow:var(--sombra); }
+  .seg-nota { font-size:11.5px; color:var(--mute); margin-top:5px; }
+  /* indicadores */
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; margin-top:4px; }
+  .kpi { border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:#fcfcfd; }
+  .kpi .r { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); font-weight:600; }
+  .kpi .v { font-size:26px; font-weight:650; letter-spacing:-.02em; font-variant-numeric:tabular-nums; margin-top:2px; }
+  .kpi .d { font-size:12px; color:var(--mute); font-variant-numeric:tabular-nums; }
+  .kpi-linha { display:flex; align-items:center; gap:8px; margin:14px 0 6px; font-weight:600; font-size:13px; color:var(--fg2); }
+  .kpi-linha:first-child { margin-top:0; }
+  .ponto { display:inline-block; width:10px; height:10px; border-radius:50%; }
+  .ponto.losango { border-radius:1px; transform:rotate(45deg); width:9px; height:9px; }
+  .grade2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  /* modo apresentação: sem barra lateral, letras maiores */
+  body.apres { font-size:16px; }
+  body.apres main { grid-template-columns:1fr; max-width:1400px; }
+  body.apres aside, body.apres .dica, body.apres nav { display:none; }
+  body.apres .card { padding:24px 28px; }
+  body.apres .card h2 { font-size:19px; }
+  body.apres .kpi .v { font-size:32px; }
+  body.apres table { font-size:15px; }
+  @media (max-width:1100px){ .grade2 { grid-template-columns:1fr; } }
   @media (max-width:900px){ main { grid-template-columns:1fr; } aside { position:static; max-height:none; } }
+  @media print { header .ferramentas, nav, aside, .dica { display:none; } body { background:#fff; }
+                 main { grid-template-columns:1fr; padding:0; } .card { box-shadow:none; break-inside:avoid; }
+                 .scroll { max-height:none; overflow:visible; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>P1 · texto e votação nominal</h1>
+  <div class="marca"><h1>P1 · O texto votado prevê a disputa?</h1><p>Votações de texto principal de PL e MPV na Câmara · teste 2019–2025</p></div>
   <nav>
     <button data-pag="comparar" class="on">Comparar</button>
+    <button data-pag="rotulos">Rótulos</button>
     <button data-pag="modelo">Por modelo</button>
     <button data-pag="subgrupos">Subgrupos</button>
     <button data-pag="votacoes">Votações</button>
   </nav>
-  <span class="mini" id="nota"></span>
+  <div class="ferramentas"><span class="mini" id="nota"></span>
+    <button class="botao" id="btn-apres" title="Esconde os filtros e aumenta as letras (Esc sai)">Modo apresentação</button></div>
 </header>
 
 <!-- ======================= COMPARAR ======================= -->
@@ -75,23 +139,73 @@
     <label style="margin-top:6px"><input type="checkbox" id="c-anoano"> ver ano a ano (linhas)</label>
     <h3>Métrica</h3>
     <select id="c-metrica"></select>
-    <h3>Grupos</h3>
-    <div id="c-grupos"></div>
-    <h3>Representações</h3>
-    <div id="c-reps"></div>
+    <h3>Rótulo</h3>
+    <div class="seg" id="c-rotulo"><button data-v="p">Texto principal</button><button data-v="a">Mérito</button><button data-v="pa" class="on">Os dois</button></div>
+    <div class="seg-nota" id="c-rotulo-nota"></div>
+    <h3>Baselines <span class="acoes"><a data-alvo="c-bases" data-acao="todos">todos</a> · <a data-alvo="c-bases" data-acao="nenhum">nenhum</a></span></h3>
+    <div class="chips" id="c-bases"></div>
+    <h3>Uso do texto <span class="acoes"><a data-alvo="c-grupos" data-acao="todos">todos</a> · <a data-alvo="c-grupos" data-acao="nenhum">nenhum</a></span></h3>
+    <div class="chips" id="c-grupos"></div>
+    <h3>Representações <span class="acoes"><a data-alvo="c-reps" data-acao="todos">todos</a> · <a data-alvo="c-reps" data-acao="nenhum">nenhum</a></span></h3>
+    <div class="chips" id="c-reps"></div>
     <h3>Ordem</h3>
     <select id="c-ordem"><option value="valor">pelo valor</option><option value="grupo">por grupo</option></select>
   </aside>
   <section>
-    <div class="card"><h2 id="c-titulo"></h2><p class="sub" id="c-sub"></p><div class="legenda"><span>Símbolo = grupo:</span><span><b>■</b> baseline</span><span><b>●</b> só texto</span><span><b>◆</b> modelo único</span><span><b>▲</b> empilhamento</span><span><b>✕</b> ementa</span><span><b>★</b> sobre o tema</span><span><b>✚</b> sobre o relator</span><span><b>⬢</b> combinações</span><span>· barras = IC 95%</span></div><div id="c-graf"></div></div>
+    <div class="card"><h2 id="c-kpi-tit"></h2><p class="sub">TF-IDF em modelo único contra os metadados, no recorte escolhido, em cada forma de medir a disputa. Ganho com IC 95% do bootstrap pareado por proposição.</p><div id="c-kpis"></div></div>
+    <div class="card"><h2 id="c-titulo"></h2><p class="sub" id="c-sub"></p><div class="legenda"><span>Símbolo = grupo:</span><span><b>■</b> baseline</span><span><b>●</b> só texto</span><span><b>◆</b> modelo único</span><span><b>▲</b> empilhamento</span><span><b>✕</b> ementa</span><span><b>★</b> sobre o tema</span><span><b>✚</b> sobre o relator</span><span><b>⬢</b> combinações</span><span>· barras = IC 95%</span><span id="c-leg-alt">· <b>vazado</b> (tracejado no ano a ano) = rótulo mérito</span></div><div id="c-graf"></div></div>
     <div class="card"><h2>Tabela</h2><p class="sub">Acompanha os filtros. Ganho com IC 95% do bootstrap pareado por proposição.</p>
       <div class="scroll" id="c-tab"></div><p class="dica">Clique no título de uma coluna para ordenar; clique de novo para inverter.</p></div>
+    <div class="card"><h2>Métricas de classificação</h2>
+      <p class="sub">Mesmas variantes e recorte da tabela acima. Para virar "disputada" ou "simbólica", a previsão precisa de uma regra de limiar:</p>
+      <div class="row" style="max-width:560px;margin-bottom:10px"><div><select id="c-regra">
+        <option value="fracao_treino">Fração do treino (principal): as mais prováveis de cada ano, na proporção de disputadas dos anos de treino</option>
+        <option value="fracao_real">Fração real do ano (referência): na proporção de disputadas do próprio ano</option>
+        <option value="limiar_validacao">Limiar da validação: probabilidade de maior F1 na validação (degenera no teste temporal)</option>
+      </select></div></div>
+      <p class="sub" id="c-regra-sub"></p>
+      <div class="scroll" id="c-classif"></div>
+      <p class="dica"><b>F1</b>: da classe disputada. <b>MCC</b>: correlação de Matthews, de −1 a 1 (0 = acaso). <b>Revocação</b>: fração das disputadas marcadas; <b>especificidade</b>: fração das simbólicas não marcadas. <b>Marcadas</b>: fração das votações que a regra marca como disputadas. <b>AUROC somada</b>: todas as votações do recorte juntas (a principal é por ano). Referências ao acaso: AUPRC = taxa de disputadas; acurácia de chutar sempre "simbólica" = 1 − taxa; acurácia balanceada = 0,5; MCC = 0.</p></div>
+  </section>
+</main>
+
+<!-- ======================= RÓTULOS ======================= -->
+<main id="pag-rotulos" class="hidden">
+  <aside>
+    <h3>Recorte</h3>
+    <select id="r-recorte"></select>
+    <h3>Métrica</h3>
+    <select id="r-metrica"></select>
+    <h3>Modelos</h3>
+    <div id="r-vars"></div>
+    <h3>Ano a ano</h3>
+    <select id="r-var-ano"></select>
+    <h3>Subgrupos</h3>
+    <select id="r-dim"></select>
+    <select id="r-var-sub" style="margin-top:6px"></select>
+  </aside>
+  <section>
+    <div class="card"><h2>Dois jeitos de medir a disputa</h2>
+      <p class="sub"><b>Texto principal:</b> a votação do texto principal foi nominal. <b>Mérito:</b> a proposição teve alguma votação nominal de mérito no mesmo dia (o texto principal, um destaque ou uma emenda); inclui todos os casos do rótulo texto principal e soma os textos aprovados no simbólico com disputa nominal em trechos. Mesmos modelos, divisão, validação e bootstrap: só o rótulo muda.</p>
+      <div id="r-kpis"></div></div>
+    <div class="card"><h2 id="r-titulo"></h2><p class="sub" id="r-sub"></p>
+      <div class="legenda"><span><span class="ponto" style="background:var(--rot-p)"></span> <b>Texto principal</b></span><span><span class="ponto losango" style="background:var(--rot-a)"></span> <b>Mérito</b></span><span>· barras = IC 95%</span></div>
+      <div id="r-graf"></div></div>
+    <div class="card"><h2>Tabela</h2><p class="sub">Os dois rótulos lado a lado. "Diferença" = ganho no rótulo mérito menos ganho no rótulo texto principal (só o valor; os testes têm rótulos diferentes). O Brier cru depende da taxa de disputadas e não se compara entre rótulos: para isso, use o ganho no Brier (sobre os metadados do mesmo rótulo) ou compare com o chute constante na taxa do recorte, Brier = taxa × (1 − taxa), na última linha. O chute sabe a taxa do teste, então é uma referência otimista.</p>
+      <div class="scroll" id="r-tab"></div></div>
+    <div class="grade2">
+      <div class="card"><h2 id="r-ano-tit"></h2><p class="sub">AUROC em cada ano de teste. Linha cheia = modelo; pontilhada = metadados no mesmo rótulo.</p><div id="r-ano"></div></div>
+      <div class="card"><h2 id="r-sub-tit"></h2><p class="sub" id="r-sub-sub"></p><div id="r-subg"></div></div>
+    </div>
+    <div class="card"><h2>Taxa de disputa por ano nos subgrupos</h2><p class="sub">Todas as votações da P1 desde 2015 (treino e teste). Cor = categoria; linha cheia e ● = rótulo texto principal, tracejada e ◆ = rótulo mérito. Faixa cinza = anos de teste.</p><div id="r-taxa"></div></div>
   </section>
 </main>
 
 <!-- ======================= POR MODELO ======================= -->
 <main id="pag-modelo" class="hidden">
   <aside>
+    <h3>Rótulo</h3>
+    <div class="seg" id="m-rot"><button data-v="p" class="on">Texto principal</button><button data-v="a">Mérito</button><button data-v="pa">Os dois</button></div>
     <h3>Modelo</h3>
     <select id="m-rep"></select>
     <h3>Recorte</h3>
@@ -116,12 +230,17 @@
 <!-- ======================= SUBGRUPOS ======================= -->
 <main id="pag-subgrupos" class="hidden">
   <aside>
+    <h3>Rótulo</h3>
+    <div class="seg" id="s-rot"><button data-v="p" class="on">Texto principal</button><button data-v="a">Mérito</button></div>
+    <div class="seg-nota" id="s-rot-nota"></div>
     <h3>Dividir por</h3>
     <select id="s-dim"></select>
     <h3>Recorte</h3>
     <select id="s-recorte"></select>
     <h3>Métrica</h3>
-    <select id="s-metrica"><option value="g_meta">Ganho de AUROC/ano sobre os metadados</option><option value="auroc">AUROC por ano</option></select>
+    <select id="s-metrica"><optgroup label="Dentro da categoria"><option value="g_meta">Ganho de AUROC/ano sobre os metadados</option><option value="auroc">AUROC por ano</option></optgroup>
+      <optgroup label="No contexto do ano"><option value="g_ctx">Ganho de AUROC no contexto do ano</option><option value="auroc_ctx">AUROC no contexto do ano</option></optgroup></select>
+    <div class="seg-nota"><b>Dentro da categoria</b>: só as votações da categoria, comparadas entre si. <b>No contexto do ano</b>: as votações da categoria comparadas com todas as do mesmo ano (pares com pelo menos uma da categoria); conta também se o modelo sabe que a categoria é mais ou menos disputada que as outras.</div>
     <h3>Modelos</h3>
     <div id="s-vars"></div>
   </aside>
@@ -130,7 +249,7 @@
     <div class="card"><h2>Tabela</h2><p class="sub">n e nominais são do recorte. "Anos" = quantos anos de teste têm nominais e simbólicas dentro da categoria (a AUROC por ano só existe nesses). Categorias com menos de 10 votações ou 5 nominais ficam fora.</p>
       <div class="scroll" id="s-tab"></div><p class="dica">Clique no título de uma coluna para ordenar; clique de novo para inverter.</p></div>
     <div class="card"><h2>Taxa de nominais por ano em cada categoria</h2><p class="sub">Todas as votações da P1 desde 2015 (treino e teste). Mostra se o padrão que o modelo aprendeu mudou. Faixa cinza = anos de teste.</p><div id="s-taxa"></div></div>
-    <div class="card"><h2>AUROC dentro da categoria, ano a ano</h2><p class="sub" id="s-ano-sub"></p>
+    <div class="card"><h2>AUROC ano a ano</h2><p class="sub" id="s-ano-sub"></p>
       <div class="row" style="max-width:420px;margin-bottom:8px"><div><select id="s-ano-var"></select></div></div>
       <div class="scroll" id="s-ano"></div></div>
   </section>
@@ -139,6 +258,9 @@
 <!-- ======================= VOTAÇÕES ======================= -->
 <main id="pag-votacoes" class="hidden">
   <aside>
+    <h3>Rótulo</h3>
+    <div class="seg" id="v-rot"><button data-v="p" class="on">Texto principal</button><button data-v="a">Mérito</button></div>
+    <div class="seg-nota">Muda o resultado real, as previsões (cada modelo treinado no seu rótulo) e o acerto.</div>
     <h3>Comparar</h3>
     <label class="mini">Modelo A</label><select id="v-a"></select>
     <label class="mini" style="margin-top:6px">Modelo B</label><select id="v-b"></select>
@@ -150,7 +272,8 @@
       <option value="ambos_erro">os dois erraram</option>
     </select>
     <h3>Resultado real</h3>
-    <select id="v-res"><option value="">todas</option><option value="1">nominais</option><option value="0">simbólicas</option></select>
+    <select id="v-res"><option value="">todas</option><option value="1">disputadas</option><option value="0">simbólicas</option>
+      <option value="mudou">mudaram (simbólicas no texto principal, disputadas no mérito)</option></select>
     <h3>Ano</h3>
     <select id="v-ano"></select>
     <h3>Buscar</h3>
@@ -165,10 +288,11 @@
   </aside>
   <section>
     <div class="card"><h2 id="v-titulo"></h2>
-      <p class="sub">Posição no ano = percentil da previsão entre as votações do mesmo ano (100% = a mais provável de ir a nominal). É o que a AUROC mede. Acerto: em cada ano, as k votações mais prováveis contam como "prevista nominal", com k = quantas nominais o ano teve de fato (em 2021, as 62 primeiras). Sem limiar, então vale para qualquer modelo do mesmo jeito.</p>
+      <p class="sub">Posição no ano = percentil da previsão entre as votações do mesmo ano (100% = a mais provável de ser disputada). É o que a AUROC mede. Acerto: em cada ano, as k votações mais prováveis contam como "prevista disputada", com k = quantas foram disputadas naquele ano no rótulo escolhido. Sem limiar, então vale para qualquer modelo do mesmo jeito. A etiqueta <span class="chip mud">mudou</span> marca as votações simbólicas no texto principal e disputadas no mérito.</p>
       <p class="mini" id="v-resumo"></p><p class="dica" style="margin-bottom:8px">Clique no título de uma coluna para reordenar as votações mostradas.</p>
+      <div class="paginas" id="v-pag-cima"></div>
       <div class="scroll" id="v-tab" style="max-height:none"></div>
-      <p class="mini" id="v-mais"></p></div>
+      <div class="paginas" id="v-pag-baixo"></div></div>
   </section>
 </main>
 
@@ -182,6 +306,7 @@ const pct = (x, d=1) => x == null ? "—" : sgn(100 * x, d) + "%";
 const V = Object.fromEntries(D.variantes.map(v => [v.id, v]));
 const M = {}; D.metricas.forEach(m => { (M[m.v] ||= {})[m.recorte] = m; });
 const ANOS = ["2019","2020","2021","2022","2023","2024","2025"];
+const META = "baseline|-|-|meta";
 const GRUPOS = ["Baselines","Só texto","Modelo único","Empilhamento","Ementa","Sobre o tema","Sobre o relator","Combinações"];
 const GRUPOS_PADRAO = ["Baselines","Só texto","Modelo único"];
 const REPS = ["Baseline","TF-IDF","Estrutura","e5","Tópicos","Fine-tuning","TF-IDF + estrutura","e5 + estrutura","Tópicos + estrutura",
@@ -194,19 +319,33 @@ const COR = {"Baseline":"#8a8a8f","TF-IDF":"#2f5bd3","Estrutura":"#d97706","e5":
 const COR_BASE = {"meta":"#55565b","meta_relator":"#a0522d","meta_tema":"#8a9a2b","constante":"#c2c2c7","taxa_recente":"#1d1d1f"};
 const PALETA = ["#2f5bd3","#d97706","#0f9d76","#d63c5e","#9b51e0","#0891b2","#a16207","#be185d","#4d7c0f","#7c3aed","#ea580c","#0369a1"];
 let corLocal = null;   // na página Por modelo, cada variante ganha uma cor própria
-const cor = v => V[v].rep === "baseline" ? COR_BASE[V[v].base] : (corLocal && corLocal[v]) || COR[V[v].rep_nome];
+const cor = v => V[v].rep === "baseline" ? COR_BASE[V[v].base] : (corLocal && corLocal[v.replace(/^alt:/, "")]) || COR[V[v].rep_nome];
+// seletor de rótulo genérico (botões data-v dentro de .seg)
+function segRotulo(id, onchange) {
+  const el = document.getElementById(id);
+  if (!D.rotulo_alt) el.querySelectorAll('[data-v="a"], [data-v="pa"]').forEach(b => b.disabled = true);
+  el.querySelectorAll("button").forEach(b => b.onclick = () => {
+    if (b.disabled) return;
+    el.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); onchange(); });
+  return () => el.querySelector(".on").dataset.v;
+}
 const SIMB = {"Baselines":"square","Só texto":"circle","Modelo único":"diamond","Empilhamento":"triangle-up",
               "Ementa":"x","Sobre o tema":"star","Sobre o relator":"cross","Combinações":"hexagon"};
 const METRICAS = {
-  auroc:   {nome:"AUROC por ano", campo:"auroc", ic:null, ref:0.5, f:fmt},
-  g_meta:  {nome:"Ganho de AUROC/ano sobre os metadados", campo:"g_meta", ic:"g_meta", ref:0, f:sgn},
-  g_base:  {nome:"Ganho de AUROC/ano sobre o próprio baseline", campo:"g_base", ic:"g_base", ref:0, f:sgn},
-  brier:   {nome:"Brier (menor é melhor)", campo:"brier", ic:null, ref:null, f:fmt},
-  gb_meta: {nome:"Ganho no Brier sobre os metadados", campo:"gb_meta", ic:"gb_meta", ref:0, f:pct},
+  auroc:   {nome:"AUROC por ano", curto:"AUROC", campo:"auroc", ic:null, ref:0.5, f:fmt},
+  g_meta:  {nome:"Ganho de AUROC/ano sobre os metadados", curto:"Ganho s/ metadados", campo:"g_meta", ic:"g_meta", ref:0, f:sgn},
+  g_base:  {nome:"Ganho de AUROC/ano sobre o próprio baseline", curto:"Ganho s/ baseline", campo:"g_base", ic:"g_base", ref:0, f:sgn},
+  auprc:   {nome:"AUPRC por ano", curto:"AUPRC", campo:"auprc", ic:null, ref:null, f:fmt},
+  g_ap:    {nome:"Ganho de AUPRC/ano sobre os metadados", curto:"Ganho AUPRC s/ metadados", campo:"ga_meta", ic:"ga_meta", ref:0, f:sgn},
+  brier:   {nome:"Brier (menor é melhor)", curto:"Brier", campo:"brier", ic:null, ref:null, f:fmt},
+  gb_meta: {nome:"Ganho no Brier sobre os metadados", curto:"Ganho no Brier", campo:"gb_meta", ic:"gb_meta", ref:0, f:pct},
 };
-const LAYOUT = {margin:{l:10,r:20,t:10,b:40}, font:{family:"system-ui, sans-serif", size:12},
-                paper_bgcolor:"#fff", plot_bgcolor:"#fff", hoverlabel:{align:"left"}};
-const CFG = {displaylogo:false, responsive:true, modeBarButtonsToRemove:["lasso2d","select2d"]};
+const LAYOUT = {margin:{l:10,r:20,t:10,b:40}, font:{family:"Inter, Segoe UI, system-ui, sans-serif", size:12, color:"#3d4149"},
+                paper_bgcolor:"#fff", plot_bgcolor:"#fff",
+                hoverlabel:{align:"left", bgcolor:"#fff", bordercolor:"#e4e6ea", font:{color:"#16181d", size:12}}};
+// exportar em PNG em alta resolução (botão da câmera no canto do gráfico), pronto para slides
+const CFG = {displaylogo:false, responsive:true, modeBarButtonsToRemove:["lasso2d","select2d","autoScale2d"],
+             toImageButtonOptions:{format:"png", scale:3, filename:"painel_p1"}};
 function opcoes(sel, itens, valor) {
   sel.innerHTML = itens.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
   if (valor != null) sel.value = valor;
@@ -216,16 +355,19 @@ function checks(div, itens, marcados, onchange) {
   div.querySelectorAll("input").forEach(i => i.onchange = onchange);
 }
 const marcados = div => [...div.querySelectorAll("input:checked")].map(i => i.value);
-const desc = v => V[v].rotulo + (V[v].principal ? "  ★ principal" : "");
+// com os dois rótulos na tela, as variantes da rótulo texto principal também levam o nome do rótulo
+let rotuloNoNome = false;
+const desc = v => V[v].rotulo + (rotuloNoNome && !V[v].alt ? " · texto principal" : "") +
+  (V[v].principal ? "  ★ principal" : "");
 
 // ---------------------------------------------------------------- gráficos genéricos
-function floresta(div, vs, recorte, met) {
+function floresta(div, vs, recorte, met, metaRef = "baseline|-|-|meta") {
   const mm = METRICAS[met];
   const linhas = vs.map(v => ({v, m: (M[v] || {})[recorte]})).filter(o => o.m && o.m[mm.campo] != null);
   const y = linhas.map(o => desc(o.v));
   const x = linhas.map(o => o.m[mm.campo]);
   const tr = {type:"scatter", mode:"markers", x, y, orientation:"h",
-    marker:{size:11, color:linhas.map(o => cor(o.v)), symbol:linhas.map(o => SIMB[V[o.v].grupo]),
+    marker:{size:11, color:linhas.map(o => cor(o.v)), symbol:linhas.map(o => SIMB[V[o.v].grupo] + (V[o.v].alt ? "-open" : "")),
             line:{width:1, color:"#fff"}},
     hovertemplate: linhas.map(o => hover(o.v, o.m)), name:""};
   if (mm.ic) {
@@ -235,7 +377,7 @@ function floresta(div, vs, recorte, met) {
   }
   const shapes = mm.ref == null ? [] : [{type:"line", x0:mm.ref, x1:mm.ref, yref:"paper", y0:0, y1:1,
     line:{dash:"dot", color:"#888", width:1}}];
-  const meta = (M["baseline|-|-|meta"] || {})[recorte];
+  const meta = (M[metaRef] || {})[recorte];
   if (met === "auroc" && meta) shapes.push({type:"line", x0:meta.auroc, x1:meta.auroc, yref:"paper", y0:0, y1:1,
     line:{dash:"dash", color:"#8a8a8f", width:1}});
   Plotly.react(div, [tr], {...LAYOUT, height: Math.max(220, 26 * linhas.length + 60), shapes,
@@ -247,17 +389,18 @@ function linhasAno(div, vs, met) {
   const mm = METRICAS[met];
   const traces = vs.map(v => ({type:"scatter", mode:"lines+markers", name:V[v].rotulo,
     x: ANOS, y: ANOS.map(a => ((M[v] || {})[a] || {})[mm.campo] ?? null),
-    line:{color:cor(v), width: V[v].principal ? 3 : 1.6, dash: V[v].grupo === "Baselines" ? "dot" : "solid"},
-    marker:{symbol:SIMB[V[v].grupo], size:7},
+    line:{color:cor(v), width: V[v].principal ? 3 : 1.6, dash: V[v].alt ? "dash" : V[v].grupo === "Baselines" ? "dot" : "solid"},
+    marker:{symbol:SIMB[V[v].grupo] + (V[v].alt ? "-open" : ""), size:7},
     hovertemplate: ANOS.map(a => hover(v, (M[v] || {})[a] || {}, a))}));
   const shapes = mm.ref == null ? [] : [{type:"line", xref:"paper", x0:0, x1:1, y0:mm.ref, y1:mm.ref, line:{dash:"dot", color:"#888", width:1}}];
   Plotly.react(div, traces, {...LAYOUT, height:420, shapes, legend:{orientation:"h", y:-0.18},
-    yaxis:{gridcolor:"#eee", title:mm.nome, automargin:true, tickformat: met === "gb_meta" ? ".0%" : ".3f"}, xaxis:{type:"category"}}, CFG);
+    yaxis:{gridcolor:"#eee", title:mm.curto, automargin:true, tickformat: met === "gb_meta" ? ".0%" : ".3f"}, xaxis:{type:"category"}}, CFG);
 }
 function hover(v, m, ano) {
   const r = [`<b>${V[v].rotulo}</b>${ano ? " · " + ano : ""}`, `AUROC/ano: ${fmt(m.auroc)}`];
   if (m.g_meta != null) r.push(`ganho s/ metadados: ${sgn(m.g_meta)} [${sgn(m.g_meta_lo)}; ${sgn(m.g_meta_hi)}] · ${fmt(100 * m.g_meta_frac, 0)}% > 0`);
-  if (m.g_base != null && V[v].ref !== "baseline|-|-|meta") r.push(`ganho s/ ${V[V[v].ref].rotulo.toLowerCase()}: ${sgn(m.g_base)} [${sgn(m.g_base_lo)}; ${sgn(m.g_base_hi)}]`);
+  if (m.g_base != null && !V[v].ref.endsWith("baseline|-|-|meta")) r.push(`ganho s/ ${V[V[v].ref].rotulo.toLowerCase()}: ${sgn(m.g_base)} [${sgn(m.g_base_lo)}; ${sgn(m.g_base_hi)}]`);
+  if (m.auprc != null) r.push(`AUPRC/ano: ${fmt(m.auprc)}` + (m.ga_meta != null ? ` (ganho ${sgn(m.ga_meta)} [${sgn(m.ga_meta_lo)}; ${sgn(m.ga_meta_hi)}])` : ""));
   r.push(`Brier: ${fmt(m.brier)}` + (m.gb_meta != null ? ` (ganho ${pct(m.gb_meta)})` : ""));
   if (m.n) r.push(`${m.n} votações, ${m.nominais} nominais`);
   return r.join("<br>") + "<extra></extra>";
@@ -266,11 +409,33 @@ function tabela(div, vs, recorte) {
   const linhas = vs.map(v => ({v, m:(M[v] || {})[recorte]})).filter(o => o.m);
   const ic = (m, k, f=sgn) => m[k] == null ? "—" :
     `<span class="${m[k + "_lo"] > 0 ? "pos" : m[k + "_hi"] < 0 ? "neg" : ""}">${f(m[k])}</span> <span class="mini">[${f(m[k + "_lo"])}; ${f(m[k + "_hi"])}]</span>`;
-  div.innerHTML = `<table><thead><tr><th>Variante</th><th>Grupo</th><th>AUROC/ano</th><th>Ganho s/ metadados</th>
-    <th>% reamostras &gt; 0</th><th>Ganho s/ próprio baseline</th><th>Brier</th><th>Ganho no Brier</th></tr></thead><tbody>` +
-    linhas.map(({v, m}) => `<tr class="${V[v].principal ? "principal" : ""}"><td>${desc(v)}</td><td>${V[v].grupo}</td>
+  div.innerHTML = `<table><thead><tr><th>Variante</th><th>Rótulo</th><th>Grupo</th><th>AUROC/ano</th><th>Ganho s/ metadados</th>
+    <th>% reamostras &gt; 0</th><th>Ganho s/ próprio baseline</th><th>AUPRC/ano</th><th>Ganho AUPRC s/ metadados</th><th>Brier</th><th>Ganho no Brier</th></tr></thead><tbody>` +
+    linhas.map(({v, m}) => `<tr class="${V[v].principal ? "principal" : ""}"><td>${desc(v)}</td><td>${V[v].alt ? "mérito" : "texto principal"}</td><td>${V[v].grupo}</td>
       <td>${fmt(m.auroc)}</td><td>${ic(m, "g_meta")}</td><td>${m.g_meta_frac == null ? "—" : fmt(100 * m.g_meta_frac, 0) + "%"}</td>
-      <td>${V[v].ref === "baseline|-|-|meta" ? "—" : ic(m, "g_base")}</td><td>${fmt(m.brier)}</td><td>${ic(m, "gb_meta", pct)}</td></tr>`).join("") +
+      <td>${V[v].ref.endsWith("baseline|-|-|meta") ? "—" : ic(m, "g_base")}</td><td>${fmt(m.auprc ?? null)}</td><td>${ic(m, "ga_meta")}</td>
+      <td>${fmt(m.brier)}</td><td>${ic(m, "gb_meta", pct)}</td></tr>`).join("") +
+    `</tbody></table>`;
+}
+
+// ---------------------------------------------------------------- métricas de classificação
+const CL = {}; (D.classif || []).forEach(m => { ((CL[m.v] ||= {})[m.recorte] ||= {})[m.regra] = m; });
+const COLS_CL = [["f1", "F1"], ["f1_macro", "F1 macro"], ["mcc", "MCC"], ["precisao", "Precisão"], ["revocacao", "Revocação"],
+  ["especificidade", "Especificidade"], ["acuracia", "Acurácia"], ["acuracia_balanceada", "Acurácia balanceada"],
+  ["auroc", "AUROC somada"], ["brier", "Brier"], ["log_loss", "Log loss"]];
+const SUB_REGRA = {
+  fracao_treino: "Em cada ano de teste, as votações de maior previsão são marcadas como disputadas, na mesma proporção de disputadas dos anos de treino daquele ano. Não usa nada do teste e todos os modelos marcam a mesma quantidade: a diferença entre eles é só a ordenação.",
+  fracao_real: "Igual, mas na proporção real de disputadas do ano de teste. Usa a taxa do teste (não serve como regra de uso); mede quantas disputadas o modelo acerta quando sabe quantas são. Aqui precisão = revocação = F1.",
+  limiar_validacao: "Limiar de probabilidade que deu o maior F1 na validação interna. Como a taxa de disputadas muda muito entre os anos, ele tende a marcar quase tudo ou quase nada: os números medem a regra, não o modelo."};
+function tabelaClassif(div, vs, recorte) {
+  const regra = document.getElementById("c-regra").value;
+  document.getElementById("c-regra-sub").textContent = SUB_REGRA[regra];
+  const linhas = vs.map(v => ({v, m: ((CL[v] || {})[recorte] || {})[regra]})).filter(o => o.m);
+  div.innerHTML = `<table><thead><tr><th>Variante</th><th>Rótulo</th><th>Taxa de disputadas</th><th>Marcadas</th>${COLS_CL.map(([, t]) => `<th>${t}</th>`).join("")}
+    ${regra === "limiar_validacao" ? "<th>Limiar médio</th>" : ""}</tr></thead><tbody>` +
+    linhas.map(({v, m}) => `<tr class="${V[v].principal ? "principal" : ""}"><td>${desc(v)}</td><td>${V[v].alt ? "mérito" : "texto principal"}</td>
+      <td>${fmt(100 * m.taxa, 1)}%</td><td>${fmt(100 * m.marcadas, 1)}%</td>${COLS_CL.map(([k]) => `<td>${fmt(m[k] ?? null)}</td>`).join("")}
+      ${regra === "limiar_validacao" ? `<td>${fmt(m.limiar_medio ?? null, 2)}</td>` : ""}</tr>`).join("") +
     `</tbody></table>`;
 }
 
@@ -278,25 +443,81 @@ function tabela(div, vs, recorte) {
 const cRec = document.getElementById("c-recorte"), cMet = document.getElementById("c-metrica");
 opcoes(cRec, D.recortes.map(r => [r, r]), "Teste 2019–2025");
 opcoes(cMet, Object.entries(METRICAS).map(([k, m]) => [k, m.nome]), "g_meta");
-const repsPresentes = [...REPS, ...new Set(D.variantes.map(v => v.rep_nome))].filter((r, i, a) => a.indexOf(r) === i && D.variantes.some(v => v.rep_nome === r));
-checks(document.getElementById("c-grupos"), GRUPOS.filter(g => D.variantes.some(v => v.grupo === g)), GRUPOS_PADRAO, desenharComparar);
-checks(document.getElementById("c-reps"), repsPresentes, repsPresentes, desenharComparar);
-[cRec, cMet, document.getElementById("c-anoano"), document.getElementById("c-ordem")].forEach(e => e.onchange = desenharComparar);
+// As variantes do rótulo "rótulo mérito" (26 e 27 com --rotulo merito) entram como cópias com id "alt:<id>", com as próprias métricas.
+if (D.rotulo_alt) D.rotulo_alt.variantes.forEach(v => {
+  if (!V[v]) return;
+  const id = "alt:" + v;
+  V[id] = {...V[v], id, alt:true, principal:false, rotulo: V[v].rotulo + " · mérito", ref: "alt:" + V[v].ref};
+  M[id] = {}; D.rotulo_alt.metricas.filter(m => m.v === v).forEach(m => { M[id][m.recorte] = m; });
+});
+// botões de alternar: [valor, texto, cor da bolinha]
+function alternar(div, itens, ligados, onchange) {
+  div.innerHTML = itens.map(([v, t, c]) => `<button type="button" class="tg ${ligados.includes(v) ? "on" : ""}" data-v="${v}">${c ? `<span class="sw" style="background:${c}"></span>` : ""}${t}</button>`).join("");
+  div.querySelectorAll(".tg").forEach(b => b.onclick = () => { b.classList.toggle("on"); onchange(); });
+}
+const ligados = div => [...div.querySelectorAll(".tg.on")].map(b => b.dataset.v);
+document.querySelectorAll(".acoes a").forEach(a => a.onclick = () => {
+  document.querySelectorAll(`#${a.dataset.alvo} .tg`).forEach(b => b.classList.toggle("on", a.dataset.acao === "todos"));
+  desenharComparar();
+});
+const cBases = document.getElementById("c-bases"), cGrupos = document.getElementById("c-grupos"), cReps = document.getElementById("c-reps"),
+      cRot = document.getElementById("c-rotulo");
+const ORDEM_BASES = ["meta", "meta_relator", "meta_tema", "taxa_recente", "constante"];
+const BASE_NOME = {meta:"Metadados", meta_relator:"Metadados + relator", meta_tema:"Metadados + tema",
+                   taxa_recente:"Taxa recente", constante:"Constante"};
+alternar(cBases, ORDEM_BASES.filter(b => D.variantes.some(v => v.rep === "baseline" && v.base === b)).map(b => [b, BASE_NOME[b], COR_BASE[b]]),
+         ["meta"], desenharComparar);
+alternar(cGrupos, GRUPOS.filter(g => g !== "Baselines" && D.variantes.some(v => v.grupo === g)).map(g => [g, g]),
+         GRUPOS_PADRAO, desenharComparar);
+const repsPresentes = [...REPS, ...new Set(D.variantes.map(v => v.rep_nome))]
+  .filter((r, i, a) => a.indexOf(r) === i && r !== "Baseline" && D.variantes.some(v => v.rep_nome === r));
+alternar(cReps, repsPresentes.map(r => [r, r, COR[r] || "#999"]), repsPresentes, desenharComparar);
+if (!D.rotulo_alt) cRot.querySelectorAll('[data-v="a"], [data-v="pa"]').forEach(b => b.disabled = true);
+cRot.querySelectorAll("button").forEach(b => b.onclick = () => {
+  cRot.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); desenharComparar(); });
+[cRec, cMet, document.getElementById("c-anoano"), document.getElementById("c-ordem"), document.getElementById("c-regra")].forEach(e => e.onchange = desenharComparar);
 
+const PRINCIPAL = (D.variantes.find(v => v.principal) || {}).id;
+function kpiHtml(r, v, d) { return `<div class="kpi"><div class="r">${r}</div><div class="v">${v}</div><div class="d">${d}</div></div>`; }
+function kpisDe(MM, rec) {
+  const b = (MM[META] || {})[rec], t = (MM[PRINCIPAL] || {})[rec];
+  if (!b || !t) return "";
+  const icCls = t.g_meta_lo > 0 ? "pos" : t.g_meta_hi < 0 ? "neg" : "";
+  return kpiHtml("Votações no recorte", t.n.toLocaleString("pt-BR"), `${t.nominais} disputadas (${fmt(100 * t.nominais / t.n, 1)}%)`) +
+    kpiHtml("AUROC/ano · metadados", fmt(b.auroc), "baseline sem texto") +
+    kpiHtml("AUROC/ano · com texto", fmt(t.auroc), V[PRINCIPAL].rep_nome + " · modelo único") +
+    kpiHtml("Ganho do texto", `<span class="${icCls}">${sgn(t.g_meta)}</span>`, `IC 95% [${sgn(t.g_meta_lo)}; ${sgn(t.g_meta_hi)}] · ${fmt(100 * t.g_meta_frac, 0)}% das reamostras &gt; 0`);
+}
 function desenharComparar() {
-  const gs = marcados(document.getElementById("c-grupos")), rs = marcados(document.getElementById("c-reps"));
+  const rot = cRot.querySelector(".on").dataset.v;
+  const MAlt = {}; Object.keys(V).filter(k => V[k].alt).forEach(k => { MAlt[k.slice(4)] = M[k]; });
+  const kp = {p: ["p"], a: ["a"], pa: ["p", "a"]}[rot];
+  document.getElementById("c-kpi-tit").textContent = "Resultado · " + cRec.value;
+  rotuloNoNome = rot === "pa";
+  document.getElementById("c-kpis").innerHTML = kp.map(k => (kp.length > 1 ?
+      `<div class="kpi-linha"><span class="ponto ${k === "a" ? "losango" : ""}" style="background:${k === "a" ? "#eb6834" : "#2a78d6"}"></span>${k === "a" ? "Mérito" : "Texto principal"}</div>` : "") +
+    `<div class="kpis">${kpisDe(k === "a" ? MAlt : M, cRec.value)}</div>`).join("");
+  document.getElementById("c-leg-alt").classList.toggle("hidden", rot !== "pa");
+  const nAlt = Object.keys(V).filter(k => V[k].alt).length;
+  document.getElementById("c-rotulo-nota").textContent = rot === "p" ? "" :
+    `O rótulo mérito tem só as ${nAlt} variantes já rodadas com ele.`;
+  const bs = ligados(cBases), gs = ligados(cGrupos), rs = ligados(cReps);
   const met = cMet.value, rec = cRec.value, anoano = document.getElementById("c-anoano").checked;
-  let vs = D.variantes.filter(v => gs.includes(v.grupo) && rs.includes(v.rep_nome)).map(v => v.id);
+  let vs = Object.values(V).filter(v => v.alt ? rot !== "p" : rot !== "a")
+    .filter(v => v.rep === "baseline" ? bs.includes(v.base) : gs.includes(v.grupo) && rs.includes(v.rep_nome)).map(v => v.id);
   const campo = METRICAS[met].campo;
+  const semAlt = id => id.replace(/^alt:/, "");
   if (document.getElementById("c-ordem").value === "valor")
     vs.sort((a, b) => (((M[b] || {})[rec] || {})[campo] ?? -9) - (((M[a] || {})[rec] || {})[campo] ?? -9));
-  else vs.sort((a, b) => GRUPOS.indexOf(V[a].grupo) - GRUPOS.indexOf(V[b].grupo) || REPS.indexOf(V[a].rep_nome) - REPS.indexOf(V[b].rep_nome));
+  else vs.sort((a, b) => GRUPOS.indexOf(V[a].grupo) - GRUPOS.indexOf(V[b].grupo) || REPS.indexOf(V[a].rep_nome) - REPS.indexOf(V[b].rep_nome)
+    || ORDEM_BASES.indexOf(V[a].base) - ORDEM_BASES.indexOf(V[b].base) || semAlt(a).localeCompare(semAlt(b)) || (V[a].alt ? 1 : 0) - (V[b].alt ? 1 : 0));
   document.getElementById("c-titulo").textContent = METRICAS[met].nome + (anoano ? " · ano a ano" : " · " + rec);
   document.getElementById("c-sub").textContent = anoano
     ? "Uma linha por variante. Passe o mouse num ponto para ver o intervalo do ganho naquele ano."
     : "Cor = representação. Na AUROC, a linha tracejada cinza marca os metadados e a pontilhada o acaso (0,5).";
-  if (anoano) linhasAno("c-graf", vs, met); else floresta("c-graf", vs, rec, met);
+  if (anoano) linhasAno("c-graf", vs, met); else floresta("c-graf", vs, rec, met, rot === "a" ? "alt:baseline|-|-|meta" : "baseline|-|-|meta");
   tabela(document.getElementById("c-tab"), vs, rec);
+  tabelaClassif(document.getElementById("c-classif"), vs, rec);
 }
 
 // ---------------------------------------------------------------- página Por modelo
@@ -317,8 +538,14 @@ function variantesDe(rep) {
     || (r === "mudança" && ["mudanca", "novo", "tfidf+mudanca", "tfidf+novo"].includes(v.rep))).map(v => v.id);
   return ["baseline|-|-|meta", ...proprias];
 }
+const rotModelo = segRotulo("m-rot", () => { montarVariantes(); desenharModelo(); });
+function variantesRot(rep) {
+  const vs = variantesDe(rep), r = rotModelo();
+  const alt = vs.map(v => "alt:" + v).filter(v => V[v]);
+  return r === "p" ? vs : r === "a" ? alt : vs.flatMap(v => V["alt:" + v] ? [v, "alt:" + v] : [v]);
+}
 function montarVariantes() {
-  const vs = variantesDe(mRep.value);
+  const vs = variantesRot(mRep.value);
   const div = document.getElementById("m-vars");
   div.innerHTML = vs.map(v => `<label><input type="checkbox" value="${v}" checked> ${V[v].rotulo}</label>`).join("");
   div.querySelectorAll("input").forEach(i => i.onchange = desenharModelo);
@@ -328,13 +555,21 @@ function desenharModelo() {
   const vs = marcados(document.getElementById("m-vars"));
   corLocal = Object.fromEntries(variantesDe(rep).filter(v => V[v].rep !== "baseline").map((v, i) => [v, PALETA[i % PALETA.length]]));
   document.getElementById("m-titulo").textContent = `${mRep.selectedOptions[0].text} · ${METRICAS[met].nome} · ${rec}`;
-  document.getElementById("m-sub").textContent = "Todas as variantes deste modelo, mais os metadados como referência. Desmarque à esquerda para esconder.";
-  floresta("m-graf", vs, rec, met);
+  const r = rotModelo();
+  rotuloNoNome = r === "pa";
+  document.getElementById("m-sub").textContent = "Todas as variantes deste modelo, mais os metadados como referência. Desmarque à esquerda para esconder." +
+    (r !== "p" && !vs.some(v => V[v].alt && V[v].rep !== "baseline") ? " Este modelo ainda não foi rodado com o rótulo mérito." : "") +
+    (r === "pa" ? " Símbolo vazado = rótulo mérito." : "");
+  floresta("m-graf", vs, rec, met, r === "a" ? "alt:baseline|-|-|meta" : "baseline|-|-|meta");
   document.getElementById("m-sub2").textContent = METRICAS[met].nome + " em cada ano de teste.";
   linhasAno("m-linhas", vs, met);
   hiper(vs);
   corLocal = null;
-  dentro(rep);
+  if (r === "a") {
+    ["m-dentro-ctl", "m-dentro", "m-dentro-tab"].forEach(id => { const e = document.getElementById(id); Plotly.purge(e); e.innerHTML = ""; });
+    const velho = document.getElementById("m-pesos"); if (velho) { Plotly.purge(velho); velho.remove(); }
+    document.getElementById("m-dentro-sub").textContent = "Por enquanto, a parte de dentro dos modelos (coeficientes, pesos, correlações) só existe para o rótulo texto principal.";
+  } else dentro(rep);
 }
 function hiper(vs) {
   const h = D.hiper.filter(r => vs.includes(r.v));
@@ -456,6 +691,8 @@ const ROT_CAT = {subemenda_substitutiva:"subemenda substitutiva", substitutivo:"
                  base:"base", oposicao:"oposição", sem_campo:"sem campo"};
 const rc = c => ROT_CAT[c] || c;
 const SM = {}; (D.sub || []).forEach(m => { ((SM[m.dim] ||= {})[m.cat] ||= {})[m.recorte + "|" + m.v] = m; });
+const SM_P = SM;
+const rotSub = segRotulo("s-rot", desenharSub);
 const sDim = document.getElementById("s-dim"), sRec = document.getElementById("s-recorte"), sMet = document.getElementById("s-metrica");
 opcoes(sDim, Object.entries(D.dimensoes || {}).filter(([k]) => SM[k]), "objeto_votado");
 opcoes(sRec, ["Teste 2019–2025", "Bolsonaro", "Lula III"].map(r => [r, r]), "Teste 2019–2025");
@@ -469,41 +706,49 @@ const SUB_PADRAO = ["baseline|-|-|meta", "tfidf|texto|unico|meta", "estrutura|te
 [sDim, sRec, sMet, document.getElementById("s-ano-var")].forEach(e => e.onchange = desenharSub);
 
 function desenharSub() {
+  const rs = rotSub(), SM = rs === "a" ? SMA : SM_P;
+  const disponivel = v => rs === "p" || (D.rotulo_alt && D.rotulo_alt.variantes.includes(v));
+  document.querySelectorAll("#s-vars label").forEach(l => l.style.opacity = disponivel(l.querySelector("input").value) ? 1 : 0.4);
+  document.getElementById("s-rot-nota").textContent = rs === "a" ? "Modelos em cinza não foram rodados com o rótulo mérito." : "";
   const dim = sDim.value, rec = sRec.value, met = sMet.value;
-  const vs = marcados(document.getElementById("s-vars")).filter(v => met === "auroc" || v !== "baseline|-|-|meta");
+  const ctx = met.endsWith("ctx"), fA = ctx ? "auroc_ctx" : "auroc", fG = ctx ? "g_ctx" : "g_meta", ehAuroc = met === fA;
+  const vs = marcados(document.getElementById("s-vars")).filter(v => (ehAuroc || v !== "baseline|-|-|meta") && disponivel(v));
   const cats = Object.keys(SM[dim] || {}).sort((a, b) => (SM[dim][b][rec + "|baseline|-|-|meta"] || {}).n - (SM[dim][a][rec + "|baseline|-|-|meta"] || {}).n);
   const rot = c => { const m = SM[dim][c][rec + "|baseline|-|-|meta"] || {}; return `${rc(c)}  (${m.n} · ${m.nominais} nom.)`; };
-  document.getElementById("s-titulo").textContent = `${met === "auroc" ? "AUROC por ano" : "Ganho do texto sobre os metadados"} por ${D.dimensoes[dim].toLowerCase()} · ${rec}`;
-  document.getElementById("s-sub").textContent = met === "auroc"
-    ? "AUROC por ano calculada só com as votações da categoria. Entre parênteses: votações e nominais no recorte."
-    : "Quanto cada modelo ordena melhor que os metadados dentro da categoria. Barras = IC 95% (bootstrap pareado). Entre parênteses: votações e nominais.";
+  document.getElementById("s-titulo").textContent = `${ehAuroc ? "AUROC por ano" : "Ganho do texto sobre os metadados"}${ctx ? " no contexto do ano" : " dentro da categoria"} por ${D.dimensoes[dim].toLowerCase()} · ${rec} · rótulo ${rs === "a" ? "mérito" : "texto principal"}`;
+  document.getElementById("s-sub").textContent = (ctx
+    ? "Pares (disputada, simbólica) do mesmo ano com pelo menos uma votação da categoria: as disputadas da categoria contra todas as simbólicas do ano e as simbólicas da categoria contra todas as disputadas do ano. "
+    : "AUROC por ano calculada só com as votações da categoria. ") +
+    (ehAuroc ? "" : "Ganho = diferença para os metadados; barras = IC 95% (bootstrap pareado). ") + "Entre parênteses: votações e disputadas no recorte.";
   const n = vs.length, passo = 0.7 / Math.max(n, 1);
   const traces = vs.map((v, j) => {
     const ms = cats.map(c => SM[dim][c][rec + "|" + v] || {});
-    const tr = {type:"scatter", mode:"markers", name:V[v].rotulo, y:cats.map(rot), x:ms.map(m => m[met] ?? null),
+    const tr = {type:"scatter", mode:"markers", orientation:"h", name:V[v].rotulo, y:cats.map(rot), x:ms.map(m => m[met] ?? null),
       marker:{size:10, color:cor(v), symbol:SIMB[V[v].grupo]}, offsetgroup:v,
-      hovertemplate: ms.map((m, i) => `<b>${rc(cats[i])}</b><br>${V[v].rotulo}<br>AUROC/ano ${fmt(m.auroc)}` +
-        (m.g_meta != null ? `<br>ganho ${sgn(m.g_meta)} [${sgn(m.g_meta_lo)}; ${sgn(m.g_meta_hi)}] · ${fmt(100 * m.g_meta_frac, 0)}% > 0` : "") +
+      hovertemplate: ms.map((m, i) => `<b>${rc(cats[i])}</b><br>${V[v].rotulo}<br>AUROC ${ctx ? "no contexto do ano" : "dentro da categoria"} ${fmt(m[fA])}` +
+        (m[fG] != null ? `<br>ganho ${sgn(m[fG])} [${sgn(m[fG + "_lo"])}; ${sgn(m[fG + "_hi"])}] · ${fmt(100 * m[fG + "_frac"], 0)}% > 0` : "") +
+        (ctx ? `<br>disputadas da categoria × simbólicas do ano ${fmt(m.ctx_disp)}<br>simbólicas da categoria × disputadas do ano ${fmt(m.ctx_simb)}` : "") +
         `<br>${m.n} votações, ${m.nominais} nominais, ${m.anos} anos com AUROC<extra></extra>`)};
-    if (met === "g_meta") tr.error_x = {type:"data", symmetric:false, thickness:1.4, width:0, color:cor(v),
-      array: ms.map(m => m.g_meta_hi != null ? m.g_meta_hi - m.g_meta : 0), arrayminus: ms.map(m => m.g_meta_lo != null ? m.g_meta - m.g_meta_lo : 0)};
+    if (!ehAuroc) tr.error_x = {type:"data", symmetric:false, thickness:1.4, width:0, color:cor(v),
+      array: ms.map(m => m[fG + "_hi"] != null ? m[fG + "_hi"] - m[fG] : 0), arrayminus: ms.map(m => m[fG + "_lo"] != null ? m[fG] - m[fG + "_lo"] : 0)};
     return tr;
   });
   Plotly.react("s-graf", traces, {...LAYOUT, height: Math.max(260, 30 * cats.length * Math.max(1, n / 2.2) + 80), scattermode:"group",
     scattergap: 0.3, legend:{orientation:"h", y:-0.12}, yaxis:{autorange:"reversed", automargin:true},
     xaxis:{gridcolor:"#eee", zeroline:false, tickformat:".2f"},
-    shapes: [{type:"line", x0: met === "auroc" ? 0.5 : 0, x1: met === "auroc" ? 0.5 : 0, yref:"paper", y0:0, y1:1, line:{dash:"dot", color:"#888", width:1}}]}, CFG);
+    shapes: [{type:"line", x0: ehAuroc ? 0.5 : 0, x1: ehAuroc ? 0.5 : 0, yref:"paper", y0:0, y1:1, line:{dash:"dot", color:"#888", width:1}}]}, CFG);
   // tabela
-  const ic = m => m.g_meta == null ? "—" : `<span class="${m.g_meta_lo > 0 ? "pos" : m.g_meta_hi < 0 ? "neg" : ""}">${sgn(m.g_meta)}</span> <span class="mini">[${sgn(m.g_meta_lo)}; ${sgn(m.g_meta_hi)}]</span>`;
-  const todas = marcados(document.getElementById("s-vars"));
+  const ic = m => m[fG] == null ? "—" : `<span class="${m[fG + "_lo"] > 0 ? "pos" : m[fG + "_hi"] < 0 ? "neg" : ""}">${sgn(m[fG])}</span> <span class="mini">[${sgn(m[fG + "_lo"])}; ${sgn(m[fG + "_hi"])}]</span>`;
+  const todas = marcados(document.getElementById("s-vars")).filter(disponivel);
   document.getElementById("s-tab").innerHTML = `<table><thead><tr><th>Categoria</th><th>n</th><th>Nominais</th><th>Anos</th>` +
-    todas.map(v => `<th>${V[v].rotulo}<br><span class="mini">AUROC · ganho</span></th>`).join("") + `</tr></thead><tbody>` +
+    todas.map(v => `<th>${V[v].rotulo}<br><span class="mini">AUROC · ganho${ctx ? " · disp. × simb. do ano" : ""}</span></th>`).join("") + `</tr></thead><tbody>` +
     cats.map(c => { const b = SM[dim][c][rec + "|baseline|-|-|meta"] || {};
       return `<tr><td>${rc(c)}</td><td>${b.n}</td><td>${b.nominais}</td><td>${b.anos}</td>` +
-        todas.map(v => { const m = SM[dim][c][rec + "|" + v] || {}; return `<td>${fmt(m.auroc)}${v === "baseline|-|-|meta" ? "" : " · " + ic(m)}</td>`; }).join("") + `</tr>`; }).join("") +
+        todas.map(v => { const m = SM[dim][c][rec + "|" + v] || {};
+          return `<td>${fmt(m[fA])}${v === "baseline|-|-|meta" ? "" : " · " + ic(m)}${ctx ? `<br><span class="mini">${fmt(m.ctx_disp)} · ${fmt(m.ctx_simb)}</span>` : ""}</td>`; }).join("") + `</tr>`; }).join("") +
     `</tbody></table>`;
   // taxa por ano
-  const tx = (D.taxa || []).filter(r => r.dim === dim);
+  const tx = TX[rs].filter(r => r.dim === dim);
   const anosT = [...new Set(tx.map(r => r.ano))].sort();
   Plotly.react("s-taxa", cats.map((c, i) => { const r = tx.filter(x => x.cat === c);
     return {type:"scatter", mode:"lines+markers", name:rc(c), x:r.map(x => String(x.ano)), y:r.map(x => x.nominais / x.n),
@@ -513,32 +758,64 @@ function desenharSub() {
      shapes: anosT.includes(2019) ? [{type:"rect", xref:"x", yref:"paper", x0: anosT.indexOf(2019) - 0.5, x1: anosT.indexOf(2025) + 0.5, y0:0, y1:1, fillcolor:"#000", opacity:0.05, line:{width:0}, layer:"below"}] : []}, CFG);
   // AUROC por ano dentro da categoria
   const va = document.getElementById("s-ano-var").value;
-  document.getElementById("s-ano-sub").textContent = `${V[va].rotulo} e metadados em cada ano de teste, dentro de cada categoria. Vazio = o ano não tem nominais e simbólicas na categoria. Números pequenos: leia como tendência, não como resultado.`;
-  const sa = (D.sub_ano || []).filter(r => r.dim === dim);
+  document.getElementById("s-ano-sub").textContent = `${V[va].rotulo} e metadados em cada ano de teste, ${ctx ? "no contexto do ano" : "dentro de cada categoria"}. ` +
+    (ctx ? "No contexto do ano, a célula existe sempre que a categoria tem alguma votação no ano." : "Vazio = o ano não tem disputadas e simbólicas na categoria.") + " Números pequenos: leia como tendência, não como resultado.";
+  const sa = SUBANO[rs].filter(r => r.dim === dim);
   document.getElementById("s-ano").innerHTML = `<table><thead><tr><th>Categoria</th>${ANOS.map(a => `<th>${a}</th>`).join("")}</tr></thead><tbody>` +
-    cats.map(c => `<tr><td>${rc(c)}</td>${ANOS.map(a => { const r = sa.find(x => x.cat === c && String(x.ano) === a);
+    cats.map(c => `<tr><td>${rc(c)}</td>${ANOS.map(a => { const r0 = sa.find(x => x.cat === c && String(x.ano) === a);
+      const r = r0 && ctx ? {...r0, ...(r0.ctx || {})} : r0;
       if (!r || r[va] == null) return `<td class="mini">${r ? r.n + " / " + r.nominais : ""}</td>`;
       const d = r[va] - r["baseline|-|-|meta"];
       return `<td>${fmt(r[va])} <span class="${d > 0 ? "pos" : "neg"} mini">(${sgn(d)})</span><br><span class="mini">${r.n} / ${r.nominais} nom.</span></td>`; }).join("")}</tr>`).join("") +
-    `</tbody></table><p class="mini">Em cada célula: AUROC do modelo, entre parênteses a diferença para os metadados, embaixo votações / nominais.</p>`;
+    `</tbody></table><p class="mini">Em cada célula: AUROC do modelo, entre parênteses a diferença para os metadados, embaixo votações / disputadas da categoria.</p>`;
 }
 
 // ---------------------------------------------------------------- página Votações
 const VT = D.votacoes, VC = Object.fromEntries((VT ? VT.cols : []).map((c, i) => [c, i]));
-const vA = document.getElementById("v-a"), vB = document.getElementById("v-b");
-opcoes(vA, (D.variantes_sub || []).map(v => [v, V[v].rotulo]), "tfidf|texto|unico|meta");
-opcoes(vB, (D.variantes_sub || []).map(v => [v, V[v].rotulo]), "baseline|-|-|meta");
+const vA = document.getElementById("v-a"), vB = document.getElementById("v-b"), vRot = document.getElementById("v-rot");
+const POR_PAGINA = 100;
+let paginaVot = 0;
+if (!VT || !VT.prev_alt) vRot.querySelector('[data-v="a"]').disabled = true;
+const rotVot = () => vRot.querySelector(".on").dataset.v;
+const prevVot = () => rotVot() === "a" ? VT.prev_alt : VT.prev;
+const nomVot = i => rotVot() === "a" ? VT.nominal_alt[i] : VT.linhas[i][VC.nominal];
+const mudou = i => VT.nominal_alt && !VT.linhas[i][VC.nominal] && VT.nominal_alt[i];
+function modelosVot() {
+  const vs = Object.keys(prevVot()).filter(v => V[v]);
+  const a = vA.value, b = vB.value;
+  opcoes(vA, vs.map(v => [v, V[v].rotulo]), vs.includes(a) ? a : "tfidf|texto|unico|meta");
+  opcoes(vB, vs.map(v => [v, V[v].rotulo]), vs.includes(b) ? b : "baseline|-|-|meta");
+}
+modelosVot();
 opcoes(document.getElementById("v-ano"), [["", "todos"], ...ANOS.map(a => [a, a])], "");
-["v-a", "v-b", "v-filtro", "v-res", "v-ano", "v-ordem"].forEach(id => document.getElementById(id).onchange = desenharVot);
-document.getElementById("v-busca").oninput = desenharVot;
+const desdeInicio = () => { paginaVot = 0; desenharVot(); };
+["v-a", "v-b", "v-filtro", "v-res", "v-ano", "v-ordem"].forEach(id => document.getElementById(id).onchange = desdeInicio);
+document.getElementById("v-busca").oninput = desdeInicio;
+vRot.querySelectorAll("button").forEach(b => b.onclick = () => {
+  if (b.disabled) return;
+  vRot.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  modelosVot(); desdeInicio();
+});
+function paginas(div, total) {
+  const n = Math.max(1, Math.ceil(total / POR_PAGINA));
+  div.innerHTML = total <= POR_PAGINA ? "" :
+    `<button data-p="${paginaVot - 1}" ${paginaVot === 0 ? "disabled" : ""}>‹ Anterior</button>
+     Página <select>${Array.from({length: n}, (_, k) => `<option value="${k}" ${k === paginaVot ? "selected" : ""}>${k + 1}</option>`).join("")}</select> de ${n}
+     <button data-p="${paginaVot + 1}" ${paginaVot >= n - 1 ? "disabled" : ""}>Próxima ›</button>
+     <span>· votações ${paginaVot * POR_PAGINA + 1} a ${Math.min(total, (paginaVot + 1) * POR_PAGINA)} de ${total}</span>`;
+  div.querySelectorAll("button").forEach(b => b.onclick = () => { paginaVot = +b.dataset.p; desenharVot(); });
+  const sel = div.querySelector("select"); if (sel) sel.onchange = () => { paginaVot = +sel.value; desenharVot(); };
+}
 function desenharVot() {
   if (!VT) return;
+  const P = prevVot();
   const a = vA.value, b = vB.value, filtro = document.getElementById("v-filtro").value, res = document.getElementById("v-res").value,
         ano = document.getElementById("v-ano").value, busca = document.getElementById("v-busca").value.trim().toLowerCase(),
         ordem = document.getElementById("v-ordem").value;
+  if (!P[a] || !P[b]) return;
   let idx = VT.linhas.map((_, i) => i).filter(i => {
-    const L = VT.linhas[i], pa = VT.prev[a][i], pb = VT.prev[b][i];
-    if (res !== "" && String(L[VC.nominal]) !== res) return false;
+    const L = VT.linhas[i], pa = P[a][i], pb = P[b][i];
+    if (res === "mudou" ? !mudou(i) : res !== "" && String(nomVot(i)) !== res) return false;
     if (ano !== "" && String(L[VC.ano]) !== ano) return false;
     if (filtro === "a_ok_b_erro" && !(pa[2] && !pb[2])) return false;
     if (filtro === "b_ok_a_erro" && !(pb[2] && !pa[2])) return false;
@@ -546,26 +823,160 @@ function desenharVot() {
     if (busca && ![L[VC.ementa], L[VC.prop], L[VC.nome_autor], L[VC.tema]].join(" ").toLowerCase().includes(busca)) return false;
     return true;
   });
-  // diferença de posição no sentido "certo": numa nominal, subir é bom; numa simbólica, descer é bom
-  const ganho = i => (VT.linhas[i][VC.nominal] ? 1 : -1) * (VT.prev[a][i][1] - VT.prev[b][i][1]);
+  // diferença de posição no sentido "certo": numa disputada, subir é bom; numa simbólica, descer é bom
+  const ganho = i => (nomVot(i) ? 1 : -1) * (P[a][i][1] - P[b][i][1]);
   const ord = {dif: (x, y) => ganho(y) - ganho(x), dif_inv: (x, y) => ganho(x) - ganho(y),
-               pa: (x, y) => VT.prev[a][y][1] - VT.prev[a][x][1],
+               pa: (x, y) => P[a][y][1] - P[a][x][1],
                data: (x, y) => VT.linhas[x][VC.ano] - VT.linhas[y][VC.ano] || VT.linhas[x][VC.data].split("/").reverse().join("").localeCompare(VT.linhas[y][VC.data].split("/").reverse().join(""))}[ordem];
   idx.sort(ord);
-  const nA = idx.filter(i => VT.prev[a][i][2]).length, nB = idx.filter(i => VT.prev[b][i][2]).length;
-  document.getElementById("v-titulo").textContent = `${V[a].rotulo} (A) × ${V[b].rotulo} (B)`;
-  document.getElementById("v-resumo").textContent = `${idx.length} votações · ${idx.filter(i => VT.linhas[i][VC.nominal]).length} nominais · A acerta ${nA}, B acerta ${nB}. ` +
+  const nA = idx.filter(i => P[a][i][2]).length, nB = idx.filter(i => P[b][i][2]).length;
+  const nomeRot = rotVot() === "a" ? "mérito" : "texto principal";
+  document.getElementById("v-titulo").textContent = `${V[a].rotulo} (A) × ${V[b].rotulo} (B) · rótulo ${nomeRot}`;
+  document.getElementById("v-resumo").textContent = `${idx.length} votações · ${idx.filter(i => nomVot(i)).length} disputadas no rótulo ${nomeRot} · A acerta ${nA}, B acerta ${nB}. ` +
     `Na ordem padrão, primeiro as votações em que A colocou a votação mais perto do lado certo do que B.`;
-  const mostrar = idx.slice(0, 150);
-  const celula = (p, cls) => `<td><b>${fmt(100 * p[1], 0)}%</b> <span class="mini">p ${fmt(p[0], 2)}</span> ${p[2] ? '<span class="pos">✓</span>' : '<span class="neg">✗</span>'}</td>`;
+  const n = Math.max(1, Math.ceil(idx.length / POR_PAGINA));
+  if (paginaVot > n - 1) paginaVot = n - 1;
+  const mostrar = idx.slice(paginaVot * POR_PAGINA, (paginaVot + 1) * POR_PAGINA);
+  const celula = p => `<td><b>${fmt(100 * p[1], 0)}%</b> <span class="mini">p ${fmt(p[0], 2)}</span> ${p[2] ? '<span class="pos">✓</span>' : '<span class="neg">✗</span>'}</td>`;
   document.getElementById("v-tab").innerHTML = `<table><thead><tr><th>Votação</th><th style="text-align:left">Ementa</th><th>Resultado</th><th>A: posição no ano</th><th>B: posição no ano</th></tr></thead><tbody>` +
     mostrar.map(i => { const L = VT.linhas[i];
       return `<tr><td style="white-space:nowrap"><b>${L[VC.prop]}</b><br><span class="mini">${L[VC.data]} · ${rc(L[VC.objeto_votado])}<br>${rc(L[VC.tipo_autor])} · ${rc(L[VC.campo_autor])}<br>${L[VC.tamanho]}</span></td>
         <td style="text-align:left;white-space:normal;min-width:320px">${L[VC.ementa]}<br><span class="mini">${L[VC.tema]}</span></td>
-        <td>${L[VC.nominal] ? '<span class="chip nom">nominal</span>' : '<span class="chip sim">simbólica</span>'}</td>${celula(VT.prev[a][i])}${celula(VT.prev[b][i])}</tr>`; }).join("") + `</tbody></table>`;
-  document.getElementById("v-mais").textContent = idx.length > 150 ? `Mostrando 150 de ${idx.length}. Use os filtros ou a busca para chegar nas outras.` : "";
+        <td>${nomVot(i) ? '<span class="chip nom">disputada</span>' : '<span class="chip sim">simbólica</span>'}${mudou(i) ? '<br><span class="chip mud">mudou</span>' : ""}</td>${celula(P[a][i])}${celula(P[b][i])}</tr>`; }).join("") + `</tbody></table>`;
+  paginas(document.getElementById("v-pag-cima"), idx.length);
+  paginas(document.getElementById("v-pag-baixo"), idx.length);
 }
 
+
+// ---------------------------------------------------------------- página Rótulos
+// Texto principal × rótulo mérito, nas variantes rodadas com os dois rótulos.
+const RA = D.rotulo_alt;
+const COR_CAT = ["#1baf7a", "#6250d6", "#008300", "#e34948", "#e87ba4", "#eda100"];   // sem o azul e o laranja dos rótulos
+const ROT = {p:{nome:"Texto principal", longo:"Texto principal (o texto principal foi a voto nominal)", cor:"#2a78d6", simb:"circle"},
+             a:{nome:"Mérito", longo:"Mérito (alguma votação nominal de mérito no mesmo dia)", cor:"#eb6834", simb:"diamond"}};
+const MA = {}, SMA = {};
+if (RA) {
+  RA.metricas.forEach(m => { (MA[m.v] ||= {})[m.recorte] = m; });
+  RA.sub.forEach(m => { ((SMA[m.dim] ||= {})[m.cat] ||= {})[m.recorte + "|" + m.v] = m; });
+}
+const MR = {p: M, a: MA}, SR = {p: SM, a: SMA}, TX = {p: D.taxa || [], a: RA ? RA.taxa : []};
+const SUBANO = {p: D.sub_ano || [], a: RA ? RA.sub_ano : []};
+const nomeCurto = v => V[v].rep === "baseline" ? BASE_NOME[V[v].base] + " (baseline)" : V[v].rotulo.replace(" · texto integral", "");
+const rRec = document.getElementById("r-recorte"), rMet = document.getElementById("r-metrica"),
+      rVarAno = document.getElementById("r-var-ano"), rDim = document.getElementById("r-dim"), rVarSub = document.getElementById("r-var-sub");
+if (RA) {
+  const vsR = RA.variantes.filter(v => V[v]);
+  opcoes(rRec, D.recortes.map(r => [r, r]), "Teste 2019–2025");
+  opcoes(rMet, ["g_meta", "auroc", "g_ap", "auprc", "brier", "gb_meta"].map(k => [k, METRICAS[k].nome]), "g_meta");
+  const div = document.getElementById("r-vars");
+  div.innerHTML = vsR.map(v => `<label><input type="checkbox" value="${v}" checked> ${nomeCurto(v)}</label>`).join("");
+  div.querySelectorAll("input").forEach(i => i.onchange = desenharRot);
+  opcoes(rVarAno, vsR.filter(v => v !== META).map(v => [v, nomeCurto(v)]), PRINCIPAL);
+  opcoes(rDim, Object.entries(D.dimensoes || {}).filter(([k]) => SMA[k]), "sigla");
+  opcoes(rVarSub, vsR.filter(v => v !== META).map(v => [v, nomeCurto(v)]), PRINCIPAL);
+  [rRec, rMet, rVarAno, rDim, rVarSub].forEach(e => e.onchange = desenharRot);
+} else {
+  document.querySelector('nav button[data-pag="rotulos"]').classList.add("hidden");
+}
+function hoverRot(v, k, m) {
+  if (!m) return "<extra></extra>";
+  const r = [`<b>${nomeCurto(v)}</b> · ${ROT[k].nome}`, `AUROC/ano: ${fmt(m.auroc)}`];
+  if (m.g_meta != null) r.push(`ganho s/ metadados: ${sgn(m.g_meta)} [${sgn(m.g_meta_lo)}; ${sgn(m.g_meta_hi)}] · ${fmt(100 * m.g_meta_frac, 0)}% > 0`);
+  r.push(`Brier: ${fmt(m.brier)}` + (m.gb_meta != null ? ` (ganho ${pct(m.gb_meta)})` : ""));
+  if (m.n) r.push(`${m.n} votações, ${m.nominais} disputadas`);
+  return r.join("<br>") + "<extra></extra>";
+}
+function erroX(ms, campo) {
+  return {type:"data", symmetric:false, thickness:1.6, width:0,
+    array: ms.map(m => m && m[campo + "_hi"] != null ? m[campo + "_hi"] - m[campo] : 0),
+    arrayminus: ms.map(m => m && m[campo + "_lo"] != null ? m[campo] - m[campo + "_lo"] : 0)};
+}
+function desenharRot() {
+  if (!RA) return;
+  const rec = rRec.value, met = rMet.value, mm = METRICAS[met];
+  // indicadores
+  document.getElementById("r-kpis").innerHTML = ["p", "a"].map(k =>
+    `<div class="kpi-linha"><span class="ponto ${k === "a" ? "losango" : ""}" style="background:${ROT[k].cor}"></span>${ROT[k].longo} · ${rec}</div><div class="kpis">${kpisDe(MR[k], rec)}</div>`).join("");
+  // comparação das variantes
+  const vs = marcados(document.getElementById("r-vars")).filter(v => !mm.ic || v !== META);
+  document.getElementById("r-titulo").textContent = `${mm.nome} · ${rec}`;
+  document.getElementById("r-sub").textContent = mm.ic
+    ? "Para cada modelo, o ganho sobre os metadados do mesmo rótulo. A linha pontilhada marca zero (o texto não acrescenta nada)."
+    : "Para cada modelo, o valor em cada rótulo." + (met === "auroc" ? " A linha pontilhada marca o acaso (0,5)." : "");
+  const traces = ["p", "a"].map(k => {
+    const ms = vs.map(v => (MR[k][v] || {})[rec]);
+    const tr = {type:"scatter", mode:"markers", orientation:"h", name:ROT[k].nome, y:vs.map(nomeCurto), x:ms.map(m => m ? m[mm.campo] : null),
+      marker:{size:13, color:ROT[k].cor, symbol:ROT[k].simb, line:{width:2, color:"#fff"}}, offsetgroup:k,
+      hovertemplate:ms.map((m, i) => hoverRot(vs[i], k, m))};
+    if (mm.ic) tr.error_x = {...erroX(ms, mm.ic), color:ROT[k].cor};
+    return tr;
+  });
+  const ref = mm.ref == null ? [] : [{type:"line", x0:mm.ref, x1:mm.ref, yref:"paper", y0:0, y1:1, line:{dash:"dot", color:"#9aa0aa", width:1}}];
+  Plotly.react("r-graf", traces, {...LAYOUT, height: 90 + 64 * vs.length, scattermode:"group", scattergap:0.35, shapes:ref,
+    showlegend:false, yaxis:{autorange:"reversed", automargin:true, tickfont:{size: LAYOUT.font.size + 1}},
+    xaxis:{gridcolor:"#eef0f3", zeroline:false, tickformat: met === "gb_meta" ? ".0%" : ".3f"}}, CFG);
+  // tabela
+  const ic = (m, kk = "g_meta", f = sgn) => !m || m[kk] == null ? "—" :
+    `<span class="${m[kk + "_lo"] > 0 ? "pos" : m[kk + "_hi"] < 0 ? "neg" : ""}">${f(m[kk])}</span> <span class="mini">[${f(m[kk + "_lo"])}; ${f(m[kk + "_hi"])}]</span>`;
+  const todos = marcados(document.getElementById("r-vars"));
+  document.getElementById("r-tab").innerHTML = `<table><thead><tr><th>Modelo</th><th>AUROC/ano · texto principal</th><th>AUROC/ano · mérito</th>
+    <th>Ganho · texto principal</th><th>Ganho · mérito</th><th>Diferença</th><th>Brier · texto principal</th><th>Brier · mérito</th>
+    <th>Ganho no Brier · texto principal</th><th>Ganho no Brier · mérito</th></tr></thead><tbody>` +
+    todos.map(v => { const p = (M[v] || {})[rec], a = (MA[v] || {})[rec];
+      const dif = p && a && p.g_meta != null && a.g_meta != null ? sgn(a.g_meta - p.g_meta) : "—";
+      return `<tr class="${V[v].principal ? "principal" : ""}"><td>${nomeCurto(v)}</td><td>${fmt(p && p.auroc)}</td><td>${fmt(a && a.auroc)}</td>
+        <td>${ic(p)}</td><td>${ic(a)}</td><td>${dif}</td><td>${fmt(p && p.brier)}</td><td>${fmt(a && a.brier)}</td>
+        <td>${ic(p, "gb_meta", pct)}</td><td>${ic(a, "gb_meta", pct)}</td></tr>`; }).join("") +
+    // referência: chute constante que acerta a taxa de disputadas do recorte, Brier = t(1 − t)
+    (() => { const ch = k => { const m = (MR[k][META] || {})[rec]; if (!m) return null; const t = m.nominais / m.n; return t * (1 - t); };
+      return `<tr class="mini"><td>Chute constante na taxa do recorte <span class="mini">(referência)</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+        <td>${fmt(ch("p"))}</td><td>${fmt(ch("a"))}</td><td>—</td><td>—</td></tr>`; })() +
+    `</tbody></table>`;
+  // ano a ano
+  const va = rVarAno.value;
+  document.getElementById("r-ano-tit").textContent = `Ano a ano · ${nomeCurto(va)}`;
+  const linhas = [];
+  ["p", "a"].forEach(k => [va, META].forEach(v => {
+    const ms = ANOS.map(a => (MR[k][v] || {})[a] || null);
+    linhas.push({type:"scatter", mode:"lines+markers", name:`${v === META ? "Metadados" : V[v].rep_nome} · ${ROT[k].nome}`, x:ANOS,
+      y:ms.map(m => m ? m.auroc : null), line:{color:ROT[k].cor, width: v === META ? 1.6 : 2.6, dash: v === META ? "dot" : "solid"},
+      marker:{symbol:ROT[k].simb, size: v === META ? 6 : 9, color:ROT[k].cor, line:{width:1.5, color:"#fff"}},
+      hovertemplate:ms.map((m, i) => hoverRot(v, k, m).replace("</b>", "</b> · " + ANOS[i]))});
+  }));
+  Plotly.react("r-ano", linhas, {...LAYOUT, height:400, legend:{orientation:"h", y:-0.16},
+    yaxis:{gridcolor:"#eef0f3", title:"AUROC", tickformat:".2f", automargin:true}, xaxis:{type:"category"},
+    shapes:[{type:"line", xref:"paper", x0:0, x1:1, y0:0.5, y1:0.5, line:{dash:"dot", color:"#9aa0aa", width:1}}]}, CFG);
+  // subgrupos
+  const dim = rDim.value, vsub = rVarSub.value, recSub = ["Teste 2019–2025", "Bolsonaro", "Lula III"].includes(rec) ? rec : "Teste 2019–2025";
+  const cats = [...new Set([...Object.keys(SM[dim] || {}), ...Object.keys(SMA[dim] || {})])]
+    .filter(c => ["p", "a"].some(k => ((SR[k][dim] || {})[c] || {})[recSub + "|" + vsub]))
+    .sort((x, y) => (((SMA[dim] || {})[y] || {})[recSub + "|" + META] || {}).n - (((SMA[dim] || {})[x] || {})[recSub + "|" + META] || {}).n);
+  document.getElementById("r-sub-tit").textContent = `Ganho por subgrupo · ${D.dimensoes[dim]} · ${nomeCurto(vsub)}`;
+  document.getElementById("r-sub-sub").textContent = `Ganho de AUROC/ano sobre os metadados dentro de cada categoria, ${recSub}.` +
+    (recSub !== rec ? " (Subgrupos só existem no teste somado e por governo.)" : "") + " Categorias pequenas têm intervalos largos.";
+  const tsub = ["p", "a"].map(k => {
+    const ms = cats.map(c => ((SR[k][dim] || {})[c] || {})[recSub + "|" + vsub] || null);
+    return {type:"scatter", mode:"markers", orientation:"h", name:ROT[k].nome, y:cats.map(rc), x:ms.map(m => m ? m.g_meta : null), offsetgroup:k,
+      marker:{size:12, color:ROT[k].cor, symbol:ROT[k].simb, line:{width:2, color:"#fff"}},
+      error_x:{...erroX(ms, "g_meta"), color:ROT[k].cor},
+      hovertemplate:ms.map((m, i) => !m ? "<extra></extra>" : `<b>${rc(cats[i])}</b> · ${ROT[k].nome}<br>AUROC/ano ${fmt(m.auroc)}<br>ganho ${sgn(m.g_meta)} [${sgn(m.g_meta_lo)}; ${sgn(m.g_meta_hi)}]<br>${m.n} votações, ${m.nominais} disputadas, ${m.anos} anos com AUROC<extra></extra>`)};
+  });
+  Plotly.react("r-subg", tsub, {...LAYOUT, height: Math.max(240, 64 * cats.length + 80), scattermode:"group", scattergap:0.35, showlegend:false,
+    yaxis:{autorange:"reversed", automargin:true}, xaxis:{gridcolor:"#eef0f3", zeroline:false, tickformat:".2f"},
+    shapes:[{type:"line", x0:0, x1:0, yref:"paper", y0:0, y1:1, line:{dash:"dot", color:"#9aa0aa", width:1}}]}, CFG);
+  // taxa de disputa por ano: um painel por categoria seria pesado; uma linha por categoria × rótulo
+  const ttx = [];
+  cats.forEach((c, i) => ["p", "a"].forEach(k => {
+    const r = TX[k].filter(x => x.dim === dim && x.cat === c).sort((x, y) => x.ano - y.ano);
+    ttx.push({type:"scatter", mode:"lines+markers", name:`${rc(c)} · ${ROT[k].nome}`, x:r.map(x => String(x.ano)), y:r.map(x => x.nominais / x.n),
+      line:{color:COR_CAT[i % COR_CAT.length], width:2, dash: k === "p" ? "solid" : "dash"}, marker:{symbol:ROT[k].simb, size:7},
+      hovertemplate:r.map(x => `<b>${rc(c)}</b> · ${ROT[k].nome} · ${x.ano}<br>${fmt(100 * x.nominais / x.n, 1)}% disputadas (${x.nominais} de ${x.n})<extra></extra>`)});
+  }));
+  const anosT = [...new Set(TX.a.filter(x => x.dim === dim).map(x => x.ano))].sort();
+  Plotly.react("r-taxa", ttx, {...LAYOUT, height:400, legend:{orientation:"h", y:-0.18}, xaxis:{type:"category"},
+    yaxis:{gridcolor:"#eef0f3", tickformat:".0%", title:"% disputadas", automargin:true},
+    shapes: anosT.includes(2019) ? [{type:"rect", xref:"x", yref:"paper", x0:anosT.indexOf(2019) - 0.5, x1:anosT.indexOf(2025) + 0.5, y0:0, y1:1, fillcolor:"#000", opacity:0.04, line:{width:0}, layer:"below"}] : []}, CFG);
+}
 
 // ---------------------------------------------------------------- ordenar tabelas
 // Toda tabela do painel ganha ordenação ao clicar no título da coluna (▲ crescente, ▼ decrescente).
@@ -610,13 +1021,30 @@ new MutationObserver(() => document.querySelectorAll("table").forEach(tornarOrde
 // ---------------------------------------------------------------- navegação
 // Gráfico desenhado com a página escondida nasce estreito: reajusta ao mostrar.
 const reajustar = () => requestAnimationFrame(() => document.querySelectorAll(".js-plotly-plot").forEach(g => Plotly.Plots.resize(g)));
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
-  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
-  ["comparar", "modelo", "subgrupos", "votacoes"].forEach(p => document.getElementById("pag-" + p).classList.toggle("hidden", b.dataset.pag !== p));
-  ({comparar: desenharComparar, modelo: desenharModelo, subgrupos: desenharSub, votacoes: desenharVot})[b.dataset.pag]();
+const PAGINAS = {comparar: desenharComparar, rotulos: desenharRot, modelo: desenharModelo, subgrupos: desenharSub, votacoes: desenharVot};
+let paginaAtual = "comparar";
+function irPara(pag) {
+  paginaAtual = pag;
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x.dataset.pag === pag));
+  Object.keys(PAGINAS).forEach(p => document.getElementById("pag-" + p).classList.toggle("hidden", pag !== p));
+  PAGINAS[pag]();
   reajustar();
-});
-document.getElementById("nota").textContent = "Critério do C: AUROC · teste 2019–2025 · IC por bootstrap pareado (2.000 reamostras)";
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => irPara(b.dataset.pag));
+// modo apresentação: esconde filtros e navegação, letras maiores também nos gráficos
+const btnApres = document.getElementById("btn-apres");
+function apresentacao(on) {
+  document.body.classList.toggle("apres", on);
+  btnApres.classList.toggle("on", on);
+  btnApres.textContent = on ? "Sair da apresentação" : "Modo apresentação";
+  LAYOUT.font.size = on ? 15 : 12;
+  // redesenhar por cima com outra fonte deixa o gráfico com altura zero: limpa antes
+  document.querySelectorAll(".js-plotly-plot").forEach(g => Plotly.purge(g));
+  irPara(paginaAtual);
+}
+btnApres.onclick = () => apresentacao(!document.body.classList.contains("apres"));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("apres")) apresentacao(false); });
+document.getElementById("nota").textContent = "C pela AUROC · IC: bootstrap pareado por proposição, 2.000 reamostras";
 montarVariantes();
 desenharComparar();
 </script>
