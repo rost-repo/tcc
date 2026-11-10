@@ -22,7 +22,10 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import roc_auc_score
+from scipy.stats import rankdata
+from sklearn.metrics import roc_auc_score  # noqa: F401 (referência da auroc_rapida)
+
+from tcc.metricas import ap_media_ano
 
 N_REPETICOES = 2000
 SEMENTE = 0
@@ -45,9 +48,21 @@ def amostrar(blocos: dict, rng: np.random.Generator) -> np.ndarray:
     return np.concatenate(pos)
 
 
+def auroc_rapida(y, p) -> float:
+    """AUROC pela estatística de Mann-Whitney com postos médios (igual à roc_auc_score, empates contam meio).
+
+    Usada no bootstrap, que chama a AUROC centenas de milhares de vezes; a do scikit-learn é ~15× mais lenta.
+    """
+    y = np.asarray(y)
+    n1 = int(y.sum())
+    n0 = len(y) - n1
+    r = rankdata(p)
+    return float((r[y == 1].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
+
+
 def auroc_media_ano(y, p, ano) -> float:
     """Média, entre os anos, da AUROC dentro de cada ano (anos sem as duas classes ficam fora)."""
-    vals = [roc_auc_score(y[ano == a], p[ano == a]) for a in np.unique(ano) if len(np.unique(y[ano == a])) == 2]
+    vals = [auroc_rapida(y[ano == a], p[ano == a]) for a in np.unique(ano) if len(np.unique(y[ano == a])) == 2]
     return float(np.mean(vals))
 
 
@@ -56,10 +71,11 @@ def brier(y, p) -> float:
 
 
 def medir(y, previsoes: dict, ano) -> dict:
-    """{(modelo, métrica): valor} com AUROC média por ano e Brier de cada previsão."""
+    """{(modelo, métrica): valor} com AUROC média por ano, AUPRC média por ano e Brier de cada previsão."""
     out = {}
     for nome, p in previsoes.items():
         out[(nome, "auroc_media_ano")] = auroc_media_ano(y, p, ano)
+        out[(nome, "auprc_media_ano")] = ap_media_ano(y, p, ano)
         out[(nome, "brier")] = brier(y, p)
     return out
 
