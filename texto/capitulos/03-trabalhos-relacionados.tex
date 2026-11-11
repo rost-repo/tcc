@@ -1,10 +1,70 @@
 \chapter{Trabalhos Relacionados}
 \label{cap:relacionados}
 
-Os trabalhos relacionados podem ser organizados em três grupos: previsão de votos legislativos a partir de texto, previsão de resultados no processo legislativo brasileiro e estudos sobre a estrutura governo--oposição na Câmara dos Deputados.
+Este trabalho fica entre duas literaturas que raramente se encontram. A ciência política estuda por que algumas deliberações têm os votos registrados individualmente e outras não, quase sempre com atributos institucionais da matéria e com objetivo explicativo. Trabalhos de processamento de linguagem natural usam a redação de proposições para prever o que acontece com elas na tramitação ou como os parlamentares votam. A Seção~\ref{sec:selecao-nominais} trata da primeira literatura, a Seção~\ref{sec:texto-preditor} da segunda, e a Seção~\ref{sec:comparacao} compara os desenhos e situa o presente trabalho.
 
-O primeiro grupo mostra que textos legislativos carregam informação sobre o comportamento de parlamentares, mas também pode revelar limitações de generalização entre períodos. O segundo grupo combina texto e metadados para prever aprovação ou resultado de proposições, frequentemente em tarefas diferentes da decisão entre votação nominal e simbólica. O terceiro grupo mostra que o conflito político brasileiro é fortemente organizado pela relação entre governo e oposição, o que torna necessário comparar qualquer sinal textual com informações políticas básicas.
+\section{A seleção das votações nominais}
+\label{sec:selecao-nominais}
 
-O presente trabalho se diferencia desses estudos ao tratar como variável de interesse o próprio registro nominal da decisão. Em vez de prever como um parlamentar ou partido votará, busca-se medir se o texto votado acrescenta informação para prever quais decisões serão registradas individualmente. A revisão detalhada e as referências verificadas serão incorporadas nesta seção antes da versão submetida.
+Na maior parte dos legislativos, o registro individual não é automático. \citeonline{ainsley2020} catalogaram as regras de votação de 145 câmaras e concluíram que, em geral, a votação nominal depende de pedido ou de decisão dos próprios parlamentares. \citeonline{carrubba2006} mostraram o que isso implica para a amostra registrada. Os autores reuniram todas as deliberações de um ano do Parlamento Europeu, inclusive as sem registro individual, e as compararam com as nominais. Resoluções não legislativas tinham peso maior entre as nominais do que no total, e a diferença crescia quando as votações de emendas entravam na conta. A composição das nominais depende, portanto, de quais decisões se incluem no recorte.
 
-% TODO: transformar o fichamento existente em subseções comparativas, evitando uma sequência de resumos isolados de artigos.
+Se o registro é uma escolha, cabe perguntar quem o pede e por quê. \citeonline{crisp2012} descreveram as regras de votação de legislativos latino-americanos e trataram a escolha do procedimento como decisão estratégica dos partidos. \citeonline{thierse2016} analisou os pedidos de votação nominal no Parlamento Europeu como um direito das minorias e encontrou que os grupos que haviam rejeitado de forma coesa o relatório da comissão eram mais propensos a pedir o registro, tanto em emendas quanto no texto final. O registro aparece aí como um modo de tornar pública a discordância com a proposta.
+
+O desenho mais próximo do deste trabalho é o de \citeonline{hohendorf2024}. Os autores reuniram as 8.390 deliberações do Bundestag entre 2017 e 2021, das quais 244 foram nominais, e estimaram por regressão logística a chance de registro a partir do tipo de matéria, da autoria, da etapa da tramitação e da saliência pública do assunto. A saliência foi medida combinando as palavras-chave oficiais e a comissão responsável com o problema mais citado em pesquisas de opinião na época da deliberação. Matérias salientes foram registradas com mais frequência e, entre os projetos de lei, a autoria da oposição e a decisão sobre passar à leitura final também estiveram associadas ao registro.
+
+Na Câmara dos Deputados, \citeonline[p.~164--166]{anastasia2007} examinaram as votações nominais da 52\textordfeminine{} Legislatura (2003--2007) e separaram as decisões sobre o mérito das proposições das decisões sobre procedimentos, como adiamentos e retiradas de pauta. Cerca de metade dos registros pertencia ao segundo grupo, e PFL e PSDB, então na oposição, responderam pela maior parte das nominais decorrentes de pedidos de verificação. O registro funcionava como instrumento de disputa, e nem todo registro dizia respeito ao conteúdo da matéria.
+
+Três pontos dessa literatura orientam o presente trabalho. Primeiro, a origem política e o tipo da matéria explicam parte da escolha pelo registro, e por isso entram no modelo de referência sem texto contra o qual a redação é comparada: tipo da proposição, tipo e campo político do autor e objeto votado. Segundo, o que se conta como votação nominal depende do recorte, como mostram \citeonline{carrubba2006} e \citeonline{anastasia2007}. Por isso o trabalho usa dois critérios: a votação nominal do próprio texto principal e a existência de alguma votação nominal de mérito da proposição no mesmo dia. Terceiro, esses estudos descrevem a matéria por categorias, como tipo, tema e saliência, e têm objetivo explicativo: estimam associações no período observado, sem testar se o modelo prevê votações futuras. A redação da matéria não entra em nenhum deles.
+
+\section{O texto legislativo como preditor}
+\label{sec:texto-preditor}
+
+Os trabalhos computacionais que usam a redação de proposições respondem, com desfechos diferentes, a uma pergunta parecida com a deste trabalho: o texto acrescenta algo ao que já se sabe da proposição por informações de contexto, como autoria, comissão ou partido? A resposta depende do desfecho e, sobretudo, de como o modelo é avaliado.
+
+\citeonline{yano2012} previram quais projetos da Câmara dos Representantes norte-americana sobreviveriam à comissão. O modelo foi treinado com os projetos do 103\textordmasculine{} ao 110\textordmasculine{} Congresso e testado nos do 111\textordmasculine{}, o que simula a previsão de um período futuro. Prever que todos os projetos morrem na comissão erra 12,6\% dos casos; um modelo de referência com atributos do autor e da comissão erra 11,8\%; acrescentar o vocabulário do título e do corpo do projeto reduz o erro para 9,8\%.
+
+\citeonline[tab.~3]{eidelman2018} trataram de projetos dos legislativos estaduais norte-americanos e previram se chegariam ao plenário. A AUROC média foi de 0,70 com o texto (título e descrição), 0,82 com o contexto (autoria, comissão e características do projeto) e 0,85 com os dois. A avaliação, porém, usou validação cruzada em dez partes, sem separar os projetos por período, de modo que treino e teste compartilham o mesmo contexto político.
+
+O efeito dessa escolha aparece em \citeonline[tab.~3]{kornilova2018}, que previram votos individuais no Congresso norte-americano e compararam a avaliação dentro de uma mesma sessão com a avaliação em sessões posteriores ao treino, treinando com 2005--2012 e testando em 2013--2014 e 2015--2016. Dentro da sessão, o modelo só com o texto dos resumos dos projetos acertou 81,1\% dos votos. Fora dela, caiu para 77,6\% e 69,8\%, enquanto prever sempre ``sim'' acertava 65,9\% e 61,1\%. A combinação do texto com o partido dos autores teve o melhor desempenho nos dois períodos (82,7\% e 71,9\%, contra 82,3\% e 67,1\% só com o partido). Os autores atribuem a queda à mudança, entre sessões, do processo que gera os dados: o texto captura parte do contexto do período em que o modelo foi treinado.
+
+\citeonline{davoodi2020} estudaram o desfecho mais próximo da pergunta deste trabalho. Com 11.022 projetos dos legislativos de Indiana, Oregon e Wisconsin entre 2011 e 2018, previram se a votação seria competitiva, isto é, se a maioria de um grupo votaria diferente da maioria do grupo oposto, com grupos definidos por partido, gênero, ideologia ou região. O texto (título, descrição e corpo, codificados com BERT) foi combinado a um grafo que liga projetos, legisladores e doadores. Na divisão aleatória, o F1 macro da competitividade partidária foi de 0,70 só com o texto e de 0,83 com o modelo conjunto. A divisão temporal foi reportada apenas para a aprovação, com 0,67 e 0,73. A diferença em relação a este trabalho está no que se observa. Os projetos analisados nesse estudo têm os votos individuais registrados, e a disputa é medida pela divisão desses votos. Na Câmara, a maior parte das votações é simbólica e não tem divisão registrada; a própria ida a votação nominal é o indício observável de que houve disputa.
+
+No Brasil, \citeonline[cap.~4]{cabral2024} comparou o texto com atributos de cadastro para prever a aprovação de projetos de lei e propostas de emenda à Constituição com tramitação concluída, treinando com 2001--2018 e testando com 2019--2021. O texto (ementa e inteiro teor, em TF-IDF) chegou sozinho a F1 de até 0,55. Os atributos de cadastro, como autoria e regime de tramitação, ficaram em torno de 0,70, e a inclusão do texto não melhorou esse resultado (0,68 a 0,71). O desfecho, porém, é o destino de toda a tramitação, e a maioria das proposições do conjunto não chegou a ser votada em Plenário.
+
+\citeonline{silva2026}, também na Câmara, previram se votações terminariam em aprovação ou rejeição, sem usar texto, com atributos calculados apenas com informação anterior a cada sessão e avaliação estritamente cronológica. O modelo chegou a AUROC de 0,908 e F1 de 0,703 para as rejeitadas, e os autores alertam que divisões aleatórias e atributos construídos com informação posterior à votação superestimam o desempenho.
+
+\citeonline{nunes2023} usou as ementas de proposições da Câmara para estimar seus temas oficiais, em uma classificação multirrótulo na qual o BERTimbau teve o melhor desempenho. O resultado indica que o tema é, em boa medida, um resumo do conteúdo. Por isso, neste trabalho os temas oficiais não entram no modelo de referência e são avaliados em uma comparação separada.
+
+Dois padrões saem dessas comparações. O primeiro é que o texto sozinho tende a perder valor quando o teste vem de um período posterior ao treino, enquanto a combinação com o contexto conserva algum ganho, de tamanho variável e nulo no caso brasileiro de \citeonline{cabral2024}. O segundo é que as métricas mudam de trabalho para trabalho: taxa de erro, acurácia, F1 e AUROC. Quando a classe de interesse é minoritária, a acurácia de uma regra trivial já é alta, como os 61\% a 66\% do ``sempre sim'' em \citeonline{kornilova2018}, e os ganhos precisam ser lidos contra essa referência.
+
+\section{Comparação com o presente trabalho}
+\label{sec:comparacao}
+
+O Quadro~\ref{qua:relacionados} mostra que os dois grupos de trabalhos não se cruzam. Os estudos sobre o registro nominal descrevem a matéria por categorias e estimam associações no período observado. Os que usam o texto o comparam com o contexto, mas para prever outros desfechos: a passagem pela comissão, a chegada ao plenário, o voto individual, a competitividade da votação ou a aprovação. Entre os trabalhos encontrados, nenhum usa a redação para prever se uma deliberação terá os votos registrados.
+
+O presente trabalho combina as duas linhas. Da ciência política, toma o desfecho e os atributos do modelo de referência. Dos trabalhos computacionais, toma a pergunta incremental: quanto a redação acrescenta a um modelo sem texto. Três escolhas de desenho respondem ao que foi revisado. A avaliação usa janela crescente, prevendo cada ano de 2019 a 2025 apenas com os anos anteriores, porque \citeonline{kornilova2018} e \citeonline{silva2026} mostram que a avaliação sem ordem temporal superestima o desempenho. A métrica principal é a AUROC calculada dentro de cada ano, acompanhada da AUPRC e do escore de Brier, porque as nominais são minoria e a acurácia de uma regra trivial é alta. Por fim, o texto analisado é a redação efetivamente submetida à votação, recuperada para cada deliberação, enquanto os trabalhos revisados usam o texto da proposição, sua ementa ou um resumo.
+
+\begin{quadro}[!htb]
+\caption{Desfecho, uso do texto e avaliação nos trabalhos selecionados}
+\label{qua:relacionados}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{Y}[1]{>{\raggedright\arraybackslash\hsize=#1\hsize}X}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.8cm}Y{1.3}Y{0.9}Y{1.0}Y{1.0}Y{0.8}@{}}
+\toprule
+Trabalho & Desfecho & Texto & Referência sem texto & Avaliação & Métrica \\
+\midrule
+\citeonline{anastasia2007} & Composição das votações nominais (Câmara) & Não & --- & Descritiva & --- \\
+\citeonline{hohendorf2024} & Registro nominal (Bundestag) & Não & --- & Explicativa & Regressão logística \\
+\citeonline{yano2012} & Sobrevivência na comissão (EUA) & Título e corpo & Autor e comissão & Congresso seguinte & Taxa de erro \\
+\citeonline{eidelman2018} & Chegada ao plenário (estados dos EUA) & Título e descrição & Autoria, comissão e projeto & Validação cruzada & AUROC \\
+\citeonline{kornilova2018} & Voto individual (EUA) & Resumo do projeto & Partido dos autores & Sessões seguintes & Acurácia \\
+\citeonline{davoodi2020} & Votação competitiva e aprovação (estados dos EUA) & Título, descrição e corpo & Grafo de legisladores e doadores & Aleatória; temporal só para aprovação & F1 macro \\
+\citeonline{cabral2024} & Aprovação ao fim da tramitação (Câmara) & Ementa e inteiro teor & Atributos de cadastro & Anos seguintes & F1 \\
+\citeonline{silva2026} & Aprovação ou rejeição da votação (Câmara) & Não & --- & Cronológica & AUROC e F1 \\
+\midrule
+Presente trabalho & Registro nominal do texto principal e de mérito no dia (Câmara) & Redação votada & Tipo, autoria, campo político e objeto votado & Janela crescente anual, 2019--2025 & AUROC e AUPRC média por ano \\
+\bottomrule
+\end{tabularx}
+\end{quadro}

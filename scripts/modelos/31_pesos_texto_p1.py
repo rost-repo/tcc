@@ -16,11 +16,16 @@ No modelo único o coeficiente salvo é o do bloco de texto vezes o peso w, isto
 efeito de uma unidade da variável padronizada/TF-IDF no log-odds; positivo empurra
 para nominal.
 
-Saída: dados/processados/p1_texto_pesos.csv
+Com --rotulo merito, faz o mesmo no rótulo mérito (nominal de mérito no mesmo dia),
+lendo as saídas _merito do 26 (rodado com --rotulo merito) e salvando com o mesmo
+sufixo; a taxa_treino passa a ser a de mérito.
+
+Saída: dados/processados/p1_texto_pesos.csv (ou p1_texto_pesos_merito.csv)
        (variante, ano_teste, C, w, termo, coef, n_treino, taxa_treino)
 
 Uso:
     uv run python scripts/modelos/31_pesos_texto_p1.py
+    uv run python scripts/modelos/31_pesos_texto_p1.py --rotulo merito
 """
 
 import importlib.util
@@ -43,7 +48,6 @@ m26 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(m26)
 
 PROC = RAIZ / "dados" / "processados"
-SAIDA = PROC / "p1_texto_pesos.csv"
 CRITERIO = "auroc"
 VARIANTES = ["tfidf|texto|unico|meta", "tfidf|texto|so_texto|-",
              "estrutura|texto|unico|meta", "estrutura|texto|so_texto|-"]
@@ -72,11 +76,15 @@ def bloco_estrutura(d, tr, pr):
 
 def main() -> None:
     warnings.filterwarnings("ignore", category=ConvergenceWarning)
+    m26.ler_argumentos()   # --rotulo: troca o rótulo no carregar e define o sufixo das saídas do 26
+    suf = m26.SUFIXO
+    saida = PROC / f"p1_texto_pesos{suf}.csv"
+    print(f"Rótulo: {m26.ROTULO}")
     d, e5, ft, mt = m26.carregar()
     B = m26.Base(d, e5, ft, mt)
-    val = pd.read_csv(PROC / "p1_texto_validacao.csv")
+    val = pd.read_csv(PROC / f"p1_texto_validacao{suf}.csv")
     val = val[val["criterio"] == CRITERIO].set_index(["variante", "ano_teste"])
-    prev = pd.read_parquet(PROC / "p1_texto_previsoes.parquet")
+    prev = pd.read_parquet(PROC / f"p1_texto_previsoes{suf}.parquet")
     prev = prev[prev["criterio"] == CRITERIO].set_index(["variante", "id"])["p"]
     linhas = []
     for v in VARIANTES:
@@ -114,7 +122,7 @@ def main() -> None:
                                "n_treino": int(n[i]), "taxa_treino": nom[i] / n[i] if n[i] else np.nan})
             print(f"{v}, teste {t}: C = {c:.4g}, w = {w:g}, {len(nomes)} variáveis; previsões conferem (dif {dif:.1e})")
     t = pd.DataFrame(linhas)
-    t.to_csv(SAIDA, index=False)
+    t.to_csv(saida, index=False)
 
     pd.set_option("display.width", 200)
     pd.set_option("display.float_format", "{:.3f}".format)
@@ -123,7 +131,7 @@ def main() -> None:
     print(ult.tail(20)[::-1][["termo", "coef", "n_treino", "taxa_treino"]].to_string(index=False))
     print("\n== ... e para simbólica")
     print(ult.head(20)[["termo", "coef", "n_treino", "taxa_treino"]].to_string(index=False))
-    print(f"\nSalvo em {SAIDA.relative_to(RAIZ)}")
+    print(f"\nSalvo em {saida.relative_to(RAIZ)}")
 
 
 if __name__ == "__main__":

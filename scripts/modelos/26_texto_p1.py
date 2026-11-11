@@ -65,10 +65,11 @@ merito_nominal_mesmo_dia (a proposição teve votação nominal de mérito no me
 dia: o texto, um destaque ou uma emenda) no treino, na validação e no teste.
 Roda só as variantes priorizadas para ele, com o C pela AUROC: baselines de
 metadados e metadados + tema; estrutura, TF-IDF e e5 do texto integral em
-modelo único (sobre metadados e sobre metadados + tema) e em "só o texto".
-Ficam de fora o relator, a ementa e o empilhamento. O fine-tuning entra no "só o
-texto" se o 25 já tiver rodado com --rotulo merito (as previsões do 5.4 com o
-rótulo principal não servem aqui). Cache em dados/processados/texto_cache_merito/
+modelo único (sobre metadados e sobre metadados + tema) e em "só o texto"; e a
+ementa como no rótulo principal (TF-IDF e e5 em modelo único sobre metadados e
+em "só o texto"). Ficam de fora o relator e o empilhamento. O fine-tuning (texto
+e ementa) entra no "só o texto" se o 25 já tiver rodado com --rotulo merito para
+aquela entrada (as previsões do 5.4 com o rótulo principal não servem aqui). Cache em dados/processados/texto_cache_merito/
 e saídas com o sufixo _merito.
 
 Uso:
@@ -376,8 +377,7 @@ def main() -> None:
         for c in CRITERIOS:
             registrar(f"baseline|-|-|{base}", g, c)
     unicos = [(r, "texto", b) for r in ["estrutura", "tfidf", "e5"] for b in bases]
-    if principal:
-        unicos += [(r, "ementa", "meta") for r in ["tfidf", "e5"]]
+    unicos += [(r, "ementa", "meta") for r in ["tfidf", "e5"]]   # nos dois rótulos
     for rep, ent, base in unicos:
         nome = f"{rep}|{ent}|unico|{base}"
         g = com_cache(nome, lambda: grade_unico(B, rep, ent, base))
@@ -385,11 +385,12 @@ def main() -> None:
             registrar(nome, g, c)
 
     print("\nSó o texto e empilhamento")
-    so = [("estrutura", "texto"), ("tfidf", "texto"), ("e5", "texto")]
-    if not principal and (PROC / "p1_finetune_previsoes_texto_merito.parquet").exists():
-        so += [("ft", "texto")]   # fine-tuning treinado no rótulo mérito (25 --rotulo merito)
+    so = [("estrutura", "texto"), ("tfidf", "texto"), ("e5", "texto"), ("tfidf", "ementa"), ("e5", "ementa")]
     if principal:
-        so += [("ft", "texto"), ("tfidf", "ementa"), ("e5", "ementa"), ("ft", "ementa")]
+        so += [("ft", "texto"), ("ft", "ementa")]
+    else:   # fine-tuning treinado no rótulo mérito (25 <entrada> --rotulo merito), se já rodou
+        so += [("ft", ent) for ent in ["texto", "ementa"]
+               if (PROC / f"p1_finetune_previsoes_{ent}_merito.parquet").exists()]
     for rep, ent in so:
         nome = f"{rep}|{ent}|so_texto|-"
         if rep == "ft":   # já é um classificador: a probabilidade dele, sem ajuste; sem texto = taxa do treino
