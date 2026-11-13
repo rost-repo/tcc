@@ -1,57 +1,166 @@
 \chapter{Metodologia}
 \label{cap:metodologia}
 
-\section{Pergunta e unidade de análise}
+Este capítulo descreve como as votações foram obtidas, recortadas e rotuladas, como o texto efetivamente votado foi recuperado e preparado, e como os modelos com e sem texto foram construídos e avaliados. Primeiro são apresentados a fonte dos dados, o recorte e os dois critérios de registro nominal. Em seguida vêm a recuperação do texto votado, o conjunto de dados resultante, o modelo de referência sem texto e as representações do texto. Por fim, são descritos os experimentos, a divisão temporal, a escolha de hiperparâmetros e as métricas de avaliação.
 
-A unidade de análise é uma votação de texto principal de projeto de lei (PL) ou medida provisória (MPV) no Plenário da Câmara dos Deputados. O rótulo é binário: a votação foi nominal ou simbólica. Votações de requerimentos, destaques, emendas e matérias de natureza apenas procedimental não compõem o experimento principal.
+A Figura~\ref{fig:fluxo} resume o fluxo de trabalho. As votações e os votos são obtidos dos Dados Abertos da Câmara, restritos ao Plenário e classificados pelo tipo de deliberação. Em seguida, cada votação é classificada nos dois critérios e é ligada ao documento que foi efetivamente votado, do qual se extrai a parte normativa. O texto é então representado de diferentes formas e usado em modelos com e sem os atributos de referência, avaliados em janela temporal crescente. As seções seguintes descrevem cada etapa na ordem da figura.
 
-O trabalho mede associação preditiva. A ida a voto nominal pode depender de negociação, estratégia partidária, regras regimentais e controle de agenda que não são observados integralmente. Portanto, o desempenho dos modelos não é interpretado como efeito causal do texto.
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[
+  etapa/.style={draw, rounded corners=2pt, align=center, font=\scriptsize,
+    text width=1.55cm, minimum height=1.25cm, inner sep=2pt},
+  secao/.style={font=\tiny, align=center},
+  seta/.style={->, >=stealth}]
+\node[etapa] (a) {Dados Abertos da Câmara};
+\node[etapa, right=0.3cm of a] (b) {Recorte e tipo de votação};
+\node[etapa, right=0.3cm of b] (c) {Critérios de votação nominal};
+\node[etapa, right=0.3cm of c] (d) {Texto votado};
+\node[etapa, right=0.3cm of d] (e) {Representações do texto};
+\node[etapa, right=0.3cm of e] (f) {Modelos com e sem texto};
+\node[etapa, right=0.3cm of f] (g) {Avaliação temporal};
+\foreach \x/\y in {a/b, b/c, c/d, d/e, e/f, f/g} \draw[seta] (\x) -- (\y);
+\node[secao, below=0.1cm of a] {Seção~\ref{sec:dados}};
+\node[secao, below=0.1cm of b] {Seção~\ref{sec:dados}};
+\node[secao, below=0.1cm of c] {Seção~\ref{sec:criterios}};
+\node[secao, below=0.1cm of d] {Seção~\ref{sec:recuperacao}};
+\node[secao, below=0.1cm of e] {Seção~\ref{sec:representacoes}};
+\node[secao, below=0.1cm of f] {Seções~\ref{sec:referencia} e~\ref{sec:experimentos}};
+\node[secao, below=0.1cm of g] {Seções~\ref{sec:divisao} e~\ref{sec:avaliacao}};
+\end{tikzpicture}
+\caption{Fluxo de trabalho}
+\label{fig:fluxo}
+\end{figure}
 
-\section{Fonte e recorte dos dados}
+\section{Dados e recorte}
+\label{sec:dados}
 
-Os dados foram obtidos dos arquivos anuais de Dados Abertos da Câmara dos Deputados. O período coletado vai de 2003 a 2025. Os arquivos de origem foram registrados com URL, data de obtenção e resumo criptográfico SHA--256, permitindo identificar a versão utilizada em cada etapa.
+Os dados foram obtidos dos arquivos anuais dos Dados Abertos da Câmara dos Deputados, de 2003 a 2025, que somam 24.747 votações do Plenário. Uma votação foi considerada nominal quando o arquivo traz o placar de votos ou, na falta dele, quando a descrição registra o placar por escrito, o que recupera 214 nominais cujos campos vieram zerados.
 
-O conjunto inicial contém 24.747 votações do Plenário. Após a classificação do objeto votado, 3.836 correspondem a textos principais. O núcleo formado por PL e MPV contém 2.257 votações, das quais 302 são nominais. No período principal, de 2015 a 2025, há 1.318 votações e 266 nominais.
+Como os arquivos não indicam o objeto de cada votação, o tipo foi atribuído por regras aplicadas à descrição, em três grupos: texto principal; outras votações de mérito, como destaques, emendas e emendas do Senado; e votações de procedimento, como requerimentos de urgência e redação final. Em uma amostra de 50 votações classificadas manualmente, todas as de texto principal foram identificadas corretamente.
 
-O recorte concentra-se em PLs ordinários e MPVs, instrumentos relacionados à criação e à alteração de normas com força de lei ordinária. PECs e PLPs não integram o núcleo porque a votação nominal é obrigatória na apreciação de seus textos principais. A decisão de excluir também os projetos de decreto legislativo e de resolução levou em conta a análise exploratória inicial das votações de texto principal de 2003 a 2025: foram identificadas 34 votações nominais entre 1.024 de decretos legislativos e 5 entre 187 de resoluções, proporções de 3,3\% e 2,7\%, respectivamente. Para comparação, nessa mesma exploração foram identificadas 195 votações nominais entre 1.325 de PLs e 100 entre 826 de MPVs, proporções de 14,7\% e 12,1\%.
+Das votações do Plenário, 3.836 são de texto principal. O recorte manteve PLs e MPVs, pelos motivos apresentados no Capítulo~\ref{cap:fundamentacao}. Em uma exploração inicial, as votações de texto principal de 2003 a 2025 foram nominais em 3,3\% dos projetos de decreto legislativo (34 de 1.024) e em 2,7\% dos projetos de resolução (5 de 187), contra 14,7\% dos PLs e 12,1\% das MPVs.
 
-Esses resultados exploratórios foram obtidos com uma versão preliminar da regra de classificação das votações e serviram para orientar a delimitação, não para descrever a base final. O número reduzido de nominais entre decretos e resoluções limitaria a análise desses grupos, que também tratam de matérias de natureza distinta. A escolha foi feita após a exploração dos dados, e as conclusões do estudo se referem aos tipos selecionados. Votações quase unânimes foram marcadas, mas não removidas do rótulo principal.
+O período analisado vai de 2015 a 2025, com 1.318 votações de PLs e MPVs. De 2003 a 2014 houve 939 votações e apenas 36 nominais (3,8\%), contra 266 (20,2\%) no período analisado, e a cobertura de texto em 2003 e 2004 é baixa. O período anterior foi usado apenas em um teste adicional do ajuste fino (Seção~\ref{sec:experimentos}).
 
-\section{Identificação do texto votado}
+\section{Critérios de votação nominal}
+\label{sec:criterios}
 
-Para cada votação, foi identificado o objeto descrito no registro da Câmara: projeto ou medida provisória original, projeto de lei de conversão, substitutivo, subemenda ou emenda aglutinativa. Em seguida, os documentos relacionados à proposição foram filtrados pela data e pelo tipo. Quando havia mais de um candidato, a escolha priorizou parecer de Plenário apresentado no dia ou na véspera, o órgão citado na descrição e, por fim, o documento mais recente.
+Os dois critérios definidos na Seção~\ref{sec:votacao-nominal} foram calculados para cada votação de texto principal a partir dos grupos de tipo descritos na Seção~\ref{sec:dados}. No critério \textbf{nominal do texto principal}, doravante Texto principal, a classe é positiva quando a própria votação é nominal. No critério \textbf{nominal de mérito no dia}, doravante Mérito, é positiva quando a mesma proposição teve, na mesma data, ao menos uma votação nominal do grupo de texto principal ou do grupo das outras votações de mérito, que reúne destaques, emendas e emendas do Senado.
 
-Apenas 36\% das votações do núcleo utilizaram o projeto ou a medida provisória original. Esse resultado justifica a recuperação do documento efetivamente votado, em vez do uso automático do texto apresentado no início da tramitação.
+As votações de procedimento não entram em nenhum dos critérios. Na Câmara, boa parte dos registros nominais diz respeito à condução do processo, como adiamentos e requerimentos, e é usada como instrumento de obstrução e de controle da pauta \cite{anastasia2007}. Esses registros refletem a disputa sobre quando e como a matéria é votada, e não necessariamente sobre a redação em exame.
 
-\section{Extração e validação do corpus}
+O segundo critério considera apenas o dia da votação do texto principal. Em outro dia, a proposição pode voltar ao Plenário em outro momento da tramitação, como na votação de destaques adiados para outra sessão, já separada da deliberação do texto principal. Restringir ao mesmo dia mantém o registro nominal ligado à deliberação daquele texto.
 
-Os documentos em PDF foram extraídos com PyMuPDF. Páginas sem texto utilizável ou com fontes embaralhadas foram submetidas a reconhecimento óptico de caracteres com Tesseract. A parte normativa foi recortada a partir de marcas como ``O Congresso Nacional decreta'' ou o primeiro artigo, encerrando-se antes de assinaturas, justificações e outros elementos não normativos.
+Nenhuma votação nominal foi excluída por ter resultado quase unânime. No período analisado, 49 das 266 votações nominais de texto principal tiveram o lado perdedor com menos de 2,5\% dos votos. Elas foram mantidas porque o desfecho estudado é o registro nominal, e não a divisão dos votos: como discutido na Seção~\ref{sec:votacao-nominal}, uma votação nominal não é necessariamente dividida.
 
-O procedimento de recorte foi desenvolvido em uma amostra e depois avaliado em três amostras novas, sorteadas antes da conferência. Na última, 74 de 75 documentos tiveram o recorte correto. Ao final, 2.006 das 2.257 votações possuem texto. No período principal, a cobertura é de 98,1\% entre as simbólicas e 98,5\% entre as nominais.
+\section{Recuperação do texto votado}
+\label{sec:recuperacao}
 
-\section{Variáveis sem texto}
+O objeto de cada votação foi identificado por regras sobre a descrição, nas categorias da Seção~\ref{sec:texto-votado}. No período analisado, 454 votações recaíram sobre substitutivos, 277 sobre subemendas substitutivas, 214 sobre PLVs, 13 sobre emendas substitutivas ou aglutinativas, 261 sobre o projeto original e 99 sobre a MPV tal como editada. Apenas 27,3\% das votações tiveram como objeto a redação apresentada no início da tramitação, o que justifica recuperar o documento efetivamente votado.
 
-O baseline principal é uma regressão logística com regularização L2. Ele utiliza o tipo da proposição, o tipo de autor, o campo do autor na data da votação e o objeto votado. O campo do relator é avaliado separadamente, pois não melhorou a ordenação das votações no baseline principal.
+Os documentos de cada proposição foram obtidos pela API de Dados Abertos e filtrados pelo tipo compatível com o objeto e pela data da votação. Quando havia mais de um candidato, a escolha priorizou o parecer de Plenário apresentado no dia ou na véspera, depois o órgão citado na descrição e, por fim, o documento mais recente.
 
-Variáveis como tema e regime de urgência não entram no baseline principal. O tema é atribuído a partir do conteúdo e, por isso, funciona como uma representação resumida do texto. A urgência pode ser consequência da própria disputa em torno da matéria e absorver parte do sinal que se deseja medir.
+O texto dos PDFs foi extraído com a biblioteca PyMuPDF, e as páginas digitalizadas ou ilegíveis passaram por reconhecimento óptico de caracteres com o Tesseract. Do texto extraído, foi recortada apenas a parte normativa, entre marcas de início, como ``O Congresso Nacional decreta:'' ou o primeiro artigo, e marcas de fim, como ``Sala das Sessões'' ou a cláusula de vigência, deixando de fora parecer, justificativa e assinaturas. O recorte foi avaliado em três amostras sorteadas em sequência, com a regra corrigida entre uma e outra, e acertou respectivamente 47 de 50, 49 de 50 e 74 de 75 documentos.
+
+Ao final, 1.294 das 1.318 votações do período têm texto normativo (98,2\%).
+
+\section{Conjunto de dados resultante}
+\label{sec:conjunto}
+
+O conjunto final tem 1.318 votações de texto principal, 966 de PLs e 352 de MPVs, realizadas de 2015 a 2025. No critério Texto principal, 266 são positivas (20,2\%); no critério Mérito, 424 (32,2\%). A Tabela~\ref{tab:por-ano} mostra a distribuição por ano, que varia bastante: no primeiro critério, a proporção de positivas vai de 7\% em 2020 a 40\% em 2021.
+
+\begin{table}[!htb]
+\centering
+\caption{Votações de texto principal e casos positivos em cada critério, por ano}
+\label{tab:por-ano}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Ano & Votações & Texto principal & Mérito \\
+\midrule
+2015 & 92 & 16 (17,4\%) & 28 (30,4\%) \\
+2016 & 75 & 7 (9,3\%) & 17 (22,7\%) \\
+2017 & 70 & 7 (10,0\%) & 24 (34,3\%) \\
+2018 & 73 & 6 (8,2\%) & 11 (15,1\%) \\
+2019 & 71 & 14 (19,7\%) & 26 (36,6\%) \\
+2020 & 136 & 10 (7,4\%) & 38 (27,9\%) \\
+2021 & 155 & 62 (40,0\%) & 82 (52,9\%) \\
+2022 & 154 & 47 (30,5\%) & 62 (40,3\%) \\
+2023 & 161 & 33 (20,5\%) & 43 (26,7\%) \\
+2024 & 153 & 19 (12,4\%) & 31 (20,3\%) \\
+2025 & 178 & 45 (25,3\%) & 62 (34,8\%) \\
+\midrule
+Total & 1.318 & 266 (20,2\%) & 424 (32,2\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O ano é o da primeira votação de texto principal da proposição, usado na divisão temporal (Seção~\ref{sec:divisao}).
+
+A cobertura de texto é praticamente a mesma entre as classes: 98,5\% das positivas e 98,1\% das negativas no primeiro critério, e 98,8\% e 97,9\% no segundo. A falta de texto, portanto, não se concentra em uma das classes. As votações sem texto permanecem no conjunto, com as representações textuais zeradas (Seção~\ref{sec:representacoes}), para que todos os modelos sejam avaliados nas mesmas votações.
+
+\section{Modelo de referência}
+\label{sec:referencia}
+
+O modelo de referência é uma regressão logística com regularização L2 sobre quatro atributos categóricos, conhecidos sem a leitura do texto: o tipo da proposição (PL ou MPV); o tipo de autor (deputado, Poder Executivo, senador ou outro); o campo político do autor na data da votação (base do governo, oposição ou sem campo); e o objeto votado (Seção~\ref{sec:recuperacao}).
+
+O autor é o primeiro signatário da proposição. A base do governo, em cada data, é formada pelos partidos com ministro filiado e pelo partido do vice-presidente, segundo a composição ministerial compilada por \citeonline{maciel2026}. Para deputados, vale o partido de seu último voto nominal nos 180 dias anteriores à votação, já que muitos mudam de partido durante o mandato. Proposições do Executivo são da base quando enviadas pelo governo em exercício; caso contrário, recebem o campo do partido do presidente que as enviou. Comissões e outros órgãos ficam sem campo.
+
+O regime de urgência e o tema oficial ficaram fora do modelo pelo mesmo motivo: ambos carregam informação do conteúdo da proposição. O pedido de urgência pode ser consequência da disputa provocada pelo próprio texto, e o tema é atribuído pela Câmara a partir da leitura dele. Incluí-los na referência absorveria parte do que se quer medir com o texto. O tema é avaliado em uma comparação própria (Seção~\ref{sec:experimentos}). O ano e o governo não entram porque, na janela crescente, o primeiro ano de um governo chegaria ao teste sem exemplos de treino daquele governo.
 
 \section{Representações do texto}
+\label{sec:representacoes}
 
-Foram avaliadas quatro famílias de representação:
+\textbf{Preparação.} Em todas as representações, a hifenização de fim de linha foi desfeita e as quebras de linha foram trocadas por espaços. Para o TF-IDF, o texto foi ainda passado para minúsculas, sem acentos, números e palavras muito frequentes, segundo a lista do NLTK para o português \cite{bird2009}, da qual foram mantidas ``não'', ``nem'' e ``sem'' por mudarem o sentido dos dispositivos. As votações sem texto recebem representação nula.
 
-\begin{itemize}
-  \item seis medidas de estrutura, incluindo tamanho, número de dispositivos e referências ou alterações de normas;
-  \item TF--IDF de unigramas e bigramas;
-  \item embeddings do modelo multilingual-e5-large congelado; e
-  \item ajuste fino do RoBERTaLexPT-base.
-\end{itemize}
+\textbf{Estrutura.} Seis contagens: palavras; artigos; normas distintas citadas; dispositivos com nova redação, marcados por ``(NR)''; alterações, marcadas por ``passa a vigorar''; e revogações. Cada contagem entra no modelo como $\log(1 + \text{contagem})$, padronizada.
 
-As representações foram avaliadas isoladamente e combinadas com os metadados. No modelo único, o bloco textual recebe um peso escolhido na validação interna. Como comparação, também foi utilizado empilhamento temporal, no qual a probabilidade prevista por um modelo de texto entra como variável do modelo de metadados.
+\textbf{TF-IDF.} Unigramas e bigramas presentes em pelo menos duas proposições do treino, com frequência do termo em escala logarítmica e normalização L2.
 
-\section{Divisão temporal e seleção de hiperparâmetros}
+\textbf{Embeddings.} O multilingual-e5-large \cite{e5} foi usado com parâmetros fixos. Os textos maiores que o limite de 512 tokens foram divididos em trechos consecutivos, e o vetor do texto, de 1.024 dimensões, é a média normalizada dos vetores dos trechos.
 
-A avaliação principal utiliza janela crescente. Para prever um ano $T$, o modelo é ajustado com os anos de 2015 a $T-1$. Cada ano de 2019 a 2025 é usado uma vez como teste. Todas as votações de uma mesma proposição permanecem no ano de sua primeira votação, evitando que versões do mesmo processo apareçam em treino e teste.
+\textbf{Ajuste fino.} O RoBERTaLexPT-base \cite{robertalex} foi ajustado separadamente para cada critério. Como não há dados suficientes para escolher hiperparâmetros por validação, foi seguida a receita de \citeonline{mosbach2021} para conjuntos pequenos: taxa de aprendizado de $2 \times 10^{-5}$ com aquecimento em 10\% dos passos, 20 épocas, lote de 16 exemplos e média de três sementes. Textos longos foram representados pelos primeiros 128 e pelos últimos 382 tokens, como em \citeonline{sun2019}.
 
-Os hiperparâmetros são escolhidos em validação interna também temporal, usando somente anos anteriores ao teste. A métrica principal é a área sob a curva ROC calculada separadamente em cada ano e depois promediada. Essa escolha mede a ordenação entre votações nominais e simbólicas dentro do mesmo contexto anual. Também são reportados Brier, log-loss, F1 da classe nominal, F1 macro, acurácia, acurácia balanceada, precisão e revocação.
+\textbf{Ementa.} O TF-IDF, os embeddings e o ajuste fino foram aplicados também à ementa da proposição, para a comparação da Seção~\ref{sec:experimentos}.
 
-As diferenças entre variantes são estimadas por bootstrap pareado, reamostrando proposições dentro de cada ano. O agrupamento preserva a dependência entre votações de uma mesma proposição e permite construir intervalos para o ganho do texto sobre o baseline.
+\section{Modelos e experimentos}
+\label{sec:experimentos}
+
+Cada representação foi usada de duas formas: em uma regressão logística somente com o bloco textual e em um modelo combinado, com os atributos do modelo de referência e o bloco textual multiplicado por um peso $w$, escolhido entre $\{0;\ 0{,}01;\ 0{,}1;\ 1;\ 10;\ 100\}$. O peso compensa a diferença de tamanho entre os blocos, pois os atributos de referência são poucas dezenas de indicadores e o TF-IDF tem milhares de colunas: multiplicar o bloco por $w$ equivale a regularizá-lo com intensidade própria. Com $w = 0$, o modelo combinado coincide com o de referência. O ajuste fino, que já produz uma probabilidade, não entra no modelo combinado.
+
+No critério Texto principal, foi testada também uma terceira forma, o empilhamento temporal. Para cada ano $v$ de 2016 a 2025, um modelo somente com texto, ajustado com as votações de 2015 a $v-1$, prevê as votações de $v$, e o logit dessa previsão entra como atributo adicional na regressão do modelo de referência. Como cada previsão vem de um modelo que não viu o próprio ano, essa regressão final pode ser treinada com elas, a partir de 2016, já que 2015 não tem previsão anterior. Essa forma permite combinar com os atributos de referência também o ajuste fino.
+
+Três experimentos foram feitos nos dois critérios, com as mesmas votações e a mesma divisão:
+
+\begin{enumerate}
+  \item \textbf{Contribuição do texto:} cada representação do texto integral, nas duas formas, contra o modelo de referência.
+  \item \textbf{Tema:} o modelo de referência com um indicador para cada um dos 30 temas oficiais da Câmara, e cada representação que entra no modelo combinado somada a ele, para verificar se o ganho do texto se reduz ao assunto.
+  \item \textbf{Ementa:} as representações da ementa no lugar das do texto integral, exceto a estrutura, que não tem versão para a ementa.
+\end{enumerate}
+
+Além deles, dois testes respondem a perguntas específicas. O primeiro combina as medidas de estrutura e o TF-IDF no mesmo modelo, cada bloco com seu peso, para verificar se o vocabulário acrescenta algo à extensão e à organização do texto. O segundo, apenas no critério Texto principal, repete o ajuste fino com as votações de 2003 a 2014 acrescentadas ao treino, para verificar se seu desempenho era limitado pela quantidade de exemplos.
+
+Por fim, nas votações em que os dois critérios divergem, verificou-se se os modelos treinados no critério Texto principal já as colocavam acima das demais simbólicas.
+
+\section{Divisão temporal e escolha de hiperparâmetros}
+\label{sec:divisao}
+
+Todas as votações de uma proposição foram atribuídas ao ano da sua primeira votação de texto principal. Assim, uma mesma matéria votada em anos diferentes nunca aparece ao mesmo tempo no treino e no teste.
+
+Cada ano de 2019 a 2025 é usado uma vez como teste. Para prever o ano $T$, os modelos são ajustados com as votações de 2015 a $T-1$, em janela crescente. O conjunto de teste soma 1.008 votações, com 230 positivas no critério Texto principal e 344 no critério Mérito. O teste começa em 2019 para que o primeiro modelo tenha quatro anos de treino (310 votações) e para que haja anos anteriores suficientes para a validação descrita a seguir.
+
+Os hiperparâmetros de cada ano de teste são escolhidos apenas com anos anteriores a ele, também em janela crescente. Para o teste de $T$, cada ano $v$ de 2016 a $T-1$ é previsto por um modelo ajustado com 2015 a $v-1$, para cada combinação de hiperparâmetros. Escolhe-se a combinação com a maior AUROC média nesses anos de validação, e o modelo de teste é ajustado com 2015 a $T-1$ usando essa combinação. Todo procedimento que depende dos dados, como a codificação das categorias, o vocabulário, os pesos IDF e a padronização, é ajustado somente com as votações de treino de cada modelo.
+
+Os hiperparâmetros escolhidos são a intensidade de regularização $C$ da regressão logística, entre dez valores igualmente espaçados em escala logarítmica de $10^{-4}$ a $10^{4}$, a grade padrão do scikit-learn \cite{pedregosa2011}, e, no modelo combinado, o peso $w$ do bloco textual, escolhido junto com $C$. No ajuste fino, os hiperparâmetros são os fixos da Seção~\ref{sec:representacoes}, e um modelo é treinado para cada ano previsto, com os anos anteriores.
+
+\section{Avaliação}
+\label{sec:avaliacao}
+
+A métrica principal é a AUROC média por ano nos sete anos de teste. A contribuição do texto é medida pela diferença entre essa média e a do modelo de referência no mesmo critério e nas mesmas votações. Nas comparações da Seção~\ref{sec:experimentos}, a referência é o modelo correspondente a cada uma: o modelo com tema ou cada bloco isolado. Também são reportados a AUPRC média por ano, lida contra a proporção de positivas de cada ano, e o escore de Brier, com seu ganho em relação ao modelo de referência.
+
+Para as métricas de classificação, as pontuações foram convertidas em classes por posição. Em cada ano de teste $T$, são classificadas como positivas as votações de maior pontuação, na mesma proporção de positivas observada nos anos de treino, de 2015 a $T-1$, no mesmo critério. A regra não usa informação do ano de teste. Um limiar fixo de probabilidade não foi adotado porque a proporção de nominais muda muito entre anos (Tabela~\ref{tab:por-ano}): um limiar escolhido em anos de poucos casos positivos tende a classificar quase todas as votações na mesma classe em anos de muitos. Com essas classes, são calculados o F1 da classe positiva, o F1 macro, a precisão, a revocação e a acurácia.
+
+Os intervalos de confiança de 95\% foram obtidos por bootstrap pareado sobre as previsões de teste, com 2.000 repetições e intervalos de percentil. A unidade de reamostragem é a proposição, para preservar a dependência entre votações da mesma matéria, e o sorteio é feito dentro de cada ano de teste, para manter a composição anual. Todas as variantes são avaliadas na mesma reamostra, e as métricas por ano são recalculadas em cada repetição.
+
+Além do período de teste completo, os resultados são apresentados por ano e por governo, separando o governo Bolsonaro (2019 a 2022) do terceiro governo Lula (2023 a 2025). Esses recortes não têm intervalos de confiança e servem para verificar se o resultado se mantém ao longo do período.
