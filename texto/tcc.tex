@@ -12,6 +12,9 @@
 % Quadros (ABNT): mesmo comportamento das tabelas, com rótulo próprio.
 \DeclareCaptionType[fileext=loq]{quadro}[Quadro][Lista de quadros]
 
+% Nota abaixo de tabelas.
+\newcommand{\notatabela}[1]{\par\smallskip\begin{minipage}{\linewidth}\footnotesize Nota: #1\end{minipage}}
+
 % Título de trabalho: será revisto antes da versão final.
 \title{O que o texto diz sobre como a Câmara vota}
 \translatedtitle{What Legislative Text Reveals About Voting in the Brazilian Chamber of Deputies}
@@ -43,9 +46,13 @@
 \input{capitulos/02-fundamentacao}
 \input{capitulos/03-trabalhos-relacionados}
 \input{capitulos/04-metodologia}
+\input{capitulos/05-resultados}
 % Demais capítulos fora desta versão até revisão e aprovação.
 
 \bibliographystyle{abntex2-alf}
 \bibliography{referencias}
+
+\appendix
+\input{capitulos/apendice-a}
 
 \end{document}
