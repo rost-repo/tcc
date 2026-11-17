@@ -598,23 +598,35 @@ function dentro(rep) {
 function dentroMeta(sub, ctl, g, tab) {
   if (!D.coef.length) { sub.textContent = "Rode o script 22 (coeficientes do baseline) para ver os pesos aqui."; return; }
   sub.textContent = "Coeficientes da regressão (one-hot): positivo empurra para nominal, negativo para simbólica, em relação às outras categorias da mesma variável. Compare dentro do mesmo ano.";
-  ctl.innerHTML = `<div class="row" style="max-width:520px;margin-bottom:8px"><div><select id="md-mod">
-    <option value="meta_sem_taxa">Metadados</option><option value="meta_relator">Metadados + relator</option></select></div>
-    <div><select id="md-ano">${ANOS.map(a => `<option ${a === "2025" ? "selected" : ""}>${a}</option>`).join("")}</select></div></div>`;
+  ctl.innerHTML = `<div class="row" style="max-width:780px;margin-bottom:8px"><div><select id="md-mod">
+    <option value="meta_sem_taxa">Metadados</option><option value="meta_relator">Metadados + relator</option><option value="meta_tema">Metadados + tema (texto principal)</option><option value="meta_merito">Metadados (mérito)</option><option value="meta_tema_merito">Metadados + tema (mérito)</option></select></div>
+    <div><select id="md-ano">${ANOS.map(a => `<option ${a === "2025" ? "selected" : ""}>${a}</option>`).join("")}</select></div>
+    <div><select id="md-var"></select></div></div>`;
+  const NOME_VAR = {tema: "Tema", objeto_votado: "Objeto votado", tipo_autor: "Tipo de autor", campo_autor: "Campo do autor",
+                    campo_relator: "Campo do relator", sigla: "Tipo da proposição"};
+  const opcoesVar = () => {
+    const sel = document.getElementById("md-var"), atual = sel.value;
+    const vs = [...new Set(D.coef.filter(c => c.modelo === document.getElementById("md-mod").value).map(c => c.variavel))];
+    sel.innerHTML = `<option value="">Todas as entradas</option>` + vs.map(v => `<option value="${v}">${NOME_VAR[v] || v}</option>`).join("");
+    sel.value = vs.includes(atual) ? atual : "";
+  };
   const draw = () => {
     const mod = document.getElementById("md-mod").value, ano = +document.getElementById("md-ano").value;
-    const r = D.coef.filter(c => c.modelo === mod && c.ano_teste === ano).sort((a, b) => b.coef - a.coef);
+    const vf = document.getElementById("md-var").value, ok = c => !vf || c.variavel === vf;
+    const r = D.coef.filter(c => c.modelo === mod && c.ano_teste === ano && ok(c)).sort((a, b) => b.coef - a.coef);
     Plotly.react(g, [{type:"bar", orientation:"h", x:r.map(c => c.coef), y:r.map(c => `${c.variavel}: ${c.categoria}`),
       marker:{color:r.map(c => c.coef > 0 ? "#2f5bd3" : "#d97706")},
       hovertemplate:r.map(c => `<b>${c.variavel}: ${c.categoria}</b><br>coef ${sgn(c.coef)}<br>${c.n_treino} votações no treino, ${fmt(100 * c.taxa_treino, 1)}% nominais<extra></extra>`)}],
       {...LAYOUT, height: 24 * r.length + 60, yaxis:{autorange:"reversed", automargin:true}, xaxis:{gridcolor:"#eee", zeroline:true}}, CFG);
-    const todas = D.coef.filter(c => c.modelo === mod);
+    const todas = D.coef.filter(c => c.modelo === mod && ok(c));
     const chaves = [...new Set(todas.map(c => c.variavel + "|" + c.categoria))];
     tab.innerHTML = `<p class="mini" style="margin-top:10px">Coeficiente em cada ano de teste (modelo treinado nos anos anteriores):</p><table><thead><tr><th>Categoria</th>${ANOS.map(a => `<th>${a}</th>`).join("")}</tr></thead><tbody>` +
       chaves.map(k => `<tr><td>${k.replace("|", ": ")}</td>${ANOS.map(a => { const c = todas.find(x => x.variavel + "|" + x.categoria === k && x.ano_teste === +a);
         return `<td class="${c && c.coef > 0 ? "pos" : "neg"}">${c ? sgn(c.coef) : "—"}</td>`; }).join("")}</tr>`).join("") + `</tbody></table>`;
   };
-  document.getElementById("md-mod").onchange = draw; document.getElementById("md-ano").onchange = draw; draw();
+  document.getElementById("md-mod").onchange = () => { opcoesVar(); draw(); };
+  document.getElementById("md-ano").onchange = draw; document.getElementById("md-var").onchange = draw;
+  opcoesVar(); draw();
 }
 function dentroTopicos(sub, g, tab) {
   if (!D.topicos.length) { sub.textContent = "Sem p1_topicos_palavras.csv."; return; }

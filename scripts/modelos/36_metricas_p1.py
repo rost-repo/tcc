@@ -49,7 +49,10 @@ VARIANTES = [META, "baseline|-|-|meta_tema",
              "tfidf+estrutura|texto|unico|meta", "ft|texto|so_texto|-",
              # ementa no lugar do texto integral (comparação da fundamentação, nos dois rótulos)
              "tfidf|ementa|unico|meta", "e5|ementa|unico|meta",
-             "tfidf|ementa|so_texto|-", "e5|ementa|so_texto|-", "ft|ementa|so_texto|-"]
+             "tfidf|ementa|so_texto|-", "e5|ementa|so_texto|-", "ft|ementa|so_texto|-",
+             # empilhamento temporal (só existe no rótulo texto principal; no mérito é ignorado)
+             "estrutura|texto|empilhado|meta", "tfidf|texto|empilhado|meta",
+             "e5|texto|empilhado|meta", "ft|texto|empilhado|meta"]
 ROTULOS = {"texto principal": ("", "nominal"), "mérito": ("_merito", "merito_nominal_mesmo_dia")}
 RECORTES = {"Teste 2019–2025": range(2019, 2026), "Bolsonaro": range(2019, 2023), "Lula III": range(2023, 2026)}
 

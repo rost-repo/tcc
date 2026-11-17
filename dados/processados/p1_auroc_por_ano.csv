@@ -1,0 +1,134 @@
+rotulo,variante,ano,auroc
+texto principal,baseline|-|-|meta,2019,0.6090225563909775
+texto principal,baseline|-|-|meta,2020,0.7496031746031746
+texto principal,baseline|-|-|meta,2021,0.5878425251474159
+texto principal,baseline|-|-|meta,2022,0.613939152913104
+texto principal,baseline|-|-|meta,2023,0.7050189393939394
+texto principal,baseline|-|-|meta,2024,0.6891201885310291
+texto principal,baseline|-|-|meta,2025,0.4674185463659148
+texto principal,estrutura|texto|unico|meta,2019,0.6027568922305765
+texto principal,estrutura|texto|unico|meta,2020,0.9317460317460318
+texto principal,estrutura|texto|unico|meta,2021,0.609261186264308
+texto principal,estrutura|texto|unico|meta,2022,0.7876317359315967
+texto principal,estrutura|texto|unico|meta,2023,0.65625
+texto principal,estrutura|texto|unico|meta,2024,0.684406912804399
+texto principal,estrutura|texto|unico|meta,2025,0.5032581453634085
+texto principal,tfidf|texto|unico|meta,2019,0.5977443609022557
+texto principal,tfidf|texto|unico|meta,2020,0.8650793650793651
+texto principal,tfidf|texto|unico|meta,2021,0.6252167880679848
+texto principal,tfidf|texto|unico|meta,2022,0.8108967985683039
+texto principal,tfidf|texto|unico|meta,2023,0.7218276515151515
+texto principal,tfidf|texto|unico|meta,2024,0.7600157109190888
+texto principal,tfidf|texto|unico|meta,2025,0.5844611528822055
+texto principal,e5|texto|unico|meta,2019,0.5864661654135338
+texto principal,e5|texto|unico|meta,2020,0.8031746031746032
+texto principal,e5|texto|unico|meta,2021,0.5950398890045092
+texto principal,e5|texto|unico|meta,2022,0.7842513422151521
+texto principal,e5|texto|unico|meta,2023,0.712594696969697
+texto principal,e5|texto|unico|meta,2024,0.7560879811468971
+texto principal,e5|texto|unico|meta,2025,0.5986633249791145
+texto principal,estrutura|texto|so_texto|-,2019,0.6766917293233082
+texto principal,estrutura|texto|so_texto|-,2020,0.9341269841269841
+texto principal,estrutura|texto|so_texto|-,2021,0.6116024973985432
+texto principal,estrutura|texto|so_texto|-,2022,0.7792801749850865
+texto principal,estrutura|texto|so_texto|-,2023,0.6426373106060606
+texto principal,estrutura|texto|so_texto|-,2024,0.6734092694422624
+texto principal,estrutura|texto|so_texto|-,2025,0.5064327485380117
+texto principal,tfidf|texto|so_texto|-,2019,0.6140350877192983
+texto principal,tfidf|texto|so_texto|-,2020,0.8785714285714286
+texto principal,tfidf|texto|so_texto|-,2021,0.6359694762400278
+texto principal,tfidf|texto|so_texto|-,2022,0.7965798369457149
+texto principal,tfidf|texto|so_texto|-,2023,0.7066761363636364
+texto principal,tfidf|texto|so_texto|-,2024,0.7663000785545955
+texto principal,tfidf|texto|so_texto|-,2025,0.5746031746031746
+texto principal,e5|texto|so_texto|-,2019,0.5889724310776943
+texto principal,e5|texto|so_texto|-,2020,0.8007936507936508
+texto principal,e5|texto|so_texto|-,2021,0.5933055844606313
+texto principal,e5|texto|so_texto|-,2022,0.7830582620799363
+texto principal,e5|texto|so_texto|-,2023,0.7111742424242424
+texto principal,e5|texto|so_texto|-,2024,0.7560879811468971
+texto principal,e5|texto|so_texto|-,2025,0.5989974937343359
+texto principal,ft|texto|so_texto|-,2019,0.40726817042606517
+texto principal,ft|texto|so_texto|-,2020,0.49444444444444446
+texto principal,ft|texto|so_texto|-,2021,0.5969476240027749
+texto principal,ft|texto|so_texto|-,2022,0.5965400676078744
+texto principal,ft|texto|so_texto|-,2023,0.6782670454545454
+texto principal,ft|texto|so_texto|-,2024,0.6908876669285153
+texto principal,ft|texto|so_texto|-,2025,0.6482873851294904
+texto principal,ft_antigos|texto|so_texto|-,2019,0.48370927318295737
+texto principal,ft_antigos|texto|so_texto|-,2020,0.42777777777777776
+texto principal,ft_antigos|texto|so_texto|-,2021,0.5948664585501214
+texto principal,ft_antigos|texto|so_texto|-,2022,0.563332670511036
+texto principal,ft_antigos|texto|so_texto|-,2023,0.6860795454545454
+texto principal,ft_antigos|texto|so_texto|-,2024,0.6814611154752553
+texto principal,ft_antigos|texto|so_texto|-,2025,0.6427736006683376
+texto principal,palavras (tamanho isolado),2019,0.6616541353383458
+texto principal,palavras (tamanho isolado),2020,0.9126984126984127
+texto principal,palavras (tamanho isolado),2021,0.5957336108220603
+texto principal,palavras (tamanho isolado),2022,0.7620799363690595
+texto principal,palavras (tamanho isolado),2023,0.6892755681818182
+texto principal,palavras (tamanho isolado),2024,0.700903377847604
+texto principal,palavras (tamanho isolado),2025,0.5433583959899749
+mérito,baseline|-|-|meta,2019,0.6192307692307693
+mérito,baseline|-|-|meta,2020,0.7474489795918368
+mérito,baseline|-|-|meta,2021,0.6336451720681591
+mérito,baseline|-|-|meta,2022,0.7876051893408135
+mérito,baseline|-|-|meta,2023,0.7760149783208514
+mérito,baseline|-|-|meta,2024,0.6770227392913802
+mérito,baseline|-|-|meta,2025,0.5114015572858732
+mérito,estrutura|texto|unico|meta,2019,0.6538461538461539
+mérito,estrutura|texto|unico|meta,2020,0.8276047261009667
+mérito,estrutura|texto|unico|meta,2021,0.6816739057801537
+mérito,estrutura|texto|unico|meta,2022,0.8523842917251052
+mérito,estrutura|texto|unico|meta,2023,0.7497043752463539
+mérito,estrutura|texto|unico|meta,2024,0.7258064516129032
+mérito,estrutura|texto|unico|meta,2025,0.6055339265850945
+mérito,tfidf|texto|unico|meta,2019,0.7367521367521368
+mérito,tfidf|texto|unico|meta,2020,0.814983888292159
+mérito,tfidf|texto|unico|meta,2021,0.7409789508853992
+mérito,tfidf|texto|unico|meta,2022,0.885343618513324
+mérito,tfidf|texto|unico|meta,2023,0.7910918407567994
+mérito,tfidf|texto|unico|meta,2024,0.7644103648863035
+mérito,tfidf|texto|unico|meta,2025,0.6372358175750834
+mérito,e5|texto|unico|meta,2019,0.7188034188034188
+mérito,e5|texto|unico|meta,2020,0.7948442534908701
+mérito,e5|texto|unico|meta,2021,0.6932008018710324
+mérito,e5|texto|unico|meta,2022,0.8799088359046283
+mérito,e5|texto|unico|meta,2023,0.8096176586519511
+mérito,e5|texto|unico|meta,2024,0.7763088313061872
+mérito,e5|texto|unico|meta,2025,0.6422413793103449
+mérito,estrutura|texto|so_texto|-,2019,0.752991452991453
+mérito,estrutura|texto|so_texto|-,2020,0.7975295381310419
+mérito,estrutura|texto|so_texto|-,2021,0.6785833611760775
+mérito,estrutura|texto|so_texto|-,2022,0.8371318373071529
+mérito,estrutura|texto|so_texto|-,2023,0.7377808435159637
+mérito,estrutura|texto|so_texto|-,2024,0.722104706504495
+mérito,estrutura|texto|so_texto|-,2025,0.6040044493882091
+mérito,tfidf|texto|so_texto|-,2019,0.7495726495726496
+mérito,tfidf|texto|so_texto|-,2020,0.7972610096670247
+mérito,tfidf|texto|so_texto|-,2021,0.733962579351821
+mérito,tfidf|texto|so_texto|-,2022,0.886570827489481
+mérito,tfidf|texto|so_texto|-,2023,0.7828143476547103
+mérito,tfidf|texto|so_texto|-,2024,0.7704918032786885
+mérito,tfidf|texto|so_texto|-,2025,0.6347330367074527
+mérito,e5|texto|so_texto|-,2019,0.7153846153846154
+mérito,e5|texto|so_texto|-,2020,0.7972610096670247
+mérito,e5|texto|so_texto|-,2021,0.6950384229869696
+mérito,e5|texto|so_texto|-,2022,0.8709677419354839
+mérito,e5|texto|so_texto|-,2023,0.7855735120220733
+mérito,e5|texto|so_texto|-,2024,0.7792173453199366
+mérito,e5|texto|so_texto|-,2025,0.6554505005561735
+mérito,ft|texto|so_texto|-,2019,0.6042735042735042
+mérito,ft|texto|so_texto|-,2020,0.6780343716433942
+mérito,ft|texto|so_texto|-,2021,0.643250918810558
+mérito,ft|texto|so_texto|-,2022,0.759992987377279
+mérito,ft|texto|so_texto|-,2023,0.734923137564052
+mérito,ft|texto|so_texto|-,2024,0.7585933368588048
+mérito,ft|texto|so_texto|-,2025,0.5967741935483871
+mérito,palavras (tamanho isolado),2019,0.7376068376068377
+mérito,palavras (tamanho isolado),2020,0.7893394199785178
+mérito,palavras (tamanho isolado),2021,0.6775810223855663
+mérito,palavras (tamanho isolado),2022,0.8251227208976157
+mérito,palavras (tamanho isolado),2023,0.7539416633819472
+mérito,palavras (tamanho isolado),2024,0.7078265468006346
+mérito,palavras (tamanho isolado),2025,0.6103309232480534

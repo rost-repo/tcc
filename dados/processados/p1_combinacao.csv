@@ -1,0 +1,123 @@
+rotulo,analise,a,b,valor_a,valor_b,diferenca,ic_inf,ic_sup
+texto principal,1_entre_representacoes,tfidf|texto|unico|meta,e5|texto|unico|meta,0.7093202611334793,0.6908968575576439,0.018423403575835495,-0.013248617571544162,0.04660800465246352
+texto principal,1_entre_representacoes,tfidf|texto|unico|meta,estrutura|texto|unico|meta,0.7093202611334793,0.6821872720486172,0.02713298908486217,-0.007975026777213868,0.061171160443748665
+texto principal,1_entre_representacoes,e5|texto|unico|meta,estrutura|texto|unico|meta,0.6908968575576439,0.6821872720486172,0.008709585509026674,-0.03709193191449135,0.05480963578614385
+texto principal,1_entre_representacoes,estrutura|texto|unico|meta,ft|texto|so_texto|-,0.6821872720486172,0.5875203434276729,0.09466692862094428,0.03249967877727953,0.1563767559474657
+texto principal,1_entre_representacoes,tfidf|texto|unico|meta,ft|texto|so_texto|-,0.7093202611334793,0.5875203434276729,0.12179991770580645,0.05579768457375429,0.1844365331187052
+texto principal,1_entre_representacoes,e5|texto|unico|meta,ft|texto|so_texto|-,0.6908968575576439,0.5875203434276729,0.10337651412997095,0.043900662177131414,0.16251665539299529
+texto principal,1_unico_x_so_texto,estrutura|texto|unico|meta,estrutura|texto|so_texto|-,0.6821872720486172,0.6891686734886081,-0.006981401439990931,-0.03870866452669911,0.028231194813922143
+texto principal,1_unico_x_so_texto,tfidf|texto|unico|meta,tfidf|texto|so_texto|-,0.7093202611334793,0.7103907455711251,-0.0010704844376457912,-0.020603029892547694,0.017369039040023945
+texto principal,1_unico_x_so_texto,e5|texto|unico|meta,e5|texto|so_texto|-,0.6908968575576439,0.6903413779596269,0.0005554795980169391,-0.0016334036420261485,0.0026215334740785595
+texto principal,5_texto_x_ementa,tfidf|texto|unico|meta,tfidf|ementa|unico|meta,0.7093202611334793,0.6471261633408185,0.06219409779266083,0.01908743864901386,0.10493898589151926
+texto principal,5_texto_x_ementa,e5|texto|unico|meta,e5|ementa|unico|meta,0.6908968575576439,0.6474653086174841,0.04343154894015977,-0.009053115259012796,0.09510483910946955
+texto principal,5_texto_x_ementa,tfidf|texto|so_texto|-,tfidf|ementa|so_texto|-,0.7103907455711251,0.6315542447891161,0.07883650078200899,0.027820019322746078,0.1312003817534497
+texto principal,5_texto_x_ementa,e5|texto|so_texto|-,e5|ementa|so_texto|-,0.6903413779596269,0.6670974709340427,0.02324390702558421,-0.02417479851091676,0.06821605449570886
+texto principal,5_texto_x_ementa,ft|texto|so_texto|-,ft|ementa|so_texto|-,0.5875203434276729,0.6396169721661581,-0.052096628738485196,-0.1091754960637751,0.0022488835486693367
+texto principal,4_contra_meta_tema,estrutura|texto|unico|meta,baseline|-|-|meta_tema,0.6821872720486172,0.6597761296692607,0.022411142379356486,-0.01742029894412054,0.06419810815181637
+texto principal,4_com_tema_x_sem_tema,estrutura|texto|unico|meta_tema,estrutura|texto|unico|meta,0.6682986004018439,0.6821872720486172,-0.01388867164677332,-0.046658652529104276,0.013974353200840124
+texto principal,4_contra_meta_tema,tfidf|texto|unico|meta,baseline|-|-|meta_tema,0.7093202611334793,0.6597761296692607,0.049544131464218655,0.003099831113483857,0.09604268879906463
+texto principal,4_com_tema_x_sem_tema,tfidf|texto|unico|meta_tema,tfidf|texto|unico|meta,0.7081517919135336,0.7093202611334793,-0.0011684692199457336,-0.02783355327213456,0.024765732422589403
+texto principal,4_contra_meta_tema,e5|texto|unico|meta,baseline|-|-|meta_tema,0.6908968575576439,0.6597761296692607,0.03112072788838316,-0.017843651417405314,0.08304650588573607
+texto principal,4_com_tema_x_sem_tema,e5|texto|unico|meta_tema,e5|texto|unico|meta,0.6687789044261437,0.6908968575576439,-0.022117953131500112,-0.06295562300427686,0.019498617872878946
+texto principal,2_auroc_em_faixas,baseline|-|-|meta,estrutura|texto|so_texto|-,0.5577696756349007,,,,
+texto principal,2_auroc_em_faixas,estrutura|texto|so_texto|-,baseline|-|-|meta,0.6227410551849606,,,,
+texto principal,2_auroc_em_faixas,baseline|-|-|meta,tfidf|texto|so_texto|-,0.540453074433657,,,,
+texto principal,2_auroc_em_faixas,tfidf|texto|so_texto|-,baseline|-|-|meta,0.6668283808368708,,,,
+texto principal,2_auroc_em_faixas,baseline|-|-|meta,e5|texto|so_texto|-,0.543917213528521,,,,
+texto principal,2_auroc_em_faixas,e5|texto|so_texto|-,baseline|-|-|meta,0.6459672528805337,,,,
+texto principal,2_auroc_em_faixas,baseline|-|-|meta,ft|texto|so_texto|-,0.5896319018404907,,,,
+texto principal,2_auroc_em_faixas,ft|texto|so_texto|-,baseline|-|-|meta,0.6080048514251061,,,,
+texto principal,6_spearman_contagens,estrutura|texto|unico|meta,palavras,0.7586179668832873,,,,
+texto principal,6_spearman_contagens,estrutura|texto|unico|meta,dispositivos,0.7529349941188718,,,,
+texto principal,6_spearman_contagens,estrutura|texto|unico|meta,normas_citadas,0.788381593413893,,,,
+texto principal,6_spearman_contagens,estrutura|texto|unico|meta,novas_redacoes,0.7109353364760608,,,,
+texto principal,6_spearman_contagens,estrutura|texto|unico|meta,alteracoes,0.7057116439554049,,,,
+texto principal,6_spearman_contagens,estrutura|texto|unico|meta,revogacoes,0.5611097770771146,,,,
+texto principal,6_spearman_contagens,tfidf|texto|unico|meta,palavras,0.8215429897292588,,,,
+texto principal,6_spearman_contagens,tfidf|texto|unico|meta,dispositivos,0.7395789323638624,,,,
+texto principal,6_spearman_contagens,tfidf|texto|unico|meta,normas_citadas,0.6823758335163335,,,,
+texto principal,6_spearman_contagens,tfidf|texto|unico|meta,novas_redacoes,0.4657401758799082,,,,
+texto principal,6_spearman_contagens,tfidf|texto|unico|meta,alteracoes,0.4391660266479428,,,,
+texto principal,6_spearman_contagens,tfidf|texto|unico|meta,revogacoes,0.4953232800194421,,,,
+texto principal,6_spearman_contagens,e5|texto|unico|meta,palavras,0.8126828350755088,,,,
+texto principal,6_spearman_contagens,e5|texto|unico|meta,dispositivos,0.7294162871590552,,,,
+texto principal,6_spearman_contagens,e5|texto|unico|meta,normas_citadas,0.675404113036759,,,,
+texto principal,6_spearman_contagens,e5|texto|unico|meta,novas_redacoes,0.48387758122179086,,,,
+texto principal,6_spearman_contagens,e5|texto|unico|meta,alteracoes,0.4788217213116352,,,,
+texto principal,6_spearman_contagens,e5|texto|unico|meta,revogacoes,0.4450036503985757,,,,
+texto principal,6_spearman_contagens,ft|texto|so_texto|-,palavras,0.09435549210616134,,,,
+texto principal,6_spearman_contagens,ft|texto|so_texto|-,dispositivos,0.043197381766813855,,,,
+texto principal,6_spearman_contagens,ft|texto|so_texto|-,normas_citadas,0.1600020092007294,,,,
+texto principal,6_spearman_contagens,ft|texto|so_texto|-,novas_redacoes,0.13742145300589215,,,,
+texto principal,6_spearman_contagens,ft|texto|so_texto|-,alteracoes,0.15091622995062948,,,,
+texto principal,6_spearman_contagens,ft|texto|so_texto|-,revogacoes,0.152555105331379,,,,
+texto principal,3_spearman,estrutura|texto|so_texto|-,baseline|-|-|meta,0.34747788405148367,,,,
+texto principal,3_spearman,estrutura|texto|unico|meta,estrutura|texto|so_texto|-,0.886572063719829,,,,
+texto principal,3_spearman,estrutura|texto|empilhado|meta,baseline|-|-|meta,0.6850365253703903,,,,
+texto principal,3_spearman,estrutura|texto|empilhado|meta,estrutura|texto|so_texto|-,0.7777282197879992,,,,
+texto principal,3_spearman,tfidf|texto|so_texto|-,baseline|-|-|meta,0.36682141765771775,,,,
+texto principal,3_spearman,tfidf|texto|unico|meta,tfidf|texto|so_texto|-,0.9328380726543719,,,,
+texto principal,3_spearman,tfidf|texto|empilhado|meta,baseline|-|-|meta,0.6205487021525544,,,,
+texto principal,3_spearman,tfidf|texto|empilhado|meta,tfidf|texto|so_texto|-,0.901213523754329,,,,
+texto principal,3_spearman,e5|texto|so_texto|-,baseline|-|-|meta,0.3539675428131633,,,,
+texto principal,3_spearman,e5|texto|unico|meta,e5|texto|so_texto|-,0.9997479064341795,,,,
+texto principal,3_spearman,e5|texto|empilhado|meta,baseline|-|-|meta,0.6890663816750572,,,,
+texto principal,3_spearman,e5|texto|empilhado|meta,e5|texto|so_texto|-,0.8391645592424872,,,,
+mérito,1_entre_representacoes,tfidf|texto|unico|meta,e5|texto|unico|meta,0.7672566596658864,0.7592750256197761,0.007981634046110297,-0.010442142884536737,0.025224941324417948
+mérito,1_entre_representacoes,tfidf|texto|unico|meta,estrutura|texto|unico|meta,0.7672566596658864,0.728079118699533,0.0391775409663534,0.014748827972390348,0.06295362760024102
+mérito,1_entre_representacoes,e5|texto|unico|meta,estrutura|texto|unico|meta,0.7592750256197761,0.728079118699533,0.0311959069202431,0.007564384627559179,0.05574692250180434
+mérito,1_entre_representacoes,estrutura|texto|unico|meta,ft|texto|so_texto|-,0.728079118699533,0.6822632071537112,0.045815911545821764,0.00704937466746043,0.08638960213833648
+mérito,1_entre_representacoes,tfidf|texto|unico|meta,ft|texto|so_texto|-,0.7672566596658864,0.6822632071537112,0.08499345251217516,0.051067445434609476,0.12090329958035101
+mérito,1_entre_representacoes,e5|texto|unico|meta,ft|texto|so_texto|-,0.7592750256197761,0.6822632071537112,0.07701181846606486,0.04545985584774955,0.10997488449334904
+mérito,1_unico_x_so_texto,estrutura|texto|unico|meta,estrutura|texto|so_texto|-,0.728079118699533,0.732875169859199,-0.0047960511596659705,-0.028725295897354633,0.01913622128393059
+mérito,1_unico_x_so_texto,tfidf|texto|unico|meta,tfidf|texto|so_texto|-,0.7672566596658864,0.7650580362459756,0.002198623419910839,-0.01226377539133424,0.016778521760709778
+mérito,1_unico_x_so_texto,e5|texto|unico|meta,e5|texto|so_texto|-,0.7592750256197761,0.7569847354103253,0.002290290209450818,-0.02124582814505415,0.02579113661533668
+mérito,5_texto_x_ementa,tfidf|texto|unico|meta,tfidf|ementa|unico|meta,0.7672566596658864,0.725567974471638,0.0416886851942484,0.016047903770584657,0.06879214709827829
+mérito,5_texto_x_ementa,e5|texto|unico|meta,e5|ementa|unico|meta,0.7592750256197761,0.7369574498194345,0.02231757580034166,-0.005051912725320155,0.04988001394331018
+mérito,5_texto_x_ementa,tfidf|texto|so_texto|-,tfidf|ementa|so_texto|-,0.7650580362459756,0.6993662481216768,0.06569178812429877,0.03281267083317531,0.09897969522689914
+mérito,5_texto_x_ementa,e5|texto|so_texto|-,e5|ementa|so_texto|-,0.7569847354103253,0.7428419425635301,0.014142792846795205,-0.015254367124332915,0.04277226348307524
+mérito,5_texto_x_ementa,ft|texto|so_texto|-,ft|ementa|so_texto|-,0.6822632071537112,0.7226594100515626,-0.040396202897851397,-0.07601297104469328,-0.00446842158662642
+mérito,4_contra_meta_tema,estrutura|texto|unico|meta,baseline|-|-|meta_tema,0.728079118699533,0.7156057509901764,0.012473367709356586,-0.020827019771009786,0.04486860565760808
+mérito,4_com_tema_x_sem_tema,estrutura|texto|unico|meta_tema,estrutura|texto|unico|meta,0.7400177296805054,0.728079118699533,0.011938610980972375,0.000414817153574865,0.025558844274911258
+mérito,4_contra_meta_tema,tfidf|texto|unico|meta,baseline|-|-|meta_tema,0.7672566596658864,0.7156057509901764,0.05165090867570998,0.01818864928496018,0.08330570650867142
+mérito,4_com_tema_x_sem_tema,tfidf|texto|unico|meta_tema,tfidf|texto|unico|meta,0.7735495960516007,0.7672566596658864,0.006292936385714265,0.00039610467485372844,0.01216056860088812
+mérito,4_contra_meta_tema,e5|texto|unico|meta,baseline|-|-|meta_tema,0.7592750256197761,0.7156057509901764,0.043669274629599686,0.016350080526927553,0.07047095040509666
+mérito,4_com_tema_x_sem_tema,e5|texto|unico|meta_tema,e5|texto|unico|meta,0.7643047163264765,0.7592750256197761,0.0050296907067003405,-0.0019096022909784254,0.012466826128620509
+mérito,2_auroc_em_faixas,baseline|-|-|meta,estrutura|texto|so_texto|-,0.6052463891248938,,,,
+mérito,2_auroc_em_faixas,estrutura|texto|so_texto|-,baseline|-|-|meta,0.6659607438016529,,,,
+mérito,2_auroc_em_faixas,baseline|-|-|meta,tfidf|texto|so_texto|-,0.5857643600180914,,,,
+mérito,2_auroc_em_faixas,tfidf|texto|so_texto|-,baseline|-|-|meta,0.7067665289256199,,,,
+mérito,2_auroc_em_faixas,baseline|-|-|meta,e5|texto|so_texto|-,0.5812282474458291,,,,
+mérito,2_auroc_em_faixas,e5|texto|so_texto|-,baseline|-|-|meta,0.6963326446280992,,,,
+mérito,2_auroc_em_faixas,baseline|-|-|meta,ft|texto|so_texto|-,0.6344589096826688,,,,
+mérito,2_auroc_em_faixas,ft|texto|so_texto|-,baseline|-|-|meta,0.6351756198347107,,,,
+mérito,6_spearman_contagens,estrutura|texto|unico|meta,palavras,0.7869784929234847,,,,
+mérito,6_spearman_contagens,estrutura|texto|unico|meta,dispositivos,0.7753751446686549,,,,
+mérito,6_spearman_contagens,estrutura|texto|unico|meta,normas_citadas,0.7922442781031822,,,,
+mérito,6_spearman_contagens,estrutura|texto|unico|meta,novas_redacoes,0.648518526612526,,,,
+mérito,6_spearman_contagens,estrutura|texto|unico|meta,alteracoes,0.6406453204277165,,,,
+mérito,6_spearman_contagens,estrutura|texto|unico|meta,revogacoes,0.5847849017732062,,,,
+mérito,6_spearman_contagens,tfidf|texto|unico|meta,palavras,0.8088852564666266,,,,
+mérito,6_spearman_contagens,tfidf|texto|unico|meta,dispositivos,0.7316303592598249,,,,
+mérito,6_spearman_contagens,tfidf|texto|unico|meta,normas_citadas,0.6749679916745367,,,,
+mérito,6_spearman_contagens,tfidf|texto|unico|meta,novas_redacoes,0.4596751771926599,,,,
+mérito,6_spearman_contagens,tfidf|texto|unico|meta,alteracoes,0.433859988112061,,,,
+mérito,6_spearman_contagens,tfidf|texto|unico|meta,revogacoes,0.5087140635300736,,,,
+mérito,6_spearman_contagens,e5|texto|unico|meta,palavras,0.6975928170154498,,,,
+mérito,6_spearman_contagens,e5|texto|unico|meta,dispositivos,0.6419030361426582,,,,
+mérito,6_spearman_contagens,e5|texto|unico|meta,normas_citadas,0.6003235689670688,,,,
+mérito,6_spearman_contagens,e5|texto|unico|meta,novas_redacoes,0.46547255319419323,,,,
+mérito,6_spearman_contagens,e5|texto|unico|meta,alteracoes,0.43756362912946817,,,,
+mérito,6_spearman_contagens,e5|texto|unico|meta,revogacoes,0.4802840171218488,,,,
+mérito,6_spearman_contagens,ft|texto|so_texto|-,palavras,0.36344666551881816,,,,
+mérito,6_spearman_contagens,ft|texto|so_texto|-,dispositivos,0.33437659985241014,,,,
+mérito,6_spearman_contagens,ft|texto|so_texto|-,normas_citadas,0.35162959257612886,,,,
+mérito,6_spearman_contagens,ft|texto|so_texto|-,novas_redacoes,0.27069282840667025,,,,
+mérito,6_spearman_contagens,ft|texto|so_texto|-,alteracoes,0.26119650321650095,,,,
+mérito,6_spearman_contagens,ft|texto|so_texto|-,revogacoes,0.37006310133006304,,,,
+mérito,3_spearman,estrutura|texto|so_texto|-,baseline|-|-|meta,0.4260602096337474,,,,
+mérito,3_spearman,estrutura|texto|unico|meta,estrutura|texto|so_texto|-,0.8645851293475985,,,,
+mérito,3_spearman,tfidf|texto|so_texto|-,baseline|-|-|meta,0.434346126168246,,,,
+mérito,3_spearman,tfidf|texto|unico|meta,tfidf|texto|so_texto|-,0.9315712766074536,,,,
+mérito,3_spearman,e5|texto|so_texto|-,baseline|-|-|meta,0.41376682823990857,,,,
+mérito,3_spearman,e5|texto|unico|meta,e5|texto|so_texto|-,0.8558502219785252,,,,

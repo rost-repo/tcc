@@ -47,7 +47,7 @@ p1_conteudo_previsoes.parquet, p1_topicos_previsoes.parquet,
 p1_baseline_previsoes_auroc.parquet, p1_texto_validacao.csv,
 p1_topicos_validacao.csv, p1_conteudo_correlacoes.csv,
 p1_topicos_correlacoes.csv, p1_topicos_palavras.csv e, se existirem,
-p1_baseline_coeficientes.csv (script 22), p1_texto_pesos.csv (script 31) e
+p1_baseline_coeficientes.csv (script 22), p1_tema_coeficientes.csv (script 37), p1_texto_pesos.csv (script 31) e
 p1_finetune_previsoes_*.parquet e p1_merito_previsoes.parquet (script 34); para os subgrupos, p1_votacoes, p1_divisao,
 p1_objeto, p1_autoria, texto_estrutura e dados/brutos/proposicoes/proposicoesTemas-*.csv.
 Saída: analises/painel_p1.html (abre no navegador; o Plotly vem de CDN).
@@ -366,9 +366,11 @@ def hiperparametros() -> list[dict]:
 
 
 def coeficientes() -> list[dict]:
-    t = ler("p1_baseline_coeficientes.csv")
-    if t is None:
+    partes = [ler(a) for a in ["p1_baseline_coeficientes.csv", "p1_tema_coeficientes.csv"]]   # 22 e 37
+    partes = [p for p in partes if p is not None]
+    if not partes:
         return []
+    t = pd.concat(partes, ignore_index=True)
     t = t[t["variavel"] != "(intercepto)"]
     return t[["ano_teste", "modelo", "variavel", "categoria", "coef", "n_treino", "taxa_treino"]].round(4).to_dict("records")
 

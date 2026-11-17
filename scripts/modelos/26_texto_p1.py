@@ -13,8 +13,9 @@ e fine-tuning do RoBERTaLexPT. Formas de usar o texto:
   w em {0; 0,01; 0,1; 1; 10; 100}. w = 0 é o baseline puro.
 - empilhamento temporal: a probabilidade do modelo "só o texto" de cada ano,
   sempre prevista por um modelo que só viu os anos anteriores, entra como
-  logit na regressão dos metadados (camada final). Como 2015 não tem
-  previsão anterior, a camada final treina a partir de 2016.
+  logit, padronizado dentro de cada ano, na regressão dos metadados (camada
+  final). Como 2015 não tem previsão anterior, a camada final treina a partir
+  de 2016.
 Eixos: entrada (texto integral ou ementa), baseline (metadados; + relator;
 + temas da Câmara, o degrau "+ tema") e o critério da validação interna (menor
 Brier ou maior AUROC média por ano), salvos em separado.
@@ -323,17 +324,37 @@ def camada1(B, preds, criterio):
     return p
 
 
+def padronizar_por_ano(z, ano):
+    """Padroniza z dentro de cada ano (média 0, desvio 1); NaN continua NaN; ano sem variação vira 0."""
+    out = np.full(len(z), np.nan)
+    for a in np.unique(ano):
+        m = (ano == a) & ~np.isnan(z)
+        if m.any():
+            dp = z[m].std()
+            out[m] = (z[m] - z[m].mean()) / dp if dp > 0 else 0.0
+    return out
+
+
 def grade_empilhado(B, p_texto, base):
-    """{(v, C, 0): p} da camada final: metadados + logit da camada 1, treino a partir de 2016."""
+    """{(v, C, 0): p} da camada final: metadados + logit da camada 1, treino a partir de 2016.
+
+    O logit é padronizado dentro de cada ano previsto. A previsão de cada ano vem de um modelo
+    diferente: com C pequeno ela quase não varia dentro do ano (desvio do logit de 0,002 a 0,008 no
+    TF-IDF), mas o nível muda de um ano para outro com a taxa de nominais do treino. Sem padronizar
+    por ano, a camada final, que junta os anos, recebia um número que dizia o ano da votação e não a
+    posição dela dentro do ano (AUROC do logit com os anos juntos perto de 0,5, contra 0,7 dentro do
+    ano), e o empilhamento ficava no nível dos metadados. A padronização usa só as previsões do ano
+    (nenhum rótulo), inclusive no ano de teste; foi corrigida depois de ver o teste, e o trabalho
+    declara isso.
+    """
     extra, com_tema = BASES[base]
-    z = logit(p_texto)
+    z = padronizar_por_ano(logit(p_texto), B.ano)
+    zt = np.where(np.isnan(z), 0.0, z)[:, None]
     out = {}
     for v in ANOS[1:]:
         tr, pr = B.anos_idx(v, inicio=INICIO + 1)
         ma, mb = bloco_meta(B.d, tr, pr, extra, com_tema, B.mt)
-        zt = np.where(np.isnan(z), np.nanmean(z[tr]), z)[:, None]
-        sc = StandardScaler().fit(zt[tr])
-        xa, xb = juntar([ma, sc.transform(zt[tr])]), juntar([mb, sc.transform(zt[pr])])
+        xa, xb = juntar([ma, zt[tr]]), juntar([mb, zt[pr]])
         ps = Parallel(n_jobs=-1)(delayed(ajustar_prever)(xa, B.y[tr], xb, c) for c in GRADE_C)
         out.update({(v, c, 0.0): p for c, p in zip(GRADE_C, ps)})
     return out
