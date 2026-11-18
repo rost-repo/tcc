@@ -11,34 +11,86 @@
 
 % Quadros (ABNT): mesmo comportamento das tabelas, com rótulo próprio.
 \DeclareCaptionType[fileext=loq]{quadro}[Quadro][Lista de quadros]
+\makeatletter
+\def\l@quadro#1#2{{%
+  \renewcommand{\cftfigpresnum}{Quadro\hspace{0.2em}}%
+  \settowidth{\cftfignumwidth}{\cftfigpresnum 99.99\enspace}%
+  \l@figure{#1}{#2}}}
+\newcommand{\listadequadros}{%
+  \chapter*{Lista de Quadros}%
+  \singlespacing
+  \@starttoc{loq}%
+  \setlinespacing}
+\makeatother
 
 % Nota abaixo de tabelas.
 \newcommand{\notatabela}[1]{\par\smallskip\begin{minipage}{\linewidth}\footnotesize Nota: #1\end{minipage}}
 
-% Título de trabalho: será revisto antes da versão final.
-\title{O que o texto diz sobre como a Câmara vota}
-\translatedtitle{What Legislative Text Reveals About Voting in the Brazilian Chamber of Deputies}
+\title{Previsão de votações nominais na Câmara dos Deputados a partir do texto efetivamente votado}
+\translatedtitle{Predicting Roll-Call Votes in the Brazilian Chamber of Deputies from the Text Under Vote}
 
 \author{Rosa}{Rafael Rost da}
-\advisor[Prof.]{Balreira}{Dennis Giovani}
+\advisor[Prof.~Dr.]{Balreira}{Dennis Giovani}
 
 % Atualizar para o mês e o ano da defesa.
 \date{novembro}{2026}
 
-% Palavras-chave provisórias.
+\keyword{Votação Nominal}
+\keyword{Câmara dos Deputados}
 \keyword{Processamento de Linguagem Natural}
-\keyword{Poder Legislativo}
-\keyword{Votação nominal}
 \keyword{Aprendizado de Máquina}
 
-\translatedkeyword{Natural Language Processing}
-\translatedkeyword{Legislative Politics}
 \translatedkeyword{Roll-Call Voting}
+\translatedkeyword{Chamber of Deputies}
+\translatedkeyword{Natural Language Processing}
 \translatedkeyword{Machine Learning}
 
 \begin{document}
 
 \maketitle
+
+\begin{abstract}
+A Câmara dos Deputados registra o voto de cada parlamentar em apenas parte das decisões do Plenário, e a escolha entre votação nominal e simbólica ocorre diante de uma matéria concreta. Este trabalho investiga em que medida o texto efetivamente submetido à votação ajuda a distinguir as votações de texto principal com registro nominal das que não o têm, para além do que se sabe da proposição sem ler o texto. Para isso, foi construído um conjunto de 1.318 votações de texto principal de projetos de lei e medidas provisórias, realizadas de 2015 a 2025, cada uma ligada à redação votada, que em mais de 70\% dos casos difere da apresentada no início da tramitação. O registro nominal foi definido por dois critérios, o Texto principal, restrito à votação desse texto, e o Mérito, que inclui as votações nominais de destaques e emendas da proposição no mesmo dia. Contagens estruturais, TF-IDF, embeddings e o ajuste fino de um modelo de linguagem foram comparados com um modelo de referência baseado no tipo e na origem política da proposição e no objeto votado, em uma avaliação temporal com janela crescente de 2019 a 2025. O TF-IDF teve o melhor resultado, com AUROC média por ano de 0,709 no critério Texto principal e de 0,767 no Mérito, contra 0,632 e 0,679 do modelo de referência, e o texto sozinho alcançou o mesmo desempenho que o texto somado aos atributos de referência. O ganho não se explica pelos temas oficiais da Câmara e acompanha em parte a extensão do texto, mas, no Mérito, o vocabulário acrescenta ao número de palavras mais de 40\% do ganho do TF-IDF. Os resultados indicam que o texto votado contém informação sobre a escolha do registro nominal e ajuda a ordenar as votações de cada ano pela chance de terem registro nominal, embora essa escolha continue difícil de prever. As previsões servem a essa ordenação e não devem ser lidas como probabilidades, pois seu nível acompanha a proporção de nominais dos anos de treino.
+\end{abstract}
+
+\begin{translatedabstract}
+The Brazilian Chamber of Deputies records each member's vote in only part of its floor decisions, and the choice between a roll-call and a voice vote is made over a concrete bill. This work investigates to what extent the text actually put to a vote helps distinguish main-text votes recorded by roll call from those that are not, beyond what is known about the bill without reading its text. A dataset of 1,318 main-text votes on bills and provisional measures held from 2015 to 2025 was built, each linked to the wording under vote, which in more than 70\% of the cases differs from the one introduced at the start of the legislative process. Roll-call voting was defined by two criteria: Main text, restricted to the vote on that text, and Merit, which also includes same-day roll calls on amendments and separately voted provisions of the bill. Structural counts, TF-IDF, embeddings and a fine-tuned language model were compared with a baseline built on the bill's type and political origin and on the object under vote, in an expanding-window temporal evaluation from 2019 to 2025. TF-IDF performed best, with a mean yearly AUROC of 0.709 in the Main text criterion and 0.767 in Merit, against 0.632 and 0.679 for the baseline, and the text alone matched the text combined with the baseline attributes. The gain is not explained by the Chamber's official topics and partly follows the length of the text, but in Merit the vocabulary adds more than 40\% of the TF-IDF gain on top of the word count. The results indicate that the voted text carries information about the choice of roll-call voting and helps rank each year's votes by their chance of being recorded by roll call, although this choice remains hard to predict. The predictions serve this ranking and should not be read as probabilities, since their level follows the share of roll calls in the training years.
+
+\end{translatedabstract}
+
+\listoffigures
+\listadequadros
+\listoftables
+
+% O parâmetro é a sigla mais longa, que define o recuo da lista.
+\begin{listofabbrv}{TF-IDF}
+  \item[API] Interface de programação de aplicações (\textit{application programming interface})
+  \item[AP] Precisão média (\textit{average precision})
+  \item[AUPRC] Área sob a curva precisão--revocação (\textit{area under the precision--recall curve})
+  \item[AUROC] Área sob a curva ROC (\textit{area under the receiver operating characteristic curve})
+  \item[BERT] \textit{Bidirectional Encoder Representations from Transformers}
+  \item[EUA] Estados Unidos da América
+  \item[FN] Falso negativo
+  \item[FP] Falso positivo
+  \item[IC] Intervalo de confiança
+  \item[IDF] Frequência inversa na coleção (\textit{inverse document frequency})
+  \item[MPV] Medida provisória
+  \item[NLTK] \textit{Natural Language Toolkit}
+  \item[NR] Nova redação
+  \item[PDF] \textit{Portable Document Format}
+  \item[PEC] Proposta de emenda à Constituição
+  \item[PFL] Partido da Frente Liberal
+  \item[PL] Projeto de lei ordinária
+  \item[PLN] Processamento de linguagem natural
+  \item[PLP] Projeto de lei complementar
+  \item[PLV] Projeto de lei de conversão
+  \item[PSDB] Partido da Social Democracia Brasileira
+  \item[ROC] \textit{Receiver operating characteristic}
+  \item[TF] Frequência do termo no documento (\textit{term frequency})
+  \item[TF-IDF] \textit{Term frequency--inverse document frequency}
+  \item[VN] Verdadeiro negativo
+  \item[VP] Verdadeiro positivo
+\end{listofabbrv}
 
 \tableofcontents
 
