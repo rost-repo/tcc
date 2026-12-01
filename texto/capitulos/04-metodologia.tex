@@ -1,7 +1,7 @@
 \chapter{Metodologia}
 \label{cap:metodologia}
 
-Este capítulo descreve como as votações foram obtidas, recortadas e rotuladas, como o texto efetivamente votado foi recuperado e preparado, e como os modelos com e sem texto foram construídos e avaliados. Primeiro são apresentados a fonte dos dados, o recorte e os dois critérios de registro nominal. Em seguida vêm a recuperação do texto votado, o conjunto de dados resultante, o modelo de referência sem texto e as representações do texto. Por fim, são descritos os experimentos, a divisão temporal, a escolha de hiperparâmetros e as métricas de avaliação.
+Este capítulo descreve como as votações foram obtidas, recortadas e rotuladas, como o texto efetivamente votado foi recuperado e preparado, e como os modelos com e sem texto foram construídos e avaliados. Primeiro são apresentados a fonte dos dados, o recorte (Seção~\ref{sec:dados}) e os dois critérios de registro nominal (Seção~\ref{sec:criterios}). Em seguida vêm a recuperação do texto votado (Seção~\ref{sec:recuperacao}), o conjunto de dados resultante (Seção~\ref{sec:conjunto}), o modelo de referência sem texto (Seção~\ref{sec:referencia}) e as representações do texto (Seção~\ref{sec:representacoes}). Por fim, são descritos os experimentos (Seção~\ref{sec:experimentos}), a divisão temporal e a escolha de hiperparâmetros (Seção~\ref{sec:divisao}) e as métricas de avaliação (Seção~\ref{sec:avaliacao}).
 
 A Figura~\ref{fig:fluxo} resume o fluxo de trabalho. As votações e os votos são obtidos dos Dados Abertos da Câmara, restritos ao Plenário e classificados pelo tipo de deliberação. Em seguida, cada votação é classificada nos dois critérios e é ligada ao documento que foi efetivamente votado, do qual se extrai a parte normativa. O texto é então representado de diferentes formas e usado em modelos com e sem os atributos de referência, avaliados em janela temporal crescente. As seções seguintes descrevem cada etapa na ordem da figura.
 
@@ -9,7 +9,7 @@ A Figura~\ref{fig:fluxo} resume o fluxo de trabalho. As votações e os votos s�
 \centering
 \begin{tikzpicture}[
   etapa/.style={draw, rounded corners=2pt, align=center, font=\scriptsize,
-    text width=1.55cm, minimum height=1.25cm, inner sep=2pt},
+    text width=1.75cm, minimum height=1.25cm, inner sep=2pt},
   secao/.style={font=\tiny, align=center},
   seta/.style={->, >=stealth}]
 \node[etapa] (a) {Dados Abertos da Câmara};
@@ -46,7 +46,7 @@ O período analisado vai de 2015 a 2025, com 1.318 votações de PLs e MPVs. De 
 \section{Critérios de votação nominal}
 \label{sec:criterios}
 
-Os dois critérios definidos na Seção~\ref{sec:votacao-nominal} foram calculados para cada votação de texto principal a partir dos grupos de tipo descritos na Seção~\ref{sec:dados}. No critério \textbf{nominal do texto principal}, doravante Texto principal, a classe é positiva quando a própria votação é nominal. No critério \textbf{nominal de mérito no dia}, doravante Mérito, é positiva quando a mesma proposição teve, na mesma data, ao menos uma votação nominal do grupo de texto principal ou do grupo das outras votações de mérito, que reúne destaques, emendas e emendas do Senado.
+Os dois critérios definidos na Seção~\ref{sec:votacao-nominal} foram calculados para cada votação de texto principal a partir dos grupos de tipo descritos na Seção~\ref{sec:dados}. No critério nominal do texto principal, doravante Texto principal, a classe é positiva quando a própria votação é nominal. No critério nominal de mérito no dia, doravante Mérito, é positiva quando a mesma proposição teve, na mesma data, ao menos uma votação nominal do grupo de texto principal ou do grupo das outras votações de mérito, que reúne destaques, emendas e emendas do Senado.
 
 As votações de procedimento não entram em nenhum dos critérios. Na Câmara, boa parte dos registros nominais diz respeito à condução do processo, como adiamentos e requerimentos, e é usada como instrumento de obstrução e de controle da pauta \cite{anastasia2007}. Esses registros refletem a disputa sobre quando e como a matéria é votada, e não necessariamente sobre a redação em exame.
 
@@ -112,17 +112,19 @@ O regime de urgência e o tema oficial ficaram fora do modelo pelo mesmo motivo:
 \section{Representações do texto}
 \label{sec:representacoes}
 
-\textbf{Preparação.} Em todas as representações, a hifenização de fim de linha foi desfeita e as quebras de linha foram trocadas por espaços. Para o TF-IDF, o texto foi ainda passado para minúsculas, sem acentos, números e palavras muito frequentes, segundo a lista do NLTK para o português \cite{bird2009}, da qual foram mantidas ``não'', ``nem'' e ``sem'' por mudarem o sentido dos dispositivos. As votações sem texto recebem representação nula.
+O texto votado foi representado de quatro formas: contagens estruturais, TF-IDF, \textit{embeddings} de um modelo pré-treinado e ajuste fino de um modelo de linguagem para o português, seguindo os conceitos apresentados na Seção~\ref{sec:representacao}. A estrutura descreve a forma do texto, como sua extensão e o tipo de alteração que ele promove na legislação; as demais representam seu conteúdo, com complexidade crescente. Todas partem de uma mesma preparação do texto e foram aplicadas também à ementa da proposição, para comparação.
 
-\textbf{Estrutura.} Seis contagens: palavras; artigos; normas distintas citadas; dispositivos com nova redação, marcados por ``(NR)''; alterações, marcadas por ``passa a vigorar''; e revogações. Cada contagem entra no modelo como $\log(1 + \text{contagem})$, padronizada.
+\textit{Preparação.} Em todas as representações, a hifenização de fim de linha foi desfeita e as quebras de linha foram trocadas por espaços. Para o TF-IDF, o texto foi ainda passado para minúsculas, sem acentos, números e palavras muito frequentes, segundo a lista do NLTK (\textit{Natural Language Toolkit}) para o português \cite{bird2009}, da qual foram mantidas ``não'', ``nem'' e ``sem'' por mudarem o sentido dos dispositivos. As votações sem texto recebem representação nula.
 
-\textbf{TF-IDF.} Unigramas e bigramas presentes em pelo menos duas proposições do treino, com frequência do termo em escala logarítmica e normalização L2.
+\textit{Estrutura.} Seis contagens: palavras; artigos; normas distintas citadas; dispositivos com nova redação, marcados por ``(NR)''; alterações, marcadas por ``passa a vigorar''; e revogações. Cada contagem entra no modelo como $\log(1 + \text{contagem})$, padronizada.
 
-\textbf{Embeddings.} O multilingual-e5-large \cite{e5} foi usado com parâmetros fixos. Os textos maiores que o limite de 512 tokens foram divididos em trechos consecutivos, e o vetor do texto, de 1.024 dimensões, é a média normalizada dos vetores dos trechos.
+\textit{TF-IDF.} Unigramas e bigramas presentes em pelo menos duas proposições do treino, com frequência do termo em escala logarítmica e normalização L2.
 
-\textbf{Ajuste fino.} O RoBERTaLexPT-base \cite{robertalex} foi ajustado separadamente para cada critério. Como não há dados suficientes para escolher hiperparâmetros por validação, foi seguida a receita de \citeonline{mosbach2021} para conjuntos pequenos: taxa de aprendizado de $2 \times 10^{-5}$ com aquecimento em 10\% dos passos, 20 épocas, lote de 16 exemplos e média de três sementes. Textos longos foram representados pelos primeiros 128 e pelos últimos 382 tokens, como em \citeonline{sun2019}.
+\textit{Embeddings.} O multilingual-e5-large \cite{e5} foi usado com parâmetros fixos. Os textos maiores que o limite de 512 tokens foram divididos em trechos consecutivos, e o vetor do texto, de 1.024 dimensões, é a média normalizada dos vetores dos trechos.
 
-\textbf{Ementa.} O TF-IDF, os embeddings e o ajuste fino foram aplicados também à ementa da proposição, para a comparação da Seção~\ref{sec:experimentos}.
+\textit{Ajuste fino.} O RoBERTaLexPT-base \cite{robertalex} foi ajustado separadamente para cada critério. Como não há dados suficientes para escolher hiperparâmetros por validação, foi seguida a receita de \citeonline{mosbach2021} para conjuntos pequenos: taxa de aprendizado de $2 \times 10^{-5}$ com aquecimento em 10\% dos passos, 20 épocas, lote de 16 exemplos e média de três sementes. Textos longos foram representados pelos primeiros 128 e pelos últimos 382 tokens, como em \citeonline{sun2019}.
+
+\textit{Ementa.} O TF-IDF, os embeddings e o ajuste fino foram aplicados também à ementa da proposição, para a comparação da Seção~\ref{sec:experimentos}.
 
 \section{Modelos e experimentos}
 \label{sec:experimentos}
@@ -134,9 +136,9 @@ No critério Texto principal, foi testada também uma terceira forma, o empilham
 Três experimentos foram feitos nos dois critérios, com as mesmas votações e a mesma divisão:
 
 \begin{enumerate}
-  \item \textbf{Contribuição do texto:} cada representação do texto integral, nas duas formas, contra o modelo de referência.
-  \item \textbf{Tema:} o modelo de referência com um indicador para cada um dos 30 temas oficiais da Câmara, comparado com cada representação que entra no modelo combinado, com e sem os indicadores de tema, para verificar se o ganho do texto se reduz ao assunto.
-  \item \textbf{Ementa:} as representações da ementa no lugar das do texto integral, exceto a estrutura, que não tem versão para a ementa.
+  \item \textit{Contribuição do texto:} cada representação do texto integral, nas duas formas, contra o modelo de referência.
+  \item \textit{Tema:} o modelo de referência com um indicador para cada um dos 30 temas oficiais da Câmara, comparado com cada representação que entra no modelo combinado, com e sem os indicadores de tema, para verificar se o ganho do texto se reduz ao assunto.
+  \item \textit{Ementa:} as representações da ementa no lugar das do texto integral, exceto a estrutura, que não tem versão para a ementa.
 \end{enumerate}
 
 Além deles, dois testes respondem a perguntas específicas. No primeiro, o número de palavras do texto votado é usado diretamente como pontuação, sem modelo e sem treino, para verificar quanto do ganho do texto se explica pela extensão. O segundo, apenas no critério Texto principal, repete o ajuste fino com as votações de 2003 a 2014 acrescentadas ao treino, para verificar se seu desempenho era limitado pela quantidade de exemplos.
@@ -159,9 +161,11 @@ Os hiperparâmetros escolhidos são a intensidade de regularização $C$ da regr
 \section{Avaliação}
 \label{sec:avaliacao}
 
-A métrica principal é a AUROC média por ano nos sete anos de teste. A contribuição do texto é medida pela diferença entre essa média e a do modelo de referência no mesmo critério e nas mesmas votações. Nas comparações da Seção~\ref{sec:experimentos}, a referência é o modelo correspondente a cada uma: o modelo com tema ou cada bloco isolado. Também são reportados a AUPRC média por ano, lida contra a proporção de positivas de cada ano, e o escore de Brier, com seu ganho em relação ao modelo de referência.
+Entre os trabalhos relacionados que tratam o desfecho como previsão, a avaliação varia: \citeonline{eidelman2018} e \citeonline{silva2026} reportam a AUROC, enquanto os demais usam taxa de erro, acurácia ou F1 (Tabela~\ref{tab:relacionados}). Neste trabalho, a AUROC foi escolhida como métrica principal por avaliar a ordenação das votações sem depender de um limiar de classificação \cite{roc}. Isso é importante aqui porque a proporção de votações nominais muda bastante entre os anos (Tabela~\ref{tab:por-ano}), e métricas que dependem de um limiar ou da proporção de positivas, como a acurácia, ficariam difíceis de comparar ao longo do período \cite{richardson}.
 
-Para as métricas de classificação, as pontuações foram convertidas em classes por posição. Em cada ano de teste $T$, são classificadas como positivas as votações de maior pontuação, na mesma proporção de positivas observada nos anos de treino, de 2015 a $T-1$, no mesmo critério. A regra não usa informação do ano de teste. Um limiar fixo de probabilidade não foi adotado porque a proporção de nominais muda muito entre anos (Tabela~\ref{tab:por-ano}): um limiar escolhido em anos de poucos casos positivos tende a classificar quase todas as votações na mesma classe em anos de muitos. Com essas classes, são calculados o F1 da classe positiva, o F1 macro, a precisão, a revocação e a acurácia.
+Ela é calculada em cada ano de teste e resumida pela média nos sete anos. A contribuição do texto é medida pela diferença entre essa média e a do modelo de referência no mesmo critério e nas mesmas votações. Nas comparações da Seção~\ref{sec:experimentos}, a referência é o modelo correspondente a cada uma: o modelo com tema ou cada bloco isolado. Também são reportadas duas métricas complementares. A AUPRC média por ano concentra-se na classe positiva, que é minoritária, e por isso complementa a AUROC em dados desbalanceados \cite{saito}; como seu valor de referência é a proporção de positivas, ela é lida contra essa proporção em cada ano. O escore de Brier, a média do erro quadrático entre a probabilidade prevista e o rótulo observado \cite{brier1950}, avalia a qualidade das probabilidades, e não apenas a ordenação; ele é reportado com seu ganho em relação ao modelo de referência.
+
+Para as métricas de classificação, as pontuações foram convertidas em classes por posição. Em cada ano de teste $T$, são classificadas como positivas as votações de maior pontuação, na mesma proporção de positivas observada nos anos de treino, de 2015 a $T-1$, no mesmo critério. A regra não usa informação do ano de teste. Um limiar fixo de probabilidade não foi adotado porque a proporção de nominais muda muito entre anos (Tabela~\ref{tab:por-ano}): um limiar escolhido em anos de poucos casos positivos tende a classificar quase todas as votações na mesma classe em anos de muitos. Com essas classes, são calculados o F1 da classe positiva, o F1 macro, a precisão, a revocação e a acurácia, o que permite comparar os resultados com os trabalhos relacionados que reportam essas métricas.
 
 Os intervalos de confiança de 95\% foram obtidos por bootstrap pareado sobre as previsões de teste, com 2.000 repetições e intervalos de percentil. A unidade de reamostragem é a proposição, para preservar a dependência entre votações da mesma matéria, e o sorteio é feito dentro de cada ano de teste, para manter a composição anual. Todas as variantes são avaliadas na mesma reamostra, e as métricas por ano são recalculadas em cada repetição. O mesmo procedimento fornece o intervalo da diferença entre duas representações do texto, usado para dizer se uma supera a outra.
 
