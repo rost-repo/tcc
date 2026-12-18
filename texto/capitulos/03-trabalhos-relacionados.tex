@@ -40,13 +40,13 @@ Dois padrões saem dessas comparações. O primeiro é que o texto sozinho tende
 \section{Comparação com o presente trabalho}
 \label{sec:comparacao}
 
-O Quadro~\ref{qua:relacionados} mostra que os dois grupos de trabalhos não se cruzam. Os estudos sobre o registro nominal descrevem a matéria por categorias e estimam associações no período observado. Os que usam o texto o comparam com o contexto, mas para prever outros desfechos: a passagem pela comissão, a chegada ao plenário, o voto individual, a competitividade da votação ou a aprovação. Entre os trabalhos encontrados, nenhum usa a redação para prever se uma deliberação terá os votos registrados.
+A Tabela~\ref{tab:relacionados} mostra que os dois grupos de trabalhos não se cruzam. Os estudos sobre o registro nominal descrevem a matéria por categorias e estimam associações no período observado. Os que usam o texto o comparam com o contexto, mas para prever outros desfechos: a passagem pela comissão, a chegada ao plenário, o voto individual, a competitividade da votação ou a aprovação. Entre os trabalhos encontrados, nenhum usa a redação para prever se uma deliberação terá os votos registrados.
 
 O presente trabalho combina as duas linhas. Da ciência política, toma o desfecho e os atributos do modelo de referência. Dos trabalhos computacionais, toma a pergunta incremental: quanto a redação acrescenta a um modelo sem texto. Três escolhas de desenho respondem ao que foi revisado. A avaliação usa janela crescente, prevendo cada ano de 2019 a 2025 apenas com os anos anteriores, porque \citeonline{kornilova2018} e \citeonline{silva2026} mostram que a avaliação sem ordem temporal superestima o desempenho. A métrica principal é a AUROC calculada dentro de cada ano, acompanhada da AUPRC e do escore de Brier, porque as nominais são minoria e a acurácia de uma regra trivial é alta. Por fim, o texto analisado é a redação efetivamente submetida à votação, recuperada para cada deliberação, enquanto os trabalhos revisados usam o texto da proposição, sua ementa ou um resumo.
 
-\begin{quadro}[!htb]
+\begin{table}[!htb]
 \caption{Desfecho, uso do texto e avaliação nos trabalhos selecionados}
-\label{qua:relacionados}
+\label{tab:relacionados}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.15}
@@ -67,4 +67,4 @@ Trabalho & Desfecho & Texto & Referência sem texto & Avaliação & Métrica \\
 Presente trabalho & Registro nominal do texto principal e de mérito no dia (Câmara) & Redação votada & Tipo, autoria, campo político e objeto votado & Janela crescente anual, 2019--2025 & AUROC e AUPRC média por ano \\
 \bottomrule
 \end{tabularx}
-\end{quadro}
+\end{table}

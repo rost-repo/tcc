@@ -145,7 +145,7 @@ def fig_coeficientes() -> None:
         "divergente", ["#184f95", "#5598e7", "#cde2fb", "#f0efec", "#f7cfce", "#e34948", "#9c2423"])
     norm = TwoSlopeNorm(vmin=-lim, vcenter=0, vmax=lim)
 
-    fig = plt.figure(figsize=(LARGURA, 4.4))
+    fig = plt.figure(figsize=(LARGURA, 5.6))
     gs = fig.add_gridspec(1, 4, width_ratios=[7, 1.25, 7, 1.25], wspace=0.06)
     for k, (titulo, m, taxa) in enumerate(paineis):
         ax = fig.add_subplot(gs[0, 2 * k])
@@ -156,13 +156,13 @@ def fig_coeficientes() -> None:
             for j in range(len(anos)):
                 v = m[i, j]
                 cor = "white" if abs(v) > 0.55 * lim else TINTA
-                ax.text(j, i, virgula(v, 2), ha="center", va="center", fontsize=6.3, color=cor)
-        ax.set_xticks(range(len(anos)), anos, fontsize=7.5)
+                ax.text(j, i, virgula(v, 2), ha="center", va="center", fontsize=7.5, color=cor)
+        ax.set_xticks(range(len(anos)), anos, fontsize=8.5)
         ax.xaxis.tick_top()
         ax.tick_params(length=0)
         ax.set_yticks(range(len(linhas)))
         if k == 0:
-            ax.set_yticklabels([r for r, _, _ in linhas], fontsize=7.8)
+            ax.set_yticklabels([r for r, _, _ in linhas], fontsize=8.5)
             for i, (_, var, _) in enumerate(linhas):
                 if var is None:
                     ax.get_yticklabels()[i].set_fontweight("bold")
@@ -177,7 +177,7 @@ def fig_coeficientes() -> None:
         ax_t.set_xlim(0, 1)
         for i, t in enumerate(taxa):
             if t is not None:
-                ax_t.text(0.5, i, f"{virgula(100 * t, 1)}%", ha="center", va="center", fontsize=6.8, color=TINTA2)
+                ax_t.text(0.5, i, f"{virgula(100 * t, 1)}%", ha="center", va="center", fontsize=7.5, color=TINTA2)
         ax_t.set_title("Nominais\nno treino", fontsize=7, pad=4, color=TINTA2)
         ax_t.axis("off")
     cax = fig.add_axes([0.3, 0.035, 0.4, 0.018])
